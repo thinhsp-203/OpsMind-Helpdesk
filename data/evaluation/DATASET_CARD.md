@@ -28,6 +28,16 @@ Mọi sự thay đổi về nội dung, thứ tự hoặc cấu trúc của các
   - Kết quả Hit@3 = 100% trên `rag_holdout.csv` chứng minh **độ tin cậy hồi quy (regression reliability)** của hệ thống tri thức hiện có.
   - Kết quả này **KHÔNG đại diện cho độ tổng quát hóa độc lập (independent generalization)** trên các câu hỏi hoàn toàn mới ngoài phân phối (out-of-distribution) chưa từng thấy.
 
+  ### 2.2 Vai trò của `independent_30_cases.json` (Tập đánh giá độc lập - Tuần 7)
+- **Thông tin định danh:** Phiên bản `1.0.0-draft` (khởi tạo ngày `30/11/2026`, commit `23413ed`), dung lượng `<DUNG_LUONG_BYTES>` bytes, SHA-256: `<CHUOI_SHA256>`.
+- **Phân công thực hiện:** Biên soạn kịch bản & đáp án chuẩn bởi **Phạm Đức Trung** (`24TX810031`); rà soát & chuẩn hóa kỹ thuật bởi **Nguyễn Tấn Thịnh** (`24TX810029`).
+- **Phạm vi & Phân bổ (30 câu in-scope độc lập `EVAL-01` đến `EVAL-30`):**
+  - **Network (10 ca):** Sự cố Wi-Fi, VPN FortiClient, Split Tunneling, xung đột DHCP/DNS, độ trễ mạng, cấu hình Proxy/PAC.
+  - **System (8 ca):** Lỗi màn hình xanh BSOD, Windows Update, kích hoạt bản quyền KMS, lỗi nhận diện thiết bị ngoại vi USB.
+  - **Application (7 ca):** Lỗi tệp dữ liệu Outlook `.ost`, máy in báo Offline, kẹt hàng đợi Print Spooler, cài đặt driver máy in.
+  - **Security (5 ca):** Phân quyền thư mục dùng chung NTFS/Share, Scan to Folder qua giao thức SMB, kết nối Remote Desktop (RDP/CredSSP).
+- **Nguyên tắc độc lập:** Toàn bộ câu hỏi (`user_query`) được diễn đạt theo ngôn ngữ mô tả triệu chứng thực tế của người dùng cuối, không sao chép tiêu đề từ `data/knowledge/` và **tuyệt đối không dùng để tinh chỉnh `rag_dictionary.json` hay trọng số BM25** trước khi chạy đo kiểm baseline trên Render.
+
 ---
 
 ## 3. Cấu trúc trường dữ liệu & Tiêu chí gán nhãn (Annotation Protocol)
@@ -43,6 +53,16 @@ Mỗi tệp CSV bao gồm 6 trường bắt buộc:
 ### Phân rã Out-of-Scope (30 câu holdout):
 - **Pure OOS (15 câu):** Hoàn toàn không liên quan đến CNTT (thời tiết, nấu ăn, du lịch, âm nhạc, đồ gia dụng). Hệ thống phải từ chối 100%.
 - **Near-domain OOS (15 câu):** Các sự cố thiết bị tiêu dùng cá nhân hoặc dịch vụ dân dụng dễ gây nhầm lẫn (máy giặt Electrolux, tivi Sony, game online, truyền hình cáp). Hệ thống phải nhận diện ranh giới doanh nghiệp và từ chối.
+
+### 3.1 Cấu trúc trường dữ liệu của `independent_30_cases.json`
+Tệp JSON gồm khối `metadata` (phiên bản, tác giả, người duyệt, ngày tạo) và mảng `test_cases`, mỗi phần tử gồm 7 trường:
+1. `case_id`: Mã định danh ca kiểm thử (`EVAL-01` đến `EVAL-30`).
+2. `category`: Nhóm chuyên môn (`Network`, `System`, `Application`, `Security`).
+3. `difficulty`: Mức độ phức tạp của tình huống (`Easy`, `Medium`, `Hard`).
+4. `user_query`: Mô tả triệu chứng sự cố bằng ngôn ngữ tự nhiên của người dùng cuối.
+5. `expected_runbook`: Tên tệp Markdown runbook đích kỳ vọng trong `data/knowledge/`.
+6. `expected_keywords`: Mảng các từ khóa kỹ thuật cốt lõi bắt buộc có trong ngữ cảnh truy xuất.
+7. `ground_truth_steps`: Danh sách các bước xử lý chuẩn dùng làm căn cứ đối chiếu chất lượng câu trả lời.
 
 ---
 
@@ -76,6 +96,8 @@ Theo yêu cầu kiểm toán AUD-19, hệ thống phân tách rạch ròi hai t�
 2. **Gán nhãn độc lập:** 02 kỹ sư CNTT độc lập gán nhãn `expected_source` và `required_evidence`.
 3. **Độ đồng thuận (Inter-Annotator Agreement):** Chỉ giữ các câu hỏi có chỉ số đồng thuận Cohen's Kappa >= 0.80.
 4. **Đóng băng trước khi chạy (Pre-evaluation Freeze):** Tập dữ liệu độc lập phải được băm SHA-256 và lưu trữ tách biệt; tuyệt đối không dùng để điều chỉnh từ điển hoặc prompt trước khi đo lường kết quả baseline.
+
+- **Cập nhật tiến độ (30/11/2026):** Đã hoàn thành biên soạn bộ 30 ca kiểm thử độc lập đầu tiên tại `data/evaluation/independent_30_cases.json` (commit `23413ed`) để phục vụ chạy đo kiểm độc lập trên môi trường Render trước nghiệm thu.
 
 ## Quy ước byte khi checkout (29/10/2026)
 

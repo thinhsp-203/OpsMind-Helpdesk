@@ -1,0 +1,402 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "created_by": "Pham Duc Trung ",
+    "reviewed_by": "Nguyen Tan Thinh ",
+    "created_at": "2026-11-30",
+    "total_cases": 30,
+    "description": "Bộ 30 ca kiểm thử độc lập đánh giá độ chính xác truy xuất RAG và chất lượng hướng dẫn xử lý sự cố CNTT"
+  },
+  "test_cases": [
+    {
+      "case_id": "EVAL-01",
+      "category": "Network",
+      "difficulty": "Easy",
+      "user_query": "Máy tính phòng kế toán báo biểu tượng quả địa cầu gạch chéo, không vào được phần mềm nội bộ dù dây mạng vẫn cắm chặt.",
+      "expected_runbook": "wifi_network.md",
+      "expected_keywords": ["ipconfig", "gateway", "ping", "cáp mạng", "VLAN"],
+      "ground_truth_steps": [
+        "Kiểm tra đèn tín hiệu cổng RJ45 trên PC và Switch",
+        "Chạy ipconfig /all để kiểm tra dải IP nhận được",
+        "Thực hiện ipconfig /release và ipconfig /renew hoặc thay dây patch cord"
+      ]
+    },
+    {
+      "case_id": "EVAL-02",
+      "category": "Application",
+      "difficulty": "Medium",
+      "user_query": "Mở Outlook lên toàn báo lỗi không tìm thấy file dữ liệu .ost và tự đóng phần mềm.",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "expected_keywords": ["SCANPST.EXE", "ost", "Profile", "Safe Mode"],
+      "ground_truth_steps": [
+        "Khởi động Outlook ở chế độ Safe Mode (outlook.exe /safe)",
+        "Đổi tên file .ost cũ để Outlook tự đồng bộ lại từ server",
+        "Chạy công cụ sửa lỗi Inbox Repair Tool (SCANPST.EXE) nếu cần"
+      ]
+    },
+    {
+      "case_id": "EVAL-03",
+      "category": "Network",
+      "difficulty": "Medium",
+      "user_query": "Tôi làm việc ở nhà bật FortiClient VPN lên kết nối thì chạy tới 40% rồi đứng im, sau đó báo lỗi không kết nối được máy chủ.",
+      "expected_runbook": "vpn_forticlient.md",
+      "expected_keywords": ["FortiClient", "40%", "TLS", "port", "chứng chỉ"],
+      "ground_truth_steps": [
+        "Kiểm tra kết nối Internet và thử đổi sang mạng 4G/Wi-Fi khác để loại trừ chặn cổng",
+        "Kiểm tra cấu hình TLS 1.2/1.3 và thiết lập xác thực chứng chỉ",
+        "Khởi động lại dịch vụ FortiClient hoặc kiểm tra lại địa chỉ gateway"
+      ]
+    },
+    {
+      "case_id": "EVAL-04",
+      "category": "Network",
+      "difficulty": "Hard",
+      "user_query": "Sau khi bật VPN công ty thì tôi vào được hệ thống ERP nội bộ, nhưng lại mất kết nối Internet bên ngoài và rớt cuộc họp trực tuyến.",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "expected_keywords": ["split tunnel", "route", "gateway", "DNS", "VPN"],
+      "ground_truth_steps": [
+        "Kiểm tra bảng định tuyến (route print) để xác định lưu lượng mặc định có bị đẩy toàn bộ qua VPN không",
+        "Kiểm tra cấu hình Split Tunneling trên profile VPN",
+        "Xác minh thứ tự ưu tiên DNS giữa card mạng vật lý và card mạng ảo VPN"
+      ]
+    },
+    {
+      "case_id": "EVAL-05",
+      "category": "Network",
+      "difficulty": "Medium",
+      "user_query": "Màn hình máy tính hiện thông báo trùng địa chỉ IP với thiết bị khác và không truy cập được tên miền nội bộ company.internal.",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "expected_keywords": ["nslookup", "DHCP", "IP conflict", "flushdns", "release"],
+      "ground_truth_steps": [
+        "Chạy ipconfig /release và ipconfig /renew để xin cấp lại IP động từ DHCP",
+        "Xóa bộ nhớ đệm DNS bằng lệnh ipconfig /flushdns",
+        "Kiểm tra phân giải tên miền nội bộ bằng lệnh nslookup company.internal"
+      ]
+    },
+    {
+      "case_id": "EVAL-06",
+      "category": "Network",
+      "difficulty": "Medium",
+      "user_query": "Mạng văn phòng hôm nay rất chập chờn, mở file trên máy chủ chung mất cả phút và gọi video bị giật tiếng liên tục.",
+      "expected_runbook": "slow_network_latency.md",
+      "expected_keywords": ["ping", "tracert", "packet loss", "latency", "bandwidth"],
+      "ground_truth_steps": [
+        "Chạy lệnh ping -t tới Default Gateway và máy chủ nội bộ để đo độ trễ và tỷ lệ rớt gói",
+        "Dùng lệnh tracert để xác định điểm nghẽn trên đường truyền",
+        "Kiểm tra tiến trình chiếm dụng băng thông nền hoặc tốc độ đàm phán (Speed & Duplex) của card mạng"
+      ]
+    },
+    {
+      "case_id": "EVAL-07",
+      "category": "Network",
+      "difficulty": "Hard",
+      "user_query": "Trình duyệt mở các trang báo bên ngoài bình thường nhưng cứ gõ địa chỉ trang quản lý nội bộ là báo lỗi không kết nối được proxy.",
+      "expected_runbook": "proxy_pac_bypass.md",
+      "expected_keywords": ["proxy", "PAC", "bypass", "netsh winhttp", "Internet Options"],
+      "ground_truth_steps": [
+        "Kiểm tra cấu hình Proxy và danh sách ngoại lệ (Bypass proxy for local addresses) trong Internet Options",
+        "Kiểm tra lại file kịch bản tự động cấu hình PAC",
+        "Đặt lại cấu hình WinHTTP proxy bằng lệnh netsh winhttp reset proxy"
+      ]
+    },
+    {
+      "case_id": "EVAL-08",
+      "category": "Network",
+      "difficulty": "Easy",
+      "user_query": "Tôi vừa đổi mật khẩu tài khoản Windows xong thì laptop không tự kết nối lại được Wi-Fi nội bộ của công ty nữa.",
+      "expected_runbook": "wifi_network.md",
+      "expected_keywords": ["Forget", "Wi-Fi", "802.1X", "mật khẩu", "profile"],
+      "ground_truth_steps": [
+        "Chọn Forget (Quên) mạng Wi-Fi nội bộ đang lưu thông tin đăng nhập cũ",
+        "Kết nối lại và nhập username/password mới vừa cập nhật",
+        "Kiểm tra trạng thái dịch vụ WLAN AutoConfig nếu vẫn không hiện danh sách sóng"
+      ]
+    },
+    {
+      "case_id": "EVAL-09",
+      "category": "Network",
+      "difficulty": "Hard",
+      "user_query": "Các máy xung quanh dùng mạng bình thường nhưng máy tôi kiểm tra IP thấy nhận dải lạ 169.254.x.x và không ra được mạng.",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "expected_keywords": ["169.254", "APIPA", "DHCP", "VLAN", "port"],
+      "ground_truth_steps": [
+        "Xác nhận máy đang nhận địa chỉ tự cấp APIPA do không liên lạc được với DHCP Server",
+        "Kiểm tra lại dây cáp mạng và cổng Switch xem có bị gán nhầm VLAN không",
+        "Khởi động lại card mạng và chạy lại ipconfig /renew"
+      ]
+    },
+    {
+      "case_id": "EVAL-10",
+      "category": "Network",
+      "difficulty": "Easy",
+      "user_query": "Tốc độ tải file của máy bàn cắm dây mạng chỉ đạt khoảng 10MB/s trong khi đồng nghiệp ngồi cạnh tải nhanh gấp 10 lần.",
+      "expected_runbook": "slow_network_latency.md",
+      "expected_keywords": ["100Mbps", "1Gbps", "Duplex", "cáp mạng", "adapter"],
+      "ground_truth_steps": [
+        "Kiểm tra trạng thái Link Speed của Ethernet trong Network Connections xem đang nhận 100Mbps hay 1.0Gbps",
+        "Thay thử dây cáp mạng chuẩn Cat5e/Cat6 khác",
+        "Chỉnh lại Speed & Duplex trong Device Manager về Auto Negotiation"
+      ]
+    },
+    {
+      "case_id": "EVAL-11",
+      "category": "Network",
+      "difficulty": "Easy",
+      "user_query": "Tôi mới được cấp máy tính mới, cần hướng dẫn cài đặt thông số để kết nối VPN công ty khi đi công tác.",
+      "expected_runbook": "vpn_forticlient.md",
+      "expected_keywords": ["FortiClient", "SSL-VPN", "Remote Gateway", "port", "cài đặt"],
+      "ground_truth_steps": [
+        "Mở ứng dụng FortiClient và chọn mục Remote Access -> Configure VPN",
+        "Chọn giao thức SSL-VPN, nhập đúng địa chỉ Remote Gateway và cổng kết nối quy định",
+        "Lưu cấu hình và đăng nhập thử bằng tài khoản miền được cấp"
+      ]
+    },
+    {
+      "case_id": "EVAL-12",
+      "category": "System",
+      "difficulty": "Hard",
+      "user_query": "Máy tính đang làm việc thì đột ngột hiện màn hình xanh chữ trắng rồi tự khởi động lại, mỗi ngày bị 2-3 lần.",
+      "expected_runbook": "windows_bsod_crash.md",
+      "expected_keywords": ["BSOD", "minidump", "driver", "sfc /scannow", "Event Viewer"],
+      "ground_truth_steps": [
+        "Kiểm tra mã lỗi dừng (Stop Code) trong Event Viewer hoặc thư mục C:\\Windows\\Minidump",
+        "Gỡ bỏ hoặc quay lại phiên bản cũ (Roll back) của driver vừa cập nhật gần nhất",
+        "Chạy lệnh sfc /scannow và DISM để kiểm tra và khôi phục file hệ thống bị lỗi"
+      ]
+    },
+    {
+      "case_id": "EVAL-13",
+      "category": "System",
+      "difficulty": "Medium",
+      "user_query": "Windows Update cứ chạy tải bản cập nhật mãi ở mức 0% rồi báo lỗi thất bại, không thể cài đặt bản vá bảo mật.",
+      "expected_runbook": "windows_update.md",
+      "expected_keywords": ["SoftwareDistribution", "wuauserv", "Windows Update", "Troubleshooter", "DISM"],
+      "ground_truth_steps": [
+        "Dừng dịch vụ Windows Update (net stop wuauserv) và BITS",
+        "Đổi tên thư mục C:\\Windows\\SoftwareDistribution để xóa bộ nhớ đệm cập nhật lỗi",
+        "Khởi động lại dịch vụ và kiểm tra cập nhật lại"
+      ]
+    },
+    {
+      "case_id": "EVAL-14",
+      "category": "System",
+      "difficulty": "Easy",
+      "user_query": "Góc dưới bên phải màn hình máy tính tự nhiên hiện dòng chữ mờ Activate Windows làm tôi không đổi được hình nền.",
+      "expected_runbook": "windows_license_activation.md",
+      "expected_keywords": ["slmgr", "activation", "license", "KMS", "bản quyền"],
+      "ground_truth_steps": [
+        "Mở Command Prompt quyền Admin và chạy lệnh slmgr /xpr để kiểm tra trạng thái bản quyền",
+        "Đảm bảo máy đang kết nối mạng nội bộ công ty để liên lạc với máy chủ kích hoạt KMS",
+        "Chạy lệnh slmgr /ato để kích hoạt lại bản quyền Windows"
+      ]
+    },
+    {
+      "case_id": "EVAL-15",
+      "category": "System",
+      "difficulty": "Easy",
+      "user_query": "Tôi cắm đầu đọc mã vạch USB vào cổng máy tính nhưng máy không nhận thiết bị và báo lỗi USB Device Not Recognized.",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "expected_keywords": ["Device Manager", "USB Root Hub", "Uninstall", "cổng USB", "nguồn"],
+      "ground_truth_steps": [
+        "Thử cắm thiết bị sang cổng USB khác (ưu tiên cổng phía sau thùng máy)",
+        "Mở Device Manager, gỡ bỏ thiết bị báo dấu chấm than vàng trong mục Universal Serial Bus controllers",
+        "Chọn Scan for hardware changes hoặc khởi động lại máy để Windows tự nhận lại driver"
+      ]
+    },
+    {
+      "case_id": "EVAL-16",
+      "category": "System",
+      "difficulty": "Medium",
+      "user_query": "Mỗi lần tôi mở file Excel nặng hoặc xuất báo cáo từ phần mềm kế toán là máy bị treo cứng rồi sập nguồn màn hình xanh.",
+      "expected_runbook": "windows_bsod_crash.md",
+      "expected_keywords": ["RAM", "nhiệt độ", "minidump", "chkdsk", "bộ nhớ"],
+      "ground_truth_steps": [
+        "Kiểm tra dung lượng trống ổ C và mức sử dụng RAM trong Task Manager khi chạy tác vụ nặng",
+        "Chạy công cụ Windows Memory Diagnostic để kiểm tra lỗi thanh RAM",
+        "Kiểm tra lỗi ổ cứng bằng lệnh chkdsk /f và theo dõi nhiệt độ CPU"
+      ]
+    },
+    {
+      "case_id": "EVAL-17",
+      "category": "System",
+      "difficulty": "Easy",
+      "user_query": "Tôi cần cài phần mềm họp trực tuyến nhưng trình cài đặt báo máy đang có bản cập nhật Windows chờ khởi động lại nên không cho cài.",
+      "expected_runbook": "windows_update.md",
+      "expected_keywords": ["Restart", "Pending", "Windows Update", "Update and restart"],
+      "ground_truth_steps": [
+        "Lưu toàn bộ tài liệu đang mở trên máy",
+        "Vào Start -> Power và chọn Update and restart (không chọn Shut down)",
+        "Chờ máy hoàn tất quá trình cấu hình bản cập nhật rồi tiến hành cài đặt phần mềm"
+      ]
+    },
+    {
+      "case_id": "EVAL-18",
+      "category": "System",
+      "difficulty": "Medium",
+      "user_query": "Laptop của tôi sau khi gập màn hình để chế độ Sleep mở lại thì bộ chuyển đổi USB-C không xuất được hình ra màn hình phụ nữa.",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "expected_keywords": ["USB selective suspend", "Power Management", "dock", "Sleep", "driver"],
+      "ground_truth_steps": [
+        "Rút cáp USB-C khỏi laptop khoảng 10 giây rồi cắm lại",
+        "Tắt tính năng cho phép Windows tự ngắt nguồn cổng USB trong Device Manager -> Power Management",
+        "Cập nhật driver chipset và Thunderbolt/USB-C mới nhất cho laptop"
+      ]
+    },
+    {
+      "case_id": "EVAL-19",
+      "category": "System",
+      "difficulty": "Medium",
+      "user_query": "Tôi mang laptop công ty về quê làm việc mấy tuần thì Windows báo hết hạn kích hoạt với mã lỗi 0xC004F074.",
+      "expected_runbook": "windows_license_activation.md",
+      "expected_keywords": ["0xC004F074", "KMS", "VPN", "slmgr /ato", "activation"],
+      "ground_truth_steps": [
+        "Kết nối ứng dụng VPN của công ty để thiết bị thông mạng về hạ tầng nội bộ",
+        "Mở Command Prompt (Administrator) và chạy lệnh slmgr /ato",
+        "Kiểm tra lại thông báo kích hoạt thành công trong mục Settings -> Activation"
+      ]
+    },
+    {
+      "case_id": "EVAL-20",
+      "category": "Application",
+      "difficulty": "Easy",
+      "user_query": "Máy in dùng chung của phòng vẫn bật nguồn sáng đèn xanh bình thường nhưng trên máy tính của tôi lại hiện trạng thái Offline không in được.",
+      "expected_runbook": "printer_offline_status.md",
+      "expected_keywords": ["Offline", "Use Printer Offline", "Spooler", "SNMP", "IP"],
+      "ground_truth_steps": [
+        "Mở danh sách lệnh in (See what's printing), vào menu Printer và bỏ dấu tích mục Use Printer Offline",
+        "Kiểm tra địa chỉ IP hiện trên màn hình máy in xem có khớp với cấu hình Port trên máy tính không",
+        "Khởi động lại dịch vụ Print Spooler nếu trạng thái vẫn chưa chuyển sang Ready"
+      ]
+    },
+    {
+      "case_id": "EVAL-21",
+      "category": "Application",
+      "difficulty": "Easy",
+      "user_query": "Có một lệnh in bị kẹt ở trạng thái Deleting từ sáng làm tất cả mọi người trong phòng gửi lệnh in sau đều không ra giấy.",
+      "expected_runbook": "printer_queue.md",
+      "expected_keywords": ["Print Spooler", "spool", "PRINTERS", "kẹt lệnh", "net stop spooler"],
+      "ground_truth_steps": [
+        "Mở Services hoặc CMD quyền Admin và dừng dịch vụ Print Spooler (net stop spooler)",
+        "Xóa toàn bộ file tạm trong thư mục C:\\Windows\\System32\\spool\\PRINTERS",
+        "Khởi động lại dịch vụ Print Spooler (net start spooler) và gửi lệnh in lại"
+      ]
+    },
+    {
+      "case_id": "EVAL-22",
+      "category": "Application",
+      "difficulty": "Medium",
+      "user_query": "Tôi kết nối tới máy in chia sẻ từ máy tính đồng nghiệp thì Windows báo lỗi 0x0000011b không cho cài driver.",
+      "expected_runbook": "printer_driver_install.md",
+      "expected_keywords": ["0x0000011b", "driver", "TCP/IP", "shared printer", "port"],
+      "ground_truth_steps": [
+        "Cài đặt trực tiếp bộ driver chính hãng của dòng máy in lên máy trạm",
+        "Thêm máy in bằng cách tạo Standard TCP/IP Port trỏ thẳng tới IP tĩnh của máy in thay vì in qua máy chia sẻ",
+        "In thử trang Test Page để xác nhận nhận đúng khổ giấy"
+      ]
+    },
+    {
+      "case_id": "EVAL-23",
+      "category": "Application",
+      "difficulty": "Hard",
+      "user_query": "Mỗi lần tôi gõ từ khóa vào ô tìm kiếm trong Outlook là phần mềm bị treo đứng hình và không trả về kết quả email cũ.",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "expected_keywords": ["Indexing", "Search", "ost", "SCANPST", "Rebuild"],
+      "ground_truth_steps": [
+        "Kiểm tra trạng thái lập chỉ mục tìm kiếm trong Outlook -> File -> Options -> Search -> Indexing Options",
+        "Thực hiện Rebuild lại chỉ mục tìm kiếm hoặc kiểm tra lỗi file dữ liệu bằng SCANPST.EXE",
+        "Tạo mới Outlook Profile nếu file .ost bị hỏng nặng"
+      ]
+    },
+    {
+      "case_id": "EVAL-24",
+      "category": "Application",
+      "difficulty": "Medium",
+      "user_query": "Cứ hễ tôi bấm in file PDF hợp đồng là cửa sổ hàng đợi máy in tự tắt phụt và báo dịch vụ Print Spooler đã dừng hoạt động.",
+      "expected_runbook": "printer_queue.md",
+      "expected_keywords": ["Print Spooler", "crash", "PDF", "driver", "Print as Image"],
+      "ground_truth_steps": [
+        "Dọn dẹp thư mục hàng đợi C:\\Windows\\System32\\spool\\PRINTERS và khởi động lại Spooler",
+        "Thử chọn tùy chọn Print as Image trong mục Advanced của trình đọc PDF",
+        "Cập nhật hoặc cài lại driver máy in chuẩn PCL6/PostScript"
+      ]
+    },
+    {
+      "case_id": "EVAL-25",
+      "category": "Application",
+      "difficulty": "Easy",
+      "user_query": "Máy in mới cài xong in văn bản ra toàn ký tự lạ ngoằn ngoèo hàng chục trang giấy thay vì nội dung tiếng Việt.",
+      "expected_runbook": "printer_driver_install.md",
+      "expected_keywords": ["driver", "PCL", "PostScript", "font", "model"],
+      "ground_truth_steps": [
+        "Hủy ngay toàn bộ lệnh in đang chạy trên máy in để tránh lãng phí giấy",
+        "Kiểm tra và gỡ bỏ driver cài nhầm model trong Print Management / Devices and Printers",
+        "Tải và cài đặt đúng bộ driver chính thức tương thích với mã máy in và hệ điều hành"
+      ]
+    },
+    {
+      "case_id": "EVAL-26",
+      "category": "Security",
+      "difficulty": "Medium",
+      "user_query": "Tôi mới chuyển sang phòng Nhân sự, đã thấy thư mục chung của phòng trên mạng nhưng bấm vào thì báo Access is denied.",
+      "expected_runbook": "shared_folder_permission.md",
+      "expected_keywords": ["NTFS", "Share permission", "Access is denied", "group", "gpupdate"],
+      "ground_truth_steps": [
+        "Kiểm tra tài khoản người dùng đã được thêm vào đúng Security Group của phòng Nhân sự trên Active Directory chưa",
+        "Đối chiếu quyền truy cập ở cả hai lớp Share Permissions và NTFS Security Permissions trên máy chủ file",
+        "Chạy lệnh gpupdate /force và yêu cầu người dùng đăng xuất (Sign out) rồi đăng nhập lại để nhận quyền mới"
+      ]
+    },
+    {
+      "case_id": "EVAL-27",
+      "category": "Security",
+      "difficulty": "Hard",
+      "user_query": "Máy photocopy đa năng ở hành lang hôm nay bấm Scan to Folder gửi tài liệu về máy tính của tôi toàn báo lỗi kết nối thất bại.",
+      "expected_runbook": "scanner_smb_folder.md",
+      "expected_keywords": ["SMB", "Scan to Folder", "firewall", "shared folder", "credentials"],
+      "ground_truth_steps": [
+        "Kiểm tra đường dẫn thư mục chia sẻ (\\IP_May_Tinh\\Scan) và quyền ghi (Write) của tài khoản dùng cho máy scan",
+        "Kiểm tra tường lửa Windows Defender Firewall xem có đang chặn kết nối SMB (Port 445) trong mạng nội bộ không",
+        "Xác minh phiên bản giao thức SMB (SMBv2/v3) được hỗ trợ giữa máy photocopy và Windows"
+      ]
+    },
+    {
+      "case_id": "EVAL-28",
+      "category": "Security",
+      "difficulty": "Medium",
+      "user_query": "Tôi dùng Remote Desktop kết nối vào máy tính ở văn phòng thì hiện thông báo lỗi CredSSP encryption oracle remediation không cho đăng nhập.",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "expected_keywords": ["RDP", "CredSSP", "NLA", "Remote Desktop", "Group Policy"],
+      "ground_truth_steps": [
+        "Kiểm tra trạng thái cập nhật bản vá bảo mật Windows trên cả máy nguồn và máy đích",
+        "Kiểm tra cấu hình Encryption Oracle Remediation trong Group Policy (gpedit.msc)",
+        "Xác minh tùy chọn Network Level Authentication (NLA) và quyền thuộc nhóm Remote Desktop Users"
+      ]
+    },
+    {
+      "case_id": "EVAL-29",
+      "category": "Security",
+      "difficulty": "Easy",
+      "user_query": "Ổ đĩa mạng Z: dùng lưu dữ liệu chung cứ mỗi sáng khởi động lại máy là hiện dấu gạch chéo đỏ và bắt nhập lại mật khẩu.",
+      "expected_runbook": "shared_folder_permission.md",
+      "expected_keywords": ["Map network drive", "Credential Manager", "Reconnect at sign-in", "ổ đĩa mạng"],
+      "ground_truth_steps": [
+        "Mở Windows Credential Manager và xóa thông tin xác thực cũ lưu cho địa chỉ máy chủ file",
+        "Thực hiện Map network drive lại với tùy chọn Reconnect at sign-in và Remember my credentials",
+        "Kiểm tra kết nối mạng đã sẵn sàng trước khi đăng nhập Windows"
+      ]
+    },
+    {
+      "case_id": "EVAL-30",
+      "category": "Security",
+      "difficulty": "Hard",
+      "user_query": "Tôi đã bật VPN thành công nhưng khi mở Remote Desktop gọi vào IP máy tính bàn ở công ty thì báo không tìm thấy máy đích.",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "expected_keywords": ["3389", "firewall", "Remote Desktop", "Sleep", "VPN"],
+      "ground_truth_steps": [
+        "Kiểm tra xem máy tính bàn ở công ty có đang ở chế độ Sleep hoặc tắt nguồn không",
+        "Thử ping địa chỉ IP nội bộ của máy đích qua đường truyền VPN để kiểm tra thông tuyến",
+        "Đảm bảo tính năng Enable Remote Desktop đã bật và Windows Firewall cho phép cổng TCP 3389 từ dải IP VPN"
+      ]
+    }
+  ]
+}

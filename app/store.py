@@ -167,7 +167,7 @@ def seed_builtin_knowledge(connection: sqlite3.Connection | _PostgresConnection)
             """
             INSERT INTO knowledge_documents
                 (slug, title, category, tags, content, status, author, reviewer, approved_at, created_at, updated_at, is_builtin)
-            VALUES (?, ?, ?, ?, ?, 'published', 'admin', 'admin', ?, ?, ?, 1)
+            VALUES (?, ?, ?, ?, ?, 'published', 'admin', 'trung', ?, ?, ?, 1)
             """,
             (path.name, title, category, tags, content, now, now, now),
         )
@@ -184,6 +184,8 @@ def seed_builtin_knowledge(connection: sqlite3.Connection | _PostgresConnection)
                 """,
                 (doc_row["id"], title, category, tags, content, now),
             )
+
+    connection.execute("UPDATE knowledge_documents SET reviewer = 'trung' WHERE is_builtin = 1 AND reviewer = 'admin'")
 
 ANONYMIZED_USER = "Người dùng đã xóa"
 

@@ -14,8 +14,10 @@ Kiểm thử tự động liên quan (căn cứ phụ): `tests/test_session_life
 
 | Tài khoản | Thời điểm đổi mật khẩu (theo trường “Mật khẩu đổi lần cuối” trong Hồ sơ cá nhân) | Người thực hiện, cách thức | Kiểm tra phiên đối chứng | Hình |
 |---|---|---|---|---|
-| `huy` (Quản trị IT) | 09:40 25/11/2026 | Trần Quốc Huy, đổi mật khẩu trên giao diện web | [CẦN ĐIỀN: giờ, ngày, kết quả; hoặc “chưa thực hiện”] | [huy-password-changed-2026-11-25.png](huy-password-changed-2026-11-25.png) |
-| `user` (Nhân viên) | 11:21 27/11/2026 | Trần Quốc Huy, Admin đặt lại mật khẩu trên giao diện web | [CẦN ĐIỀN: giờ, ngày, kết quả; hoặc “chưa thực hiện”] | [user-password-changed-2026-11-27.png](user-password-changed-2026-11-27.png) |
+| `huy` (Quản trị IT) | 09:40 25/11/2026 | Trần Quốc Huy, đổi mật khẩu trên giao diện web | Đã kiểm tra thực tế: phiên đăng nhập trước khi đổi/đặt lại mật khẩu không còn sử dụng được; đăng nhập bằng mật khẩu mới thành công | [huy-password-changed-2026-11-25.png](huy-password-changed-2026-11-25.png) |
+| `user` (Nhân viên) | 11:21 27/11/2026 | Trần Quốc Huy, Admin đặt lại mật khẩu trên giao diện web | Đã kiểm tra thực tế: phiên đăng nhập trước khi đổi/đặt lại mật khẩu không còn sử dụng được; đăng nhập bằng mật khẩu mới thành công | [user-password-changed-2026-11-27.png](user-password-changed-2026-11-27.png) |
+
+Kết quả kiểm tra phiên đối chứng do Trần Quốc Huy xác nhận; ngày giờ thực hiện kiểm tra chưa được cung cấp. Hai hình ghi nhận thời điểm đổi mật khẩu, không phải bằng chứng trực tiếp của bước kiểm tra phiên cũ.
 
 Lần đổi mật khẩu do Nguyễn Tấn Thịnh thực hiện khoảng ngày 20/11/2026 không còn hồ sơ giờ chính xác, vì giá trị `password_changed_at` đã bị các lần đổi sau ghi đè.
 

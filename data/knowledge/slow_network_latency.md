@@ -21,3 +21,9 @@
 - Toàn bộ công ty hoặc toàn bộ phòng ban đều bị chậm mạng đồng thời (nghi ngờ nghẽn băng thông đường truyền chính hoặc sự cố từ nhà cung cấp dịch vụ Internet ISP).
 - Tỷ lệ rớt gói tin ping (packet loss) vượt quá 10% trong mạng dây nội bộ (nghi ngờ lỗi cổng switch mạng hoặc vòng lặp mạng loop mạng).
 - Cần IT kiểm tra và điều chỉnh phân bổ băng thông (QoS) trên tường lửa trung tâm.
+
+## Phê duyệt chuyên môn
+- **Người duyệt chuyên môn:** Phạm Đức Trung 
+- **Vai trò:** Kỹ thuật viên CNTT 
+- **Ngày duyệt:** 30/11/2026
+- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật

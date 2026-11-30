@@ -26,3 +26,8 @@
 - Nhiều thiết bị trong cùng một phòng ban hoặc cả tầng văn phòng đồng loạt bị mất sóng Wi-Fi hoặc không được cấp IP (nghi ngờ lỗi thiết bị phát Access Point hoặc lỗi máy chủ DHCP của công ty).
 - Card Wi-Fi trên laptop bị lỗi phần cứng hoặc mất driver điều khiển sau khi cài lại Windows.
 - Chuyển yêu cầu cho nhóm kỹ thuật mạng (Network Team) để kiểm tra bộ điều khiển Controller và băng thông mạng tổng.
+## Phê duyệt chuyên môn
+- **Người duyệt chuyên môn:** Phạm Đức Trung 
+- **Vai trò:** Kỹ thuật viên CNTT 
+- **Ngày duyệt:** 30/11/2026
+- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật

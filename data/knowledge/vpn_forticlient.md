@@ -23,3 +23,9 @@
 - **Người dùng không thuộc Lễ tân hoặc IT:** Hướng dẫn người dùng gửi phiếu yêu cầu kèm phê duyệt của Quản lý để IT xem xét cấp tài khoản VPN ngoại lệ.
 - **Lỗi chứng thư hoặc cổng VPN (Gateway outage):** Cổng kết nối máy chủ VPN gặp sự cố hoặc chứng thư số máy chủ hết hạn -> Chuyển đội mạng (network team) hoặc liên hệ IT Security xử lý khẩn cấp.
 - **Tài khoản VPN bị khóa hoặc lỗi xác thực xác minh 2 bước:** Chuyển ticket cho IT Service Desk để kiểm tra chính sách tài khoản và phân quyền truy cập.
+
+## Phê duyệt chuyên môn
+- **Người duyệt chuyên môn:** Phạm Đức Trung 
+- **Vai trò:** Kỹ thuật viên CNTT 
+- **Ngày duyệt:** 30/11/2026
+- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật

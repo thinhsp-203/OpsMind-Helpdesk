@@ -1,0 +1,383 @@
+﻿id,at_vietnam,thread_title,thread_id,turn_id,message_id,prompt,redacted
+HUY-001,2026-10-08T08:57:56+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1193b-4277-7673-8dcd-efbe5469b931,01a1193b-4782-73e3-b681-ecfd53e0f344,[https://github.com/thinhsp-203/OpsMind-Helpdesk/tree/main/app](https://github.com/thinhsp-203/OpsMind-Helpdesk/tree/main/app),False
+HUY-002,2026-10-08T08:58:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1193b-91ca-7181-9905-bdab0440baeb,01a1193b-9212-7c71-9631-5e4cbc773ef6,bạn hãy xem qua link này,False
+HUY-003,2026-10-08T10:28:55+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1198e-8f84-7892-ae44-ba02beedd93a,01a1198e-8fc2-72d2-963f-03dec721e694,tôi đang dùng macbook vậy tôi nên cài ứng dụng gì để chạy được bài khoá luận tốt nghiệp này,False
+HUY-004,2026-10-08T10:41:34+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1199a-24fe-7b51-8d44-c2b46cceedae,01a1199a-288f-7f42-9569-0a8f6b4240af,mở terminal trong vs code ở đâu,False
+HUY-005,2026-10-08T10:44:33+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1199c-dfdf-7631-8294-df4f51c5446e,01a1199c-e014-7d83-a5ca-d78e0533d4a4,terminal của mac hay của docker,False
+HUY-006,2026-10-08T10:50:26+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a119a2-434a-7731-baac-3a9ff1c53ea2,01a119a2-43d7-7070-91f8-dc2ab04ddcc5,trong mac nhấn tổ hợp phím noà để dừng lại,False
+HUY-007,2026-10-08T10:51:10+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a119a2-ecac-7b51-9a5c-db7966e1ebd3,01a119a2-ece4-7f51-a101-62f5635cedbc,bấm rồi mà ko dc,False
+HUY-008,2026-10-08T10:52:00+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a119a3-b261-7520-9a4b-c307aef96ed8,01a119a3-b283-7063-81f9-804014969163,tôi muốn tắt hẳn để hôm sau làm việc tiếp,False
+HUY-009,2026-10-08T17:52:47+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b24-efd2-7950-81ff-9895f2eec168,01a11b24-f256-7430-86a3-4a8b7eaa28b3,[http://127.0.0.1:8000](http://127.0.0.1:8000),False
+HUY-010,2026-10-08T17:53:45+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b25-cfe0-79e1-9fde-001580d7b558,01a11b25-cffe-7553-9a56-f80839ae97f9,bạn có thể truy cập vô và nhận xét được ko,False
+HUY-011,2026-10-08T17:55:27+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b27-6062-7c61-9efb-62098e08a3e2,01a11b27-607f-7750-ae65-5206c8c0746a,vậy bây giờ cần sửa gì và sửa như thế nào,False
+HUY-012,2026-10-08T17:56:12+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b28-0e23-76d0-8abe-ba05eba04993,01a11b28-0e3e-7bd1-9864-020cf7d9e2a9,tôi sửa trên github được ko,False
+HUY-013,2026-10-08T17:56:53+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b28-afe7-7623-944e-40d1ffeedbb6,01a11b28-b001-7d31-ae62-15d9cabad52f,vậy chỉ tôi chi tiết chỉnh trên vs code nhé,False
+HUY-014,2026-10-08T18:00:40+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b2c-26f9-71e1-933a-480e0a779b2e,01a11b2c-2724-7be2-894a-c754862321d5,tôi chọn vào style.css rồi vậy reveal in finder chỗ nào,False
+HUY-015,2026-10-08T18:04:41+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b2f-d4c5-7981-b13f-00b5f7cf4d52,01a11b2f-d4e6-7dc0-94b9-95e01e1cee0b,[http://127.0.0.1:8000](http://127.0.0.1:8000)    bạn hãy truy cập vô xem code mình bổ sung đã chay chưa,False
+HUY-016,2026-10-08T18:06:58+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b31-ebc8-7ca3-a844-ab0605dc570c,01a11b31-ebfa-78d1-a8c4-0a504c32fd30,này là lưu chưa,False
+HUY-017,2026-10-08T18:11:35+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b36-22c8-7ce0-a2f4-b9278a538f5a,01a11b36-2351-7781-96a6-aa369a12d7f2,như này là đúng chưa,False
+HUY-018,2026-10-08T18:18:58+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b3c-e644-7cf1-a4a6-0713e77bd83e,01a11b3c-e6c8-76f0-9bab-7d375daa76fc,xong rồi chỉ tôi chỉnh sưa trên gihub,False
+HUY-019,2026-10-08T18:24:45+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b42-32bc-7b80-a910-9c56f08ce70d,01a11b42-32dd-7f83-936f-482e71d9feef,"[http://127.0.0.1:8000](http://127.0.0.1:8000)  tôi đã sửa xong, hãy truy cập vô xem và nhận xét hướng dẫn tôi điều chỉnh tiếp nhé",False
+HUY-020,2026-10-08T18:27:20+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b44-9140-7e52-8719-de03a70a8d0d,01a11b44-9172-78a1-b042-b77a837da562,này là lỗi gì,False
+HUY-021,2026-10-08T18:29:28+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b46-84d2-7dd1-8901-1bb0a460397f,01a11b46-84ed-7cc3-8b0d-dd5771d09db5,này là báo lỗi gì,False
+HUY-022,2026-10-08T18:35:23+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b4b-ed3b-7603-906e-b419ebd5404d,01a11b4b-ed5a-7741-8a47-d2b85de7234a,tab actions ở đâu,False
+HUY-023,2026-10-08T18:42:58+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b52-e06c-76c1-8014-58d6c5f5cd28,01a11b52-e099-7dc2-8c93-b96505e8b329,cop xong chạy lệnh gì,False
+HUY-024,2026-10-08T18:45:27+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b55-2703-7e73-9289-055e0d9bc679,01a11b55-2723-7521-860d-ba8b5b455a75,hãy kiểm tra và góp ý nhé [http://127.0.0.1:8000](http://127.0.0.1:8000),False
+HUY-025,2026-10-08T18:47:48+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b57-4da8-7cd3-8c5f-59420d9cdab9,01a11b57-4e13-74c3-8279-fc552e241a19,hãy chỉnh cho to ra như báo cáo,False
+HUY-026,2026-10-08T18:52:53+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b5b-f229-7e12-bc73-c147e1536dd3,01a11b5b-f2a4-7c91-ad90-0647dd7d9aee,**&#xA0;chỉnh mục Knowledge Base rộng giống báo cáo luôn nha**,False
+HUY-027,2026-10-08T18:55:12+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b5e-1154-70e3-8f51-26434696e26f,01a11b5e-1174-7982-b974-adcd7b013fc8,hướng dẫn chỉnh người dùng rộng giống báo cáo,False
+HUY-028,2026-10-08T19:10:45+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11b6c-4de2-72f0-bfd9-41f29d1889f2,01a11b6c-4e12-70b2-9ff3-b1172ed3791b,chỉ tôi đóng lại hsau làm tiếp,False
+HUY-029,2026-10-09T11:04:25+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11ed5-6987-75c0-82dd-30e4edfa01e7,01a11ed5-6cad-7a83-b464-52f07d9e4bb3,[https://demo.naviwebsite.vn/ai-workplace/it-helpdesk](https://demo.naviwebsite.vn/ai-workplace/it-helpdesk)  hãy xem trang web này,False
+HUY-030,2026-10-09T11:06:31+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11ed7-57de-7041-a975-223a899266c0,01a11ed7-57fa-7c40-8039-76936b55eec2,tôi muốn xấy dựng trang của tôi theo hướng giống như vâyj,False
+HUY-031,2026-10-09T11:13:09+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11edd-6b8d-7e92-8d29-89ac935a1332,01a11edd-6bac-7402-849c-cfbb53000b22,đây là file index.html,False
+HUY-032,2026-10-09T11:27:18+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11eea-5e7f-71d2-9b6b-fbec54de21c2,01a11eea-5ea5-7fc1-803d-302d7b6bbed4,làm tiếp nhé,False
+HUY-033,2026-10-09T11:31:26+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11eee-26f2-7830-ba69-e4489dddf71d,01a11eee-270f-74b3-a2fa-95ae2e543fe3,copy páste vô vs code như thế nào,False
+HUY-034,2026-10-09T13:03:13+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f42-2dbc-7c60-9e89-ee7f4d833520,01a11f42-2de4-7303-83dd-668080887c35,tôi muốn khi người dùng tạo ticket sẽ có thông báo đầy về nhóm telegram,False
+HUY-035,2026-10-09T13:20:18+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f51-d29c-7ca1-804d-787e8b6ed35e,01a11f51-d2c7-7271-b5fb-a68cd9075c2d,"Done! Congratulations on your new bot. You will find it at [ĐÃ CHE ĐỊA CHỈ BOT]. You can now add a description, about section and profile picture for your bot, see /help for a list of commands. By the way, when you've finished creating your cool bot, ping our Bot Support if you want a better username for it. Just make sure the bot is fully operational before you do this.
+
+Use this token to access the HTTP API:
+[ĐÃ CHE TOKEN TELEGRAM]
+Keep your token secure and store it safely, it can be used by anyone to control your bot.
+
+For a description of the Bot API, see this page: https://core.telegram.org/bots/api",True
+HUY-036,2026-10-09T13:23:26+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f54-af9f-7353-881b-db10a134faf6,01a11f54-afb8-7b02-9773-000238859b35,"services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD: [ĐÃ CHE CẤU HÌNH]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [""CMD-SHELL"", ""pg_isready -U helpdesk -d helpdesk""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  helpdesk:
+    build: .
+    container_name: helpdesk-rag
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - ""127.0.0.1:8000:8000""
+    environment:
+      SECRET_KEY: [ĐÃ CHE CẤU HÌNH]
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DATABASE_URL: [ĐÃ CHE CẤU HÌNH]
+      HELPDESK_DB_PATH: /app/runtime/helpdesk.sqlite3
+      HELPDESK_STORAGE_PATH: /app/runtime
+      INITIAL_ADMIN_USERNAME: ${INITIAL_ADMIN_USERNAME:-}
+      INITIAL_ADMIN_PASSWORD: [ĐÃ CHE CẤU HÌNH]
+    volumes:
+      - helpdesk-runtime:/app/runtime
+      - helpdesk-knowledge:/app/data/knowledge
+
+volumes:
+  postgres-data:
+  helpdesk-runtime:
+  helpdesk-knowledge:",True
+HUY-037,2026-10-09T13:27:05+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f58-0985-7f31-9efd-cd2fceda16cd,01a11f58-09a6-75f0-be36-f0a1304d5c5f,sao chép đựọc mục 3 hãy chỉ tôi,False
+HUY-038,2026-10-09T13:29:04+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f59-d804-7971-ad93-60b7aeacee39,01a11f59-d81f-7391-9fb0-0894a209d0b8,mục 4 thì làm như thế nào,False
+HUY-039,2026-10-09T13:37:09+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f61-3fb4-7bd0-a46c-150df4bda5b6,01a11f61-3fe6-7c43-9002-ca163224028e,lấy token mới như thế nào,False
+HUY-040,2026-10-09T13:50:51+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f6d-cc23-7373-9859-267d88ed4b2a,01a11f6d-cc44-7fc3-930b-98b5d47163eb,"Your token was replaced with a new one. You can use this token to access HTTP API:
+[ĐÃ CHE TOKEN TELEGRAM]",True
+HUY-041,2026-10-09T13:52:49+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f6f-975f-72f3-964b-4a013a0b831d,01a11f6f-977c-7340-b1f6-2a2fc9220b72,tôi đã dán xong rồi làm gì tiếp,False
+HUY-042,2026-10-09T14:17:17+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f85-fd83-7f02-b17e-2e7e13452e97,01a11f85-fda1-75b0-9374-f2afe5596d48,đúng chưa,False
+HUY-043,2026-10-09T14:41:26+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f9c-1a9b-7ce0-b053-3f8d89dc628d,01a11f9c-1acd-7d02-92f7-572453142fbe,bây giờ hãy chỉ tôi từ vs code tôi đẩy thẳng đồng bộ những gì tôi chỉnh sưa lên github,False
+HUY-044,2026-10-09T14:42:22+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11f9c-f3a5-7842-b824-d460ead5572e,01a11f9c-f3e4-75f0-b3af-ae59f87388bc,xme có đủ chưa,False
+HUY-045,2026-10-09T14:46:27+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11fa0-b10f-7543-882d-7b386bf42a5c,01a11fa0-b132-73c1-825a-ecdba2176a90,mục số 2 là sao chỉ chi tiết nhé,False
+HUY-046,2026-10-09T14:57:07+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11faa-74c9-7483-9501-acaa9aed1cce,01a11faa-74e4-7080-8f65-d6f1e3d0cf45,sửa ở trong vs code hay đâu,False
+HUY-047,2026-10-09T14:58:12+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11fab-74df-7993-8f37-ed3e442d6086,01a11fab-7503-7221-a8be-f40de8dfa92d,mở ở đâu,False
+HUY-048,2026-10-09T15:02:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11faf-2d69-7690-80a1-6ecd9c851e0c,01a11faf-2dce-7110-83ce-eb45543fa48c,mở terminal sao,False
+HUY-049,2026-10-09T15:45:13+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11fd6-7db7-77d3-9338-4fd6fb3fba0e,01a11fd6-7e30-7111-9d55-97d880b924dc,"hiện tại tôi đã đẩy lên github xong, chạy được, tuy nhiên khi đẩy lên bạn trong nhóm tôi tải về để chạy test thì tạo ticket xong ko đẩy thông báo về nhóm telegram",False
+HUY-050,2026-10-09T16:20:36+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a11ff6-e346-7b53-89f2-c09f6512bea6,01a11ff6-e3e3-7a11-b156-f984fe8ed8d6,AI_Log  file này là file gì nằm ở đâu,False
+HUY-051,2026-10-10T07:29:01+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12336-9220-7ac0-ba09-67abf6130e4a,01a12336-9489-74e2-aba8-fc1dbc1a11ec,lệnh khởi động vs code,False
+HUY-052,2026-10-10T07:34:29+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1233b-92a6-7a21-b7c1-cff2533a131d,01a1233b-92e0-7c20-a762-0f15c42ca058,[http://127.0.0.1:8000](http://127.0.0.1:8000) hãy đọc,False
+HUY-053,2026-10-10T07:36:42+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1233d-9a7f-7110-b60a-d5438426aedc,01a1233d-9a9b-75e2-8ff6-1745eadf3704,để chuyên nghiệp hơn hãy góp ý cho tôi tiếp tục điều chỉnh gì vì đây là đề tài khoá luận tốt nghiệp của tôi tại Đại học Sư phạm kỹ thuật TPHCM,False
+HUY-054,2026-10-10T07:38:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1233f-0a57-7c10-8712-9864d9d51cba,01a1233f-0a6f-72e1-b84b-74e2ef2c82cc,vậy hãy truy vập vào vs code và chỉnh sửa cho tôi,False
+HUY-055,2026-10-10T07:42:10+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12342-9bc9-7d93-90dd-4f5f1a40ccf4,01a12342-9beb-72f3-abe8-8ebf2e7272bb,phần này đã ok hãy tiếp tục chỉnh sửa để bài của tôi chuyên nghiệp hơn,False
+HUY-056,2026-10-10T07:52:13+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1234b-cead-7d50-a380-e352a391501c,01a1234b-ceca-7293-b04a-d0830b904fc4,chỉ tôi đẩy lên github đồng bộ nhé để các bạn trong nhóm tham khảo,False
+HUY-057,2026-10-10T08:00:09+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12353-11c0-7170-9584-00476a2f770a,01a12353-11de-7101-a1f9-a62e5d6a3a67,hiện tại đã đẩy lên github bây giờ hãy mở lên xem bài của tôi và chỉnh sửa gì nữa không,False
+HUY-058,2026-10-10T08:04:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12356-d9ae-7360-8d99-c62adb3ee5ff,01a12356-d9c6-76e0-9983-5439b104b391,đẩy lên github luôn,False
+HUY-059,2026-10-10T08:29:37+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1236e-0f4e-75e3-8f99-a4242904d6a3,01a1236e-0fcd-7bb1-a334-76362c9d1ad4,đẩy lên gihub nhé,False
+HUY-060,2026-10-12T08:13:28+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12dab-faf1-7540-8eb1-694298d02529,01a12dab-fdc8-76d1-9884-8bee8de7b2f2,BỘ CÂU HỎI ĐÁNH GIÁ TRUY XUẤT,False
+HUY-061,2026-10-12T13:08:44+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a12eba-50cd-79c2-829d-6c0124b841cf,01a12eba-531f-72c2-97b4-d22427284a4b,tắt vs  code sao cho đúng cách,False
+HUY-062,2026-10-14T14:49:54+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a13963-a726-7bc0-b34b-5bd7379bdce2,01a13963-a966-73f3-9fd3-2eccb941d335,[[ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU])  hãy đọc link này,True
+HUY-063,2026-10-14T14:54:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a13967-a55c-7740-a5a3-3b6253bf38f0,01a13967-a598-7e12-8cab-3c1a3cd77f0a,đã đăng nhập,False
+HUY-064,2026-10-15T10:00:51+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a13d81-5fab-75d0-acf1-001dec60d6f3,01a13d81-61e3-7762-ae40-b148fb7e5fa6,"nay là tuần 2, hãy viết báo cáo tuần 2 để báo cáo giáo viên hướng dẫn, tuần này  tập trung thêm vào hoàn thiện các chức năng",False
+HUY-065,2026-10-15T10:04:50+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a13d85-0590-7d03-8c0f-0c3d140527a3,01a13d85-05ba-7931-9092-1923b9dca4fe,"Thầy yêu cầu không có gởi file đính kèm, làm gì thì ghi rõ ra trên web, kèm link github, minh chứng trên git",False
+HUY-066,2026-10-15T10:09:25+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a13d89-3786-7dd2-8e11-0161b1120e07,01a13d89-37ae-79a0-949f-edf040cee630,gv hỏi thêm Bạn có dùng LLM/AI code/AI agent hỗ trợ công việc tuần này không? *,False
+HUY-067,2026-10-16T08:02:24+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1423b-4a25-70e2-845a-fe1f7f78bb9b,01a1423b-4c07-7ff0-90cf-bfa669d3911f,check lại github và xem chỉnh lại báo cáo tuần 2,False
+HUY-068,2026-10-16T10:33:28+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142c5-9a44-7b72-8224-7966e20959bb,01a142c5-9d2a-7b71-8735-415dc466630f,"Việc cần làm để nộp lại
+1. Nộp báo cáo Tuần 1.
+2. Khi nộp lại Tuần 2, bổ sung mục phân công công việc theo từng thành viên — các hạng mục còn lại nội dung đã ở mức đạt.",False
+HUY-069,2026-10-16T10:36:38+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142c8-7ee5-7041-a80a-3778ebd6ec7b,01a142c8-7f4f-73d1-ae57-3e8af28315f5,danh sách thành viên gồm: Trần Quốc Huy - 24TX610005 và Nguyễn Tấn Thịnh - 24TX810029 - Phạm Đức Trung - 24TX810031 (tôi là trần quốc huy nhé),False
+HUY-070,2026-10-16T10:38:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142c9-fc74-7b22-b4d8-b1de12ee48c5,01a142c9-fc94-7043-8a5d-d27fdac7560c,dựa vào báo cáo tuần 2 ban phân bổ cho các thành viên nhé,False
+HUY-071,2026-10-16T10:39:34+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142cb-2e1a-7f51-ac5e-04a7835bb30c,01a142cb-2e64-73e2-993e-cdbb3808e64a,ok bạn hãy cập nhật vô file báo cáo nhé,False
+HUY-072,2026-10-16T10:41:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142cc-bcef-7293-93e9-7e8b5dd68f98,01a142cc-bd09-76e3-b5a4-545aca439e49,ok bạn ngoài ra còn báo cáo tuần 1,False
+HUY-073,2026-10-16T10:45:14+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142d0-6058-7e93-a46b-956e275ecd44,01a142d0-608a-7511-8d97-6c3601d07f47,đây nhé,False
+HUY-074,2026-10-16T10:49:18+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142d4-173d-7740-b61b-06c9ea97794b,01a142d4-1758-7a33-9d2e-1d2cb4c4ebd7,hãy viết thể thức giống như tuần 2 nhé,False
+HUY-075,2026-10-16T10:52:06+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142d6-a928-7421-b81b-aabe146a55cf,01a142d6-a948-7ee3-8bcd-4a2c2efa1085,bổ sung thêm phần có sử dụng AI hay không bào báo cáo luôn nha,False
+HUY-076,2026-10-16T10:55:58+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a142da-3380-77e0-9d79-bcb873791837,01a142da-339d-7213-9f42-a5e5b91bff15,những phần nào cần minh chứng hãy gắn link minh chứng vô nhé,False
+HUY-077,2026-10-16T13:41:14+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14371-8188-7fc1-b38a-f54bb16b9a88,01a1437c-6c9b-7ac2-8f84-6b0f23b58f66,"II. Góp ý
+- Nhóm cũng nộp kèm lại báo cáo tuần 1 ngay trong thân báo cáo — thầy đã đọc, về cơ bản chấp nhận được (phạm vi + đề cương, prototype FastAPI, kho 30 runbook, CI, nhật ký AI). Một điểm còn thiếu: hạng mục khảo sát (c) đang ghi ""[..] phản hồi"" chứ chưa có số liệu thực tế và link phiếu khảo sát — nhóm bổ sung số liệu thật vào báo cáo lần sau.
+- PR #6 (cải tiến truy xuất tiếng Việt) còn chờ hợp nhất: khi merge, nhóm nên chạy lại bộ đánh giá và so sánh chất lượng truy xuất trước/sau thay đổi thay vì chỉ xác nhận đã code xong.
+ đây là góp ý của giaó viên hướng dẫn sau khi gửi báo cáo tuần 2",False
+HUY-078,2026-10-17T07:47:04+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14753-9dd4-75f2-b895-e810dc5da003,01a14753-ab0b-7610-b94a-a091c529e952,các bạn trong nhóm của tôi có chỉnh sửa code trên github hãy đồng bộ code vô vs code của tôi để tôi tiếp tục làm bài,False
+HUY-079,2026-10-17T07:54:15+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1475a-2fd9-7b61-b489-cc9449aad2b8,01a1475a-304c-7512-b514-ceac3e2d20f5,tôi đã mở bạn vô xem đã đúng chưa,False
+HUY-080,2026-10-17T07:56:01+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1475b-ce3f-7ba3-a411-7f967d9e0bd4,01a1475b-ce75-7673-85cc-c6614321f9a5,tôi dô báo lỗi,False
+HUY-081,2026-10-17T08:02:03+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14761-5307-7ee3-a754-7e03e41ccfe5,01a14761-532b-7012-a9ba-105340209b8a,hãy chỉnh lại cho tôi,False
+HUY-082,2026-10-17T08:06:28+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14765-611c-78d1-903c-769bf727a3ae,01a14765-6133-7253-b828-3cef3eabbd4a,"hiện tại tôi đã thấy dãn đều, bây giờ hay truy cập vô kiểm tra và xem có nên sửa hay bổ sung gì nữa không",False
+HUY-083,2026-10-17T08:12:23+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1476a-cbad-7dc2-8acb-babe4369adfc,01a1476a-cbef-7723-b1e8-bd8c147ae001,đồng bộ lên github luôn nhé,False
+HUY-084,2026-10-17T08:14:10+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1476c-6cb5-7792-b527-7af485baee95,01a1476c-6ce0-7081-ae13-a30db4384bfb,tiếp tục nhé,False
+HUY-085,2026-10-17T08:27:51+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14778-f3f0-7170-ae6d-24388034644c,01a14778-f415-7e82-a079-3e46ed7c7875,[https://demo.naviwebsite.vn/ai-workplace/it-helpdesk](https://demo.naviwebsite.vn/ai-workplace/it-helpdesk) hãy truy cập vô và tham khảo phần **IT Helpdesk Agent · Naventic**,False
+HUY-086,2026-10-17T08:30:10+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1477b-12dc-7d61-8cb8-f2c97759b897,01a1477b-130c-7c22-b0c9-b924119bf57c,mình thấy mục này cũng rất ấn tượng,False
+HUY-087,2026-10-17T08:30:49+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1477b-acad-7760-8338-97afb7aa02e3,01a1477b-acc7-7e31-9e58-29c924b52a37,hãy chỉnh cho tôi nhé,False
+HUY-088,2026-10-17T08:42:10+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a14786-10a0-7da1-a44f-40116116ae9e,01a14786-115e-79b0-9e27-eef2e07721cc,nội dung trả lời chưa được phong phú lắm,False
+HUY-089,2026-10-17T10:50:16+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a147fb-56b1-7f63-9f26-b9f74fea0be3,01a147fb-58de-7693-b03f-76a162e5f0a6,"Kính chào quý Thầy/Cô và Anh/Chị.
+Hiện tại nhóm Em, sinh viên Khoa CNTT, Trường Đại học Công nghệ – Kỹ thuật TP.HCM đang thực hiện khảo sát phục vụ khóa luận tốt nghiệp về hệ thống Helpdesk hỗ trợ xử lý sự cố CNTT.
+
+Phiếu gồm 10 câu, mất khoảng 3 phút. Phiếu ẩn danh: không thu email, họ tên hay tên đơn vị. Vui lòng KHÔNG nhập mật khẩu, mã OTP hoặc thông tin nội bộ nhạy cảm. Kết quả chỉ dùng dưới dạng tổng hợp cho mục đích học thuật.
+Kính nhờ quý Thầy/Cô, Anh/Chi hỗ trợ bớt chút thời gian khảo sát dùm Em để nhóm có căn cứ để đưa thông tin vào khoá luận tốt nghoiệp.",False
+HUY-090,2026-10-20T08:43:23+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a156fa-3faf-7420-9672-1c80d689e9b1,01a156fa-423e-7770-94da-35c44c636d6d,tuần này bắt đầu tuần mới hãy tiếp tục viết báo cáo tuần cho tôi để tôi nộp cho giảng viên hướng dẫn,False
+HUY-091,2026-10-20T09:00:22+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a15709-cc16-72e2-b440-7856dd6a39a9,01a15709-cc4f-7611-930e-b03b4644a866,[https://opsmind-helpdesk-a7ke.onrender.com](https://opsmind-helpdesk-a7ke.onrender.com)  bạn vô link này nhé đây là link web,False
+HUY-092,2026-10-20T09:03:02+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1570c-3cf4-75f3-8487-76089435d02c,01a1570c-3d3c-7f90-8cea-0f0ba1c614a7,sau khi bạn đăng nhập vô có điều chỉnh gì báo cáo tuần 3 không,False
+HUY-093,2026-10-20T09:04:57+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a1570d-fece-74b1-a7b2-153d332d3e74,01a1570d-ff2b-7583-9e3c-25a202f3e5e3,hãy viết lại báo cáo hoàn chỉnh của tuần 3 nha,False
+HUY-094,2026-10-20T09:09:53+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a15712-81d1-7131-b992-37ed620a021b,01a15712-81fd-7bc3-b7f4-00afbd1feea4,"bạn báo cáo hãy dựa trên github và link web mình gửi nhé do trong phần vs code mình chỉnh những chưa ưng ý, nênn ban báo cáo dựa trên github nha",False
+HUY-095,2026-10-21T09:42:34+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a15c56-cc14-7b12-bcec-30a89c731879,01a15c56-ce35-7b93-8b20-2754fc2d16e1,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) đồng bộ toàn bộ code trên github này về vscode của máy tôi,False
+HUY-096,2026-10-21T09:44:03+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a15c58-26f3-7983-aa5e-ed53cc31c75c,01a15c58-272e-7173-bc0e-3c0675a1d7df,vậy dựng lại Docker để đồng bộ nha,False
+HUY-097,2026-10-21T09:47:22+07:00,Review OpsMind Helpdesk app,01a1193b-3a30-7be2-9f32-6dd0e6283af2,01a15c5b-324a-7ea1-9aa5-b74f2936f4a5,01a15c5b-3274-7ba1-8a64-382cdbfebd6d,"hiện tại bạn tôi đã đổi tai khoản đăng nhập, đọc code và lấy cho tôi tk đăng nhập",False
+HUY-098,2026-10-24T07:56:09+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b68-7082-7a90-b60d-c205a42882ab,01a16b68-7260-7273-abc0-8bdbbabb2ed4,"[https://opsmind-helpdesk-a7ke.onrender.com](https://opsmind-helpdesk-a7ke.onrender.com) đây là bài khoá luận tốt nghiệp của tôi hãy đọc kỹ nhé, còn đây là link github chứa code[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk)",False
+HUY-099,2026-10-24T07:59:08+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b6b-2cff-70f0-b4be-afe68c56953a,01a16b6b-2d21-71d0-929d-6cca71691889,bạn đăng nhập theo tài khoản: huy mật khẩu: [ĐÃ CHE],True
+HUY-100,2026-10-24T08:01:50+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b6d-a578-7203-84d1-ce976f8c3102,01a16b6d-a597-7b32-b839-45b9dc53998e,đây là báo cáo tiến độ tuần 1 và 2,False
+HUY-101,2026-10-24T08:02:57+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b6e-ab03-7fc3-9276-12748a26dd36,01a16b6e-ab21-7a21-9872-ed69334853c4,[[ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU]) đây là link khảo sát,True
+HUY-102,2026-10-24T08:04:12+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b6f-d24a-7750-b6f6-bd6d0e6058b0,01a16b6f-d26a-7ae3-9b5d-97fac041b2a6,[[ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU]),True
+HUY-103,2026-10-24T08:08:02+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16b73-53b1-7622-865f-ffe0a5af2a1b,01a16b73-53d3-7f61-9b3b-43885757fde3,"dựa vào những thông tin của tôi, hãy viết cho tôi báo cáo tuần 3 (đây là góp ý của giảng viên hướng dẫn ở tuần 2 - Nhóm cũng nộp kèm lại báo cáo tuần 1 ngay trong thân báo cáo — thầy đã đọc, về cơ bản chấp nhận được (phạm vi + đề cương, prototype FastAPI, kho 30 runbook, CI, nhật ký AI). Một điểm còn thiếu: hạng mục khảo sát (c) đang ghi ""[..] phản hồi"" chứ chưa có số liệu thực tế và link phiếu khảo sát — nhóm bổ sung số liệu thật vào báo cáo lần sau.
+- PR #6 (cải tiến truy xuất tiếng Việt) còn chờ hợp nhất: khi merge, nhóm nên chạy lại bộ đánh giá và so sánh chất lượng truy xuất trước/sau thay đổi thay vì chỉ xác nhận đã code xong.)",False
+HUY-104,2026-10-24T09:17:02+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bb2-7d8e-7a03-a642-aebfb1ab2b7a,01a16bb2-7e0f-7ac3-8717-baec96a43b14,[https://opsmind-helpdesk-a7ke.onrender.com](https://opsmind-helpdesk-a7ke.onrender.com) truy cập vào bài khoá luận của nhóm tôi nhé,False
+HUY-105,2026-10-24T09:20:22+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bb5-8cd8-7400-8334-eb4e5ed4c5d2,01a16bb5-8cfb-72f0-817d-c861661765d0,hãy xem và góp ý để hoàn thiện web hơn,False
+HUY-106,2026-10-24T09:30:25+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bbe-bdc8-71d3-bfbb-f1c0a60c7212,01a16bbe-be6e-7f52-b9ee-24184e725c79,trước tiên hãy đồng bộ từ github về vs code của tôi,False
+HUY-107,2026-10-24T09:46:09+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bcd-25a3-78d0-a5f4-93c424b7dbe5,01a16bcd-25ce-7d61-977f-3c4a79f10b93,hãy sửa những góp ý của bạn trong vs code của tôi,False
+HUY-108,2026-10-24T09:55:09+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bd5-6658-7aa3-b894-4a038313ead3,01a16bd5-6688-7650-922f-27668f4494d4,đẩy lên github nhé,False
+HUY-109,2026-10-24T10:23:27+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a16bef-4d1b-7150-8a87-ce7ad9ff8685,01a16bef-4dca-7b33-8f67-d6e460cb6931,tắt vs code và docker,False
+HUY-110,2026-10-25T13:23:37+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a171ba-9b11-7932-a8ea-5731c96744d4,01a171ba-9d6c-7683-b77c-98514f4e927f,"đây là báo cáo tiến độ tuần tuần3
+tuần",False
+HUY-111,2026-10-25T13:24:08+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a171bb-134c-7eb3-b2f7-1fa302513353,01a171bb-1377-7633-a1de-a071377cb263,"|    |
+| :- |
+
+|   |
+| - |
+
+### &#xA;[ĐÃ CHE EMAIL]
+
+###
+
+| 07:36 (5 giờ trước) |    |    |
+| ------------------: | -: | -: |
+|                     |    |    |
+
+| đến tôi | [image]([ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU]) |
+| ------- | ------------------------------------------------------------- |
+
+Báo cáo tuần 3 cho đề tài ""Xây dựng hệ thống Helpdesk sử dụng RAG để hỗ trợ xử lý sự cố CNTT"" đã được GVHD xét duyệt.\
+\
+Kết quả: Từ chối\
+Nhận xét của GVHD: I. Phần đạt\
+\
+\- Repo công khai, 5 link trong báo cáo đều mở được (rag.py, KE_HOACH_THUC_NGHIEM.md, AI_USAGE_LOG.md, PR #6, repo).\
+\- Số liệu khảo sát là số thật và trình bày chặt: 11 phản hồi (8 nhân viên văn phòng, 3 IT Support) thu trong khoảng 17–19/10, có link form và bảng phản hồi công khai; thống kê tách đúng mẫu số theo vai trò (8/8, 6/8…), điểm hài lòng trung bình 3,38/5.\
+\- Điểm thầy ghi nhận thêm là phần ràng buộc thành thật: mức cải thiện truy xuất của PR #6 chưa được công bố vì chưa có bảng trước/sau kèm nhật ký chạy — ""chưa kiểm chứng thì không ghi nhận"" là cách xử lý đúng.\
+\- Phân công 3 thành viên rõ ràng (mục 5), mỗi người kèm ""sản phẩm cần đối chiếu""; kế hoạch tuần 4 có 7 việc cụ thể.\
+\
+II. Phần không đạt\
+\
+\- C6 (bắt buộc): báo cáo không có link commit nào. PR #6 là bằng chứng mã nguồn tốt, nhưng pull request không thay thế được link tới trang commit. Repo đã có commit tuần 3 rồi, em lấy 1–3 link theo mẫu [https://github.com/](https://github.com/)\<owner>/\<repo>/commit/\<sha> đưa vào báo cáo. Thầy đã kiểm tra sẵn 2 commit của nhóm: 811fe81e6599b25d0e0bd828c7805720c95a627a (""fix(security): resolve audit vulnerabilities SEC-01 to SEC-09…"", 21/10, thinhsp-203) và 348049fb47a02b72c5c103325842aece89cd319f (""Improve responsive workspace and runbook reading experience"", 24/10, Tran Quoc Huy) — cả hai đều khớp công việc tuần 3.\
+\- Lời khai AI chưa khớp với báo cáo: trên form đánh dấu ""không dùng AI"", trong khi mục 4 của báo cáo ghi nhóm dùng ChatGPT/Codex để ""đọc mã nguồn, đối chiếu tài liệu, tổng hợp số liệu và biên tập báo cáo tiến độ"". Việc dùng AI ở phạm vi đó thầy chấp nhận (phạm vi rõ, lại có AI_USAGE_LOG.md kèm theo), nhưng ô khai báo trên form phải khớp với thực tế em ghi trong báo cáo.\
+\
+III. Việc cần làm để nộp lại\
+\
+1\. Bổ sung 1–3 link commit tuần 3 (thầy đã đưa sẵn 2 SHA ở trên, em bấm kiểm tra rồi copy vào báo cáo).\
+2\. Đánh dấu ô ""dùng AI"" trên form cho khớp mục 4 trong báo cáo.\
+\
+Ngoài 2 ý này, các tiêu chí khác đều đạt; sửa xong là nộp lại được.\
+còn đây là nhận xét của giảng viên hướng dẫn",True
+HUY-112,2026-10-25T13:24:36+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a171bb-81b0-7ad0-acb2-34e96eaca1fb,01a171bb-81e0-7591-a1fa-b5562d405e04,bổ sung vào file báo cáo để tôi nộp lại cho hoàn chỉnh,False
+HUY-113,2026-10-26T07:36:58+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a175a3-9a5e-7b92-af4f-3d9aaed1530b,01a175a3-9c03-7f33-b552-f505baccb792,"Báo cáo tuần 3 cho đề tài ""Xây dựng hệ thống Helpdesk sử dụng RAG để hỗ trợ xử lý sự cố CNTT"" đã được GVHD xét duyệt.
+
+Kết quả: Đã duyệt
+Nhận xét của GVHD: I. Phần đạt
+
+Bản tuần 3 trước bị từ chối vì không có link commit nào (tiêu chí C6). Lần này thầy thấy nhóm đã xử lý đúng điểm đó:
+
+- 2 link commit full SHA, cả hai mở được: 811fe81e (21/10, thinhsp-203 — Nguyễn Tấn Thịnh) và 348049fb (24/10, Trần Quốc Huy). Tác giả commit khớp 2/3 thành viên, cộng với bảng phân công theo từng người là đủ thấy việc được chia ra sao.
+- 7 link trong báo cáo (repo, mã nguồn, tài liệu, form khảo sát, bảng tổng hợp, nhật ký sử dụng AI) thầy bấm thử từng cái, tất cả mở được.
+- Mục 1 ""Tiếp thu góp ý của giảng viên hướng dẫn"" trả lời thẳng vào góp ý trước đó: số liệu khảo sát đã bổ sung (11 phản hồi, thu thập 17–19/10, kèm link form và bảng spreadsheet thật), tiêu chí đánh giá cải tiến truy xuất tiếng Việt được làm rõ. Thầy đặc biệt ghi nhận nhóm tự sửa cái sai thời điểm của chính bản báo cáo trước — không còn quy số liệu khảo sát 17–19/10 về 08/10 nữa.
+- Mục 5 phân công rõ theo từng người: Trần Quốc Huy phụ trách tổng hợp khảo sát và báo cáo tuần 3, Nguyễn Tấn Thịnh phụ trách phía máy chủ, cấu hình triển khai, kiểm thử xác thực/phân quyền/ticket, Phạm Đức Trung phụ trách runbook, dữ liệu đánh giá và PR #6.
+- Phần ""Công việc tiếp theo"" có 7 việc cụ thể: chốt 2 phiên bản so sánh trước/sau ở PR #6, chạy đánh giá trên cùng bộ câu hỏi và cùng môi trường, so sánh Hit@3 và độ trễ, rà soát bộ holdout 60 câu, kiểm thử luồng ticket theo từng vai trò, kiểm tra email/Telegram trên môi trường triển khai, đồng bộ tài liệu.
+- Khai báo AI ở mục 4, trong repo có sẵn file AI_USAGE_LOG.md: ChatGPT/Codex hỗ trợ đọc mã nguồn, đối chiếu tài liệu, tổng hợp số liệu khảo sát và biên tập báo cáo; nhóm ghi rõ AI không được dùng để tạo phản hồi, điền số liệu hay suy đoán kết quả. Thầy cũng đã xem giọng viết của bản báo cáo: có những chi tiết do chính nhóm làm ra, không phải văn bản AI nguyên văn.
+
+III. Kết luận
+
+Báo cáo tuần 3 được duyệt.    đây là nhận xét của giảng viên về báo cáo tiến độ tuần 3",False
+HUY-114,2026-10-26T07:55:14+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a175b4-53d7-7110-babe-383b774b632d,01a175b4-5425-7ee0-8ed6-4fdc9e87adb7,hãy phân công công việc tuần 4 để nhóm tiếp tục thực hiện,False
+HUY-115,2026-10-29T15:41:07+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a186d1-eea1-72b3-928e-c2b487485c49,01a186d1-f180-7122-ae2b-c124728c6472,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) đây là link github,False
+HUY-116,2026-10-29T15:42:07+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a186d2-da3a-7703-a0c2-dbe7979eecd1,01a186d2-da58-7143-a87a-9646fb6efa39,đồng bộ code về vs code trên mac của tôi,False
+HUY-117,2026-10-29T15:49:40+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a186d9-c181-76f0-bcaa-61479b850903,01a186d9-c1ca-7061-b6c0-838ec09cf285,đọc hết code xem góp ý gì để bài khoá luận của tôi tốt hơn,False
+HUY-118,2026-10-29T16:02:47+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a186e5-c5cb-7692-bb88-debaa8157cea,01a186e5-c602-7ec3-b0c6-27b192bb6bf4,hãy sửa cho tôi,False
+HUY-119,2026-10-29T16:25:24+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a186fa-7a78-7d11-973e-b1a713d89b11,01a186fa-7a9f-7353-adc9-25c1ccc069e5,đẩy lên github,False
+HUY-120,2026-10-29T16:32:20+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a18700-d3df-7b02-9391-5aea3ac52051,01a18700-d41a-7dd3-99ad-797ac7da6189,bài khoá luận của tôi có cần thêm runbook nữa không,False
+HUY-121,2026-10-31T13:09:17+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19093-a648-7951-92a2-1b2e5fee41b3,01a19093-a893-7510-a358-5aa60ac99b1e,"|    |
+| :- |
+
+|   |
+| - |
+
+### &#xA;[ĐÃ CHE EMAIL]
+
+###
+
+| 17:45 CN, 25 thg 10 (6 ngày trước) |    |    |
+| ---------------------------------: | -: | -: |
+|                                    |    |    |
+
+| đến tôi | [image]([ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU]) |
+| ------- | ------------------------------------------------------------- |
+
+Báo cáo tuần 3 cho đề tài ""Xây dựng hệ thống Helpdesk sử dụng RAG để hỗ trợ xử lý sự cố CNTT"" đã được GVHD xét duyệt.\
+\
+Kết quả: Đã duyệt\
+Nhận xét của GVHD: I. Phần đạt\
+\
+Bản tuần 3 trước bị từ chối vì không có link commit nào (tiêu chí C6). Lần này thầy thấy nhóm đã xử lý đúng điểm đó:\
+\
+\- 2 link commit full SHA, cả hai mở được: 811fe81e (21/10, thinhsp-203 — Nguyễn Tấn Thịnh) và 348049fb (24/10, Trần Quốc Huy). Tác giả commit khớp 2/3 thành viên, cộng với bảng phân công theo từng người là đủ thấy việc được chia ra sao.\
+\- 7 link trong báo cáo (repo, mã nguồn, tài liệu, form khảo sát, bảng tổng hợp, nhật ký sử dụng AI) thầy bấm thử từng cái, tất cả mở được.\
+\- Mục 1 ""Tiếp thu góp ý của giảng viên hướng dẫn"" trả lời thẳng vào góp ý trước đó: số liệu khảo sát đã bổ sung (11 phản hồi, thu thập 17–19/10, kèm link form và bảng spreadsheet thật), tiêu chí đánh giá cải tiến truy xuất tiếng Việt được làm rõ. Thầy đặc biệt ghi nhận nhóm tự sửa cái sai thời điểm của chính bản báo cáo trước — không còn quy số liệu khảo sát 17–19/10 về 08/10 nữa.\
+\- Mục 5 phân công rõ theo từng người: Trần Quốc Huy phụ trách tổng hợp khảo sát và báo cáo tuần 3, Nguyễn Tấn Thịnh phụ trách phía máy chủ, cấu hình triển khai, kiểm thử xác thực/phân quyền/ticket, Phạm Đức Trung phụ trách runbook, dữ liệu đánh giá và PR #6.\
+\- Phần ""Công việc tiếp theo"" có 7 việc cụ thể: chốt 2 phiên bản so sánh trước/sau ở PR #6, chạy đánh giá trên cùng bộ câu hỏi và cùng môi trường, so sánh Hit@3 và độ trễ, rà soát bộ holdout 60 câu, kiểm thử luồng ticket theo từng vai trò, kiểm tra email/Telegram trên môi trường triển khai, đồng bộ tài liệu.\
+\- Khai báo AI ở mục 4, trong repo có sẵn file AI_USAGE_LOG.md: ChatGPT/Codex hỗ trợ đọc mã nguồn, đối chiếu tài liệu, tổng hợp số liệu khảo sát và biên tập báo cáo; nhóm ghi rõ AI không được dùng để tạo phản hồi, điền số liệu hay suy đoán kết quả. Thầy cũng đã xem giọng viết của bản báo cáo: có những chi tiết do chính nhóm làm ra, không phải văn bản AI nguyên văn.\
+\
+III. Kết luận\
+\
+Báo cáo tuần 3 được duyệt. đây là nhận xét về báo cáo tuần 3",True
+HUY-122,2026-10-31T13:10:40+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19094-e6d3-7273-9a47-503e09fa4788,01a19094-e759-7a00-bf5c-83b0d54ae5d8,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) và [https://github.com/mattpocock/skills](https://github.com/mattpocock/skills) hãy đọc nhé,False
+HUY-123,2026-10-31T13:14:13+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19098-2aaa-73c3-acf9-6d15175bda79,01a19098-2ace-79d3-8739-291543ca9511,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) đọc kỹ này nhé,False
+HUY-124,2026-10-31T13:16:29+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1909a-3ac0-7770-93a8-55698a00215b,01a1909a-3ae2-74a2-b89d-165267302101,đây là nội dung báo cáo tiến độ tuần 3,False
+HUY-125,2026-10-31T13:17:11+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1909a-e10d-7ff2-b8fe-79ae00dc1293,01a1909a-e13e-7743-9ae0-f6b301426222,viết báo cáo tuần 4 cho tôi,False
+HUY-126,2026-10-31T13:21:11+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1909e-8914-79e2-8789-3935ba29ee05,01a1909e-899f-7171-bbef-dc264a3f81cf,"phần phân công có minh chứng không, hãy đọc trên github và dẫn minh chứng để giảng viên biết ai đã làm gì",False
+HUY-127,2026-10-31T13:21:11+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1909e-8914-79e2-8789-3935ba29ee05,01a1909f-5038-7592-962e-178704aec106,"Đúng, của Phạm Đức Trung",False
+HUY-128,2026-10-31T13:22:49+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a190a0-0794-77f3-88f0-c26974944ae1,01a190a0-07bd-7fa0-95f9-9683e29cbb97,tích hợp vào báo cáo tuần 4 nhé,False
+HUY-129,2026-10-31T13:24:31+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a190a1-9593-7981-ad49-53247d6a6f6f,01a190a1-95c5-7ae1-9df1-5d1ae1b693c7,"giảng viên hướng dẫn của tôi là chuyên ngành công nghệ thông tin, hãy viết với giọng điệu để tránh đạo AI nhé, có thể ngắn gọn và dẫn minh chứng đính kèm",False
+HUY-130,2026-10-31T14:39:53+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a190e6-96ac-7900-81d3-be8f9fab4f78,01a190e6-98da-7b40-8ebf-0461f7220ed7,giảng viên yêu cầu,False
+HUY-131,2026-11-01T10:45:06+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19535-fe63-77b3-8f7e-e683aa01227c,01a19535-ffa1-7412-896f-8bd600d12aa5,"Nhận xét của GVHD: Điều thầy dừng lại lâu nhất là hai dòng cuối báo cáo: một cặp tài khoản và mật khẩu được ghi thẳng vào bài. Chi tiết nhỏ, nhưng với hệ thống thật, dòng như vậy là thứ đầu tiên bị dùng vào việc xấu.",False
+HUY-132,2026-11-01T10:45:53+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19536-b742-75d2-8607-22dd89e39a28,01a19536-b761-7331-b509-6b76faa5b237,"Chi tiết nhỏ, nhưng với hệ thống thật",False
+HUY-133,2026-11-01T10:51:42+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1953c-0a67-7de3-bbb4-3e84b075c207,01a1953c-0aa0-7892-9262-b24edc68b572,"Gợi ý / chuẩn bị tuần tiếp
+- Việc làm ngay: đổi mật khẩu hai tài khoản ở cuối báo cáo và không bao giờ đưa credential vào bài báo cáo lần nữa.
+- Theo bảng đầu mối tuần 5, nhóm tiếp tục sửa lỗi diagnose(), đối chiếu đúng commit của bản sửa và rà runbook với trạng thái duyệt rõ ràng.
+- Giữ nhịp tuần này: số đo bằng kết quả chạy thật, việc chưa xong thì ghi thẳng là chưa xong.",False
+HUY-134,2026-11-01T10:58:03+07:00,,01a19541-455e-70d1-9bcf-b48699d69fec,01a19541-da7e-7b72-936d-9c6cfb66aff8,01a19541-daa0-7003-9bfe-ebe7bdbd6c22,bạn hãy đọc kỹ file này,False
+HUY-135,2026-11-01T10:59:55+07:00,,01a19541-455e-70d1-9bcf-b48699d69fec,01a19543-8f39-70a1-9f6d-3b605a672a31,01a19543-8f61-7083-9550-13ae9f21a500,đây là link báo cáo đề tài [https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk),False
+HUY-136,2026-11-01T11:01:59+07:00,,01a19541-455e-70d1-9bcf-b48699d69fec,01a19545-753f-77b3-bab7-141a1cd0cd0c,01a19545-7568-7772-98b5-566e4470f235,dựa vào mã nguồn hãy chỉnh sửa và viết báo cáo cho mình nhé,False
+HUY-137,2026-11-02T13:15:37+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19ae6-27ae-70e3-92b2-0456f29dfbca,01a19ae6-2972-7722-86e8-ef2c452fab07,kết hợp các thông tin và đọc báo cáo này,False
+HUY-138,2026-11-02T13:19:50+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19aea-0631-7132-8cde-d5db1f23d924,01a19aea-06e7-7923-9108-2de82a9d9242,bổ sung vào file luôn,False
+HUY-139,2026-11-02T13:43:32+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19aff-b721-7a22-8898-a0a0bb0c29d4,01a19aff-b74e-7e60-9088-e608b51e5414,đây là yêu cầu của giảng viên hãy dựa vào các nguồn tôi cung cấp và báo cáo để viết mục tiêu đề tài cho tôi,False
+HUY-140,2026-11-02T13:45:10+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b01-3504-7923-ba63-5cdfb019d9b8,01a19b01-352c-71f1-b560-5e986eb3cdad,mục tiêu này có khớp với file báo cáo ko,False
+HUY-141,2026-11-02T13:51:30+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b07-03ec-7292-a4d5-9e4df4ceca7c,01a19b07-042b-7242-86e3-05646f8341fd,viết tiếp mục yêu cầu này,False
+HUY-142,2026-11-02T13:57:03+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b0c-1926-7802-9aff-69590ba70b6d,01a19b0e-966a-7833-9338-440f4d446f97,viết tiếp mục này,False
+HUY-143,2026-11-02T14:09:27+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b17-7293-7ce3-9bbb-e93dcf0c680c,01a19b17-72b9-7d60-8db6-8ffd0df6b25c,sao báo lỗi,False
+HUY-144,2026-11-02T14:12:27+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b1a-3092-7d43-8595-8dc99edc3284,01a19b1a-30c8-7f21-b2f5-19e0650e6506,vậy là mỗi lần nhóm sử  dụng AI để hỗ trợ sẽ được lưu vết hết vào link này đúng ko,False
+HUY-145,2026-11-02T14:13:02+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b1a-ba5b-7412-af5f-7174953633ea,01a19b1a-ba7e-78d1-9e66-bc50159c9cd2,nghĩa là khi dùng AI và đồng bộ lêb github thì sẽ được lưu lại,False
+HUY-146,2026-11-02T14:18:50+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a19b20-0911-79f2-9ea6-2617f55a46b1,01a19b20-094c-7fd2-b921-29a8d68389dd,hãy làm phân công công việc trong xuyên suốt thời gian làm báo cáo luôn,False
+HUY-147,2026-11-03T09:27:50+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f3b-f9cf-77e1-a037-08c0747acafb,01a19f3b-fbc1-7b43-9ed1-a21132758455,hãy đọc dữ liệu nguồn,False
+HUY-148,2026-11-03T09:28:22+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f3c-772c-73f0-9ff2-b0face730273,01a19f3c-77ea-7093-892d-2ebb44de9609,kiểm tra lại xem,False
+HUY-149,2026-11-03T09:29:24+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f3d-6b30-7c52-892d-c87b9f19d78c,01a19f3d-6b5e-7cb2-9e72-57f17ea581de,đây nè,False
+HUY-150,2026-11-03T09:42:56+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f49-ce6d-7950-9f63-027bee63f291,01a19f49-ce94-72c1-b1b3-a5897e01bb84,hãy đọc file báo cáo này,False
+HUY-151,2026-11-03T09:44:43+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f4b-6fd8-7e60-b976-da716d4b3ae1,01a19f4b-6ff4-7a82-8797-ba04a7ff81bc,"bài báo cáo này đã ổn chưa, hãy viết báo cáo để tôi nộp, tuy nhiên để tránh đạo văn AI hãy dùng từ ngữ dân dụng",False
+HUY-152,2026-11-03T09:56:34+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f56-48b1-7f02-8ac4-be72aa526fb9,01a19f56-4a44-7130-ac97-c2671008aca2,giáo viên hướng dẫn yêu cầu,False
+HUY-153,2026-11-03T09:58:01+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19f57-9e1b-7b00-a5a2-70c1e4cca6ca,01a19f57-9e8a-76e0-b437-ef2f93303157,hãy làm cho tôi,False
+HUY-154,2026-11-03T11:33:16+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19fae-d2a0-7a42-8a2d-dfc121f1c100,01a19fae-d590-72b1-84be-ae1a3aefe063,các sơ đồ này có trong bài báo cáo ko,False
+HUY-155,2026-11-03T11:35:03+07:00,Đọc dữ liệu nguồn,01a19f3b-e6ae-78d0-9927-10c4547d4592,01a19fb0-7448-7102-a557-d0d16a6f71cb,01a19fb0-74d3-7383-a9b3-b7c50ab0dc31,vậy có cần đồng bộ vào file khoá luận gốc không,False
+HUY-156,2026-11-07T09:42:40+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a1b3e2-ff79-7b92-86c2-82020f54647d,01a1b3e3-02d1-7143-8318-d9ebe4010fe2,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) đây là link github của bài báo cáo,False
+HUY-157,2026-11-07T09:43:03+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a1b3e3-5a04-7501-acd4-945cbc68ecf5,01a1b3e3-5a2f-7760-a95a-22d8c737bc68,đông bộ code về vs code trên máy,False
+HUY-158,2026-11-07T13:56:34+07:00,Nhắc hạn báo cáo tuần 5,01a1b4cb-2f11-79f3-895f-2cab0b5c7c8f,01a1b4cb-718c-7ee0-9d45-9bc4a6a7cb53,01a1b4cb-744b-7030-87bf-c38b9dfb1e17,hôm này là đến hạn báo cáo tuần 5 cho giáo viên hướng dẫn,False
+HUY-159,2026-11-07T13:58:23+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a1b4cd-1d73-7582-a37d-6ad5ba161a2d,01a1b4cd-1fe0-74b1-bb52-3fb5df57119f,hôm nay là hạn báo cáo tuần 5 cho giáo viên hướng dãn,False
+HUY-160,2026-11-07T13:59:21+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b4cd-fd91-75a0-a487-aed6e22e08ce,01a1b4cd-ffcb-7972-a630-beb705e83c32,hôm nay là hạn báo cáo tuần 5 cho giáo viên hướng dẫn,False
+HUY-161,2026-11-07T14:01:52+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b4d0-4d78-7d62-9c22-f1dea65aa2cb,01a1b4d0-4da5-7290-b1ff-ceeed40d4e3d,"III. Gợi ý / chuẩn bị tuần tiếp
+- Việc làm ngay: đổi mật khẩu hai tài khoản ở cuối báo cáo và không bao giờ đưa credential vào bài báo cáo lần nữa.
+- Theo bảng đầu mối tuần 5, nhóm tiếp tục sửa lỗi diagnose(), đối chiếu đúng commit của bản sửa và rà runbook với trạng thái duyệt rõ ràng.
+- Giữ nhịp tuần này: số đo bằng kết quả chạy thật, việc chưa xong thì ghi thẳng là chưa xong. đây là góp ý của giáo viên ở tuần 4",False
+HUY-162,2026-11-07T14:02:28+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b4d0-db50-79c1-95a6-a0c4c13d152a,01a1b4d0-db73-72d3-9bc5-bccd800982e9,báo cáo tuần 5,False
+HUY-163,2026-11-07T14:03:34+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b4d1-dd24-7a22-a66d-d82bb5ed559f,01a1b4d1-dd48-7c22-a55e-d641ae679a19,kèm theo minh chứng để giảng viên vô kiểm rta,False
+HUY-164,2026-11-07T14:04:11+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b4d2-6b0d-7fc3-88af-010c658b0c8d,01a1b4d2-6b33-78a1-87d7-9bec2a330911,viết lại báo cáo cho đầy đủ,False
+HUY-165,2026-11-08T09:37:48+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1b904-e551-7091-9a9f-1ba1749644aa,01a1b904-e72b-70e3-b142-ba1a989fa47d,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) hãy xem lại bài 1 lần nữa rồi hoàn thiện báo cáo tuần 5 để nộp cho giáo viên yêu cầu chi tiết có minh chứng đầy đủ,False
+HUY-166,2026-11-17T11:24:32+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1e7bf-da23-7f80-b06b-19bc69b0156c,01a1e7bf-ddf9-7d20-bcca-7887c44e3392,[https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) hãy đọc,False
+HUY-167,2026-11-17T11:31:44+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1e7c6-7100-7b60-8245-e3efe7df8a8a,01a1e7c6-7143-77b3-b823-ce346638aea9,"tuần 6 phải có xác nhận hoàn tất; và PR 13 phải chạy test trên cây tích hợp với main rồi mới merge, kèm đối chiếu tiêu chí Issue 12. Nhật ký AI cần bổ sung đầy đủ prompt theo yêu cầu từ đầu, và bộ đánh giá độc lập phải tách hẳn khỏi dữ liệu đã dùng để chỉnh hệ thống. đây là yêu cầu cảu giảng viên về báo cáo tuần 6",False
+HUY-168,2026-11-17T11:32:20+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1e7c6-fe72-72b3-b253-96919a3624a0,01a1e7c6-fead-7151-814b-658a3bc3d5c8,hãy viết chi tiết báo cáo tuần 6 cho tôi,False
+HUY-169,2026-11-19T10:41:42+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1e5-5a56-72e1-b09a-1951a19f74c6,01a1f1e5-f440-7241-a7ed-bca5694190b0,bạn Thịnh đã đổi và đổi vào hôm qua,False
+HUY-170,2026-11-19T10:44:57+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1e8-54b1-7be2-94d1-1113665732d4,01a1f1e8-54dd-7d41-bee4-15b8faf36bc1,"đã kiểm tra đăng nhập lại bằng mật khẩu cũ và báo tài khoản hoặc mật khẩu không đúng
+bạn kiểm tra trên github: [https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk)",False
+HUY-171,2026-11-19T10:47:41+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1ea-d529-7c92-9ef3-80650431dddf,01a1f1ea-d658-7620-8c0e-94e6dffd8f55,hãy truy cập vô vs code trên máy tôi xem,False
+HUY-172,2026-11-19T10:52:25+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1ef-2a3d-78f1-b40b-a837a4d1ca35,01a1f1ef-2aa7-7cd1-8452-21a0ef3ae36a,có phải là cái này [https://github.com/thinhsp-203/OpsMind-Helpdesk/tree/refs/heads/fix/12-scope-policy-gate](https://github.com/thinhsp-203/OpsMind-Helpdesk/tree/refs/heads/fix/12-scope-policy-gate),False
+HUY-173,2026-11-19T10:57:09+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1f3-80a1-7990-adce-156553cd04af,01a1f1f3-80cf-7e00-bde9-d695c9b839e1,[https://github.com/thinhsp-203/OpsMind-Helpdesk/actions/runs/43203520890](https://github.com/thinhsp-203/OpsMind-Helpdesk/actions/runs/43203520890) kiểm tra mục này xem có phải ko,False
+HUY-174,2026-11-19T10:59:24+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a1f1f5-8df5-7a81-b504-931c12264ca5,01a1f1f5-8e21-7643-b06d-53948c913eac,vậy bây giờ tôi phải gửi lại báo cáo như thế nào theo yêu cầu của giáo viên,False
+HUY-175,2026-11-25T08:45:38+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21061-3fa4-7d72-824d-677742ff9416,01a21061-4232-7c02-a1c2-dd07a905e9c8,"Thầy chưa duyệt lần này — đầu việc bắt buộc thầy nêu lần trước vẫn chưa đóng:\
+1\. Hai tài khoản từng lộ mật khẩu: [ĐÃ CHE]
+2\. Sửa ghi nhầm commit: bộ minh chứng được công khai tại commit 8ea71e2 (20/11), không phải a128aa7 (12/11) — thư mục đó không tồn tại ở a128aa7. Cập nhật phần tiếp thu cho đúng.\
+3\. Sửa typo 'Ihttps\://' ở MC07 (thầy đã nêu từ lần trước).\
+4\. Bỏ các đoạn 'TIẾP THU GÓP Ý' dán trùng ở đầu bài — hiện đang lặp 3 lần.",True
+HUY-176,2026-11-25T09:01:30+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a2106f-c326-7182-974a-18b7e8e34b68,01a2106f-c740-71c3-82e0-cb7e5b26cc5e,hãy coi lại những nội dung cũ đã làm ở trên,False
+HUY-177,2026-11-25T09:03:43+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21071-cc4b-7a60-95d0-75b700609617,01a21071-cc65-7ea1-bcd1-735f56d6544e,"Thầy chưa duyệt lần này — đầu việc bắt buộc thầy nêu lần trước vẫn chưa đóng:\\\
+1\\. Hai tài khoản từng lộ mật khẩu: [ĐÃ CHE]
+2\\. Sửa ghi nhầm commit: bộ minh chứng được công khai tại commit 8ea71e2 (20/11), không phải a128aa7 (12/11) — thư mục đó không tồn tại ở a128aa7. Cập nhật phần tiếp thu cho đúng.\\\
+3\\. Sửa typo 'Ihttps\\://' ở MC07 (thầy đã nêu từ lần trước).\\\
+4\\. Bỏ các đoạn 'TIẾP THU GÓP Ý' dán trùng ở đầu bài — hiện đang lặp 3 lần.",True
+HUY-178,2026-11-25T09:13:28+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a2107a-bcf3-7ff1-b983-5ea2d35c5a54,01a2107a-bd0f-7822-b475-d1e1ca363520,vậy làm sao giải quyết dứt điểm những vấn đề giảng viên nêu trên,False
+HUY-179,2026-11-25T09:23:21+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21083-c81f-7242-b986-301e5c55b853,01a21083-c840-7400-8ef6-066c24cea602,hãy chỉ tôi từng bước để tôi điều chỉnh luôn được không,False
+HUY-180,2026-11-25T09:24:06+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21084-757f-7851-b122-dc0fdd5b9c0b,01a21084-759a-7171-8fd1-ec60f005ae96,do Thịnh đang bận nên hãy hướng dẫn để tôi làm nhé,False
+HUY-181,2026-11-25T09:26:32+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21086-b177-71b1-a0a9-399c5e6a2960,01a21086-b192-7290-b01a-db6038705955,mình đã mở sẵn safari và microsoft edge bạn hãy truy cập máy tôi và làm các thao tác nhé,False
+HUY-182,2026-11-25T09:30:07+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a21089-f86f-7592-81f1-54eef1ee9e8f,01a21089-f8ae-74b0-9dfe-dec35538aee0,hiện tại mật khẩu minh nhập báo sai bây giờ mình tiến hành quên mật khẩu và tạo lại mk được không,False
+HUY-183,2026-11-25T09:35:37+07:00,Review OpsMind Helpdesk thesis,01a16b68-6029-7170-8659-b813af8e3c7b,01a2108f-02c2-78e0-a176-0b7be23e8a33,01a2108f-02e7-7442-86a5-58959eb6a511,tôi đã đăng nhập cả trên edge và safari,False
+HUY-184,2026-11-30T17:56:32+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c19-69db-7f62-8cdc-fd071dec1b7b,01a22c19-6bd0-7580-a208-1c993b072c9b,"|    |
+| :- |
+
+|   |
+| - |
+
+### &#xA;[ĐÃ CHE EMAIL]
+
+###
+
+| 11:47 (6 giờ trước) |    |    |
+| ------------------: | -: | -: |
+|                     |    |    |
+
+| đến tôi | [image]([ĐÃ CHE LIÊN KẾT TÀI KHOẢN/TÀI LIỆU]) |
+| ------- | ------------------------------------------------------------- |
+
+Báo cáo tuần 6 cho đề tài ""Xây dựng hệ thống Helpdesk sử dụng RAG để hỗ trợ xử lý sự cố CNTT"" đã được GVHD xét duyệt.\
+\
+Kết quả: Đã duyệt\
+Nhận xét của GVHD: Em xem lại bản bổ sung tuần 6 này và thấy nhóm làm việc nghiêm túc sau lần trước. Ba việc Thầy yêu cầu đã được xử lý cụ thể: hai tài khoản từng lộ mật khẩu giờ có mốc thời gian và người thực hiện rõ ràng (@huy đổi lúc 09:40 ngày 25/11, @user được admin đặt lại lúc 11:21 ngày 27/11, do em Huy thao tác), kèm cơ chế thu hồi phiên qua password_changed_at và session_epoch; bộ minh chứng kiểm thử Render ngày 12/11 đã được công khai đúng tại commit 8ea71e2; link MC07 đã sửa. Thầy đã clone repo và chạy lại script verify_evidence của nhóm: 46 ca (45 đạt, 1 ca so hash giữ nguyên kèm giải thích CRLF/LF), 176 bản ghi HTTP không có 5xx, XML 12/12 — khớp toàn bộ số liệu em báo cáo. Giữ lại ca thất bại và giải thích thay vì xóa đi là cách làm hồ sơ Thầy muốn thấy. báo cáo tuần 6 giáo viên đã duyệt",True
+HUY-185,2026-11-30T17:57:37+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c1a-64e0-70a3-9404-4c13788619eb,01a22c1a-6507-71c0-b535-6df85d9f9beb,"đây là yêu cầu của giáo viên ở tuần 7 Việc cần làm tuần sau:\
+1\. Hai hình xác nhận đổi mật khẩu đang gửi qua mail — em đưa vào repo (docs/verification/) để hồ sơ tự đủ bằng chứng, khỏi phụ thuộc mail.\
+2\. Em Trung đến nay chưa có minh chứng riêng; tuần sau cần ít nhất một commit hoặc tài liệu mang tên em trong phần runbook hoặc bộ đánh giá độc lập.\
+3\. Phần hiệu năng của em Thịnh đi đúng hướng (thí nghiệm pool giảm đọc ticket từ \~623 ms xuống \~16 ms) nhưng mới ở mức cục bộ; tuần sau đo lại trên Render đúng commit đã deploy.\
+4\. Nhật ký prompt toàn dự án và bộ 30 ca độc lập là hai khoản nợ lớn nhất trước nghiệm thu; báo cáo tuần sau phải có lịch thực hiện cụ thể cho cả hai, kèm người phụ trách. Runbook duyệt chuyên môn cần chỉ định người duyệt thật và ghi ngày duyệt.",False
+HUY-186,2026-11-30T17:58:55+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c1b-97e4-7873-b38c-a18d67dd0c2f,01a22c1b-9808-7bd0-8bfd-17f99069a7aa,tôi đã cmt hình lên github,False
+HUY-187,2026-11-30T18:00:24+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c1c-f261-71c3-9eee-64892996a45a,01a22c1c-f28b-72c0-9da5-023e3741c8b7,[https://github.com/thinhsp-203/OpsMind-Helpdesk/commit/90ccb3681b2a872970f27b2241c74d18bc75e079](https://github.com/thinhsp-203/OpsMind-Helpdesk/commit/90ccb3681b2a872970f27b2241c74d18bc75e079),False
+HUY-188,2026-11-30T18:01:48+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c1e-3ba3-7780-8300-60dd700adef2,01a22c1e-3bc8-74e2-b41c-4b9047c510b4,đã kiểm tra thực tế đã thay đổi mật khẩu rồi nhé,False
+HUY-189,2026-11-30T18:03:21+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c1f-a724-7a11-9e59-1c4adf2bcb6f,01a22c1f-a748-7ff3-bc0d-4b50aef6e775,đã kiểm tra đầy đủ rồi nhé,False
+HUY-190,2026-11-30T18:04:35+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c20-c868-7351-a569-460c7f10f7a2,01a22c20-c886-7813-a3f1-cd02b7878244,bạn điền vô luôn dùm mình nhé,False
+HUY-191,2026-11-30T18:05:23+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c21-84f4-7340-ba4c-a956f26ca1c7,01a22c21-8510-7270-bf0d-65b9311b8c4c,đẩy lên github luon nhé,False
+HUY-192,2026-11-30T18:07:35+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22c23-8561-7c63-b4e9-6132b37f4f21,01a22c23-857b-7aa2-9fda-fe8a368a6d01,soạn lại báo cáo tuần 7 chi tiết nhé,False
+HUY-193,2026-12-01T08:12:25+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a22f28-ffa7-7d02-9d44-b3a9b50f0cc2,01a22f29-01a2-7633-b890-e0a2f7f0fc55,hãy rà soát lại link github: [https://github.com/thinhsp-203/OpsMind-Helpdesk](https://github.com/thinhsp-203/OpsMind-Helpdesk) và viết lại báo cáo tuần 7 cho chính xác để nộp giáo viên,False
+HUY-194,2026-12-02T15:01:55+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a235c6-419f-7443-8822-332ec1ac3a67,01a235c6-4423-7f43-94ed-d4a9bdb16435,Đo lại hiệu năng Render giáo viên yêu cầu đo lại,False
+HUY-195,2026-12-02T15:01:55+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a235c6-419f-7443-8822-332ec1ac3a67,01a235c7-43d9-7c32-bbb3-3fc6e266ac29,bạn check trên github minh đang mở trên safari luon nha,False
+HUY-196,2026-12-02T15:06:03+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a235ca-0a9c-74f0-879b-916a58d9ba18,01a235ca-0af4-70f0-bf02-a583aef39943,mình đã đăng nhập,False
+HUY-197,2026-12-03T08:50:36+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a23998-ab0b-7322-b52a-0fc6db918d77,01a23998-ace8-7300-9c76-d978b9c69cf7,cho mình lại link đăng nhập render nhé,False
+HUY-198,2026-12-03T08:51:54+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a23999-dd51-7632-8d34-cb6f409ba1d8,01a23999-dd92-7701-b0bf-d9d6fad5b301,mình đã đăng nhập rồi nhé,False
+HUY-199,2026-12-03T08:56:48+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a2399e-5a30-70d1-aeb7-2e0a68f80780,01a2399e-5a77-7801-8694-306d2e0ee4a6,"hãy hoàn thiện lại báo cáo tuần 7 kèm minh chứng rõ ràng để tôi nộp thầy, có phần nào cần minh chứng mà bạn chưa tìm được thì báo tôi nhé",False
+HUY-200,2026-12-03T09:05:21+07:00,Review OpsMind Helpdesk report,01a1b3e2-df6c-7b42-af9f-f671e6b73569,01a239a6-2cb1-7ef2-bd4d-d7a4354dd7dd,01a239a6-2cd7-7f83-b6d8-fab3f2140708,nhật ký promt của mình thì bạn rà lại trên ứng dụng chat GPT này nè,False

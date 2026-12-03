@@ -83,3 +83,8 @@ hiện trên DB local, mở rộng test trước sửa, dùng API `make_conninfo
 Psycopg và kiểm lại URL có/không query. Chỉ sửa test và tài liệu; không thay
 mã runtime, dependency hay triển khai. Bằng chứng ở `outputs/PERF_URL_FIX_2026-11-16`
 trong workspace; không tuyên bố đã hoàn tất nhật ký AI toàn bộ dự án.
+
+
+## Bổ sung nhật ký của Trần Quốc Huy — 03/12/2026
+
+Đã trích xuất hồi cứu 200 mục chữ từ 238 lượt trao đổi trong 6 chat Codex liên quan (08/10–03/12/2026). [Hồ sơ, bản đã che và giới hạn](verification/2026-12-03/README.md#nhật-ký-prompt-của-huy). Mã chat/lượt/tin nhắn dùng truy vết trong lịch sử ứng dụng; thời điểm là bắt đầu lượt. Chưa bao gồm đầu vào ảnh/tệp, lịch sử Thịnh/Trung và các phiên ngoài phạm vi truy cập. Đây chưa phải nhật ký toàn dự án hoàn tất. Không dùng phản hồi AI lịch sử thay cho kết quả kiểm thử độc lập.

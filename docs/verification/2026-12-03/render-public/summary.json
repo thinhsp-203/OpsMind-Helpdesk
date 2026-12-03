@@ -1,0 +1,49 @@
+{
+  "base_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "source_sha": "90ccb3681b2a872970f27b2241c74d18bc75e079",
+  "deploy_id": "dep-dc6l6a3rjlhs73a6bo60",
+  "service_id": "srv-db4a69h42hec73al2a1g",
+  "provenance": "Render Dashboard Live and last successfully deployed commit inspected before measurement",
+  "plan": "Free",
+  "region": "Ohio",
+  "client": "macOS-26.7-arm64-arm-64bit",
+  "python": "3.9.6",
+  "concurrency": 1,
+  "transport": "Python urllib; sequential requests; new HTTPS connection per request; no retries",
+  "scope": "Client end-to-end HTTP time, including connection setup and response body; not server-only latency",
+  "results": [
+    {
+      "endpoint": "/health",
+      "samples": 30,
+      "statuses": {
+        "200": 30
+      },
+      "failures": 0,
+      "min_ms": 1189.152,
+      "p50_ms": 1246.549,
+      "p95_ms": 1593.938,
+      "max_ms": 1604.884,
+      "mean_ms": 1263.1939666666667
+    },
+    {
+      "endpoint": "/config",
+      "samples": 30,
+      "statuses": {
+        "200": 30
+      },
+      "failures": 0,
+      "min_ms": 372.685,
+      "p50_ms": 400.8065,
+      "p95_ms": 510.179,
+      "max_ms": 583.226,
+      "mean_ms": 413.6512
+    }
+  ],
+  "deployment_rechecked_after_measurement": true,
+  "limitations": [
+    "Public GET endpoints only; no authenticated ticket-read or RAG measurement.",
+    "No same-condition Render before/after comparison; local 623/16 ms not comparable.",
+    "Not a concurrency/load or NFR acceptance test.",
+    "Initial access is excluded; cause of first-request delay is unverified."
+  ]
+}

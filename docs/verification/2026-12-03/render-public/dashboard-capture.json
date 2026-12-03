@@ -1,0 +1,17 @@
+{
+  "captured_at_utc": "2026-12-03T03:50:27.804871+00:00",
+  "capture_method": "Direct Render browser screenshot, cropped at capture to deployment header; no pixel/text edits",
+  "live": {
+    "commit": "c5c0c649dd70f382b91316fd394880014f231466",
+    "deploy_id": "dep-dc8eadcs728c73827ap0",
+    "status": "Deploy succeeded | Live",
+    "image": "render-dashboard-live-c5c0c64.jpg"
+  },
+  "measured": {
+    "commit": "90ccb3681b2a872970f27b2241c74d18bc75e079",
+    "deploy_id": "dep-dc6l6a3rjlhs73a6bo60",
+    "status_at_screenshot": "Deploy succeeded (superseded)",
+    "image": "render-deploy-measured-90ccb36.jpg"
+  },
+  "limitations": "Screenshots captured after measurement and PR #23 merge; current Live differs from measured commit. No measurement results changed."
+}

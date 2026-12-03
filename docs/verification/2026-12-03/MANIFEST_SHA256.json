@@ -1,10 +1,13 @@
 {
-  "README.md": "54b39b2b85ce695ab3449e30509358bc26c9fe95d49d211e6b64487edb2cc025",
+  "README.md": "330d5b3b7c7ac6d2eaa1b79a36ea179946285668cc6d9658f24c279ede2ef67d",
   "huy-prompt-log/HUY_PROMPT_LOG.csv": "77d88a6ad9695144e3a151e09ace122acdaf712aef17084637ccd37e364c6d4a",
   "huy-prompt-log/HUY_PROMPT_LOG.json": "a94a4a88de059e7d67fa86c098050d5757d8ab8d4d65fe37b5d030a3137574db",
   "huy-prompt-log/HUY_PROMPT_LOG.txt": "2bd11855b68a6ea73416248ae182a1f3a8538eb9835d9a90b75f514a63813435",
   "render-public/KET_QUA.txt": "2b5c77113165a7c4ed474bd4d19ad40fef7b4c2d1a33227dadaebad9907e4767",
+  "render-public/dashboard-capture.json": "db95ecf738c42dcab152c4bce3b2a35a7ab96f2fe18db7b46f9b507f0fb3efaf",
   "render-public/measure_public.py": "c29e157a1148013af0ae7494ededaf5deb1959b56b46a8ee2490bdd3d30c4b5e",
+  "render-public/render-dashboard-live-c5c0c64.jpg": "887f0d093965fe3831b326531b6711acb3f5b5122fd0231006622a728e401b5c",
+  "render-public/render-deploy-measured-90ccb36.jpg": "0c45a687993c1ddbf40e5beee673287f4dd03215012bdc10736e46fea4e647c2",
   "render-public/requests.jsonl": "8d4fc1039321ba191e11c74e7e9e9a52aa63a5b906b9192fb3c77dbdaa458afe",
   "render-public/summary.json": "5135a436e2a4db405e672d4fbaf143238c9a114d6a6ea7ae25867660d6221483"
 }

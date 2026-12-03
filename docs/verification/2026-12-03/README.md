@@ -4,7 +4,7 @@
 
 [summary.json](render-public/summary.json), [requests.jsonl](render-public/requests.jsonl), [công cụ đã dùng](render-public/measure_public.py) và [kết quả đọc nhanh](render-public/KET_QUA.txt).
 
-Render Dashboard được quan sát trước và sau phép đo: commit Live `90ccb3681b2a872970f27b2241c74d18bc75e079`, deploy `dep-dc6l6a3rjlhs73a6bo60`, service `srv-db4a69h42hec73al2a1g`, Free / Ohio. [Trang deploy](https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dc6l6a3rjlhs73a6bo60) yêu cầu quyền truy cập. Chưa có ảnh chụp/export độc lập Dashboard trong hồ sơ này.
+Render Dashboard được quan sát trước và sau phép đo: commit Live `90ccb3681b2a872970f27b2241c74d18bc75e079`, deploy `dep-dc6l6a3rjlhs73a6bo60`, service `srv-db4a69h42hec73al2a1g`, Free / Ohio. [Trang deploy](https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dc6l6a3rjlhs73a6bo60) yêu cầu quyền truy cập. Ảnh Dashboard được bổ sung sau phép đo; xem mục đối chiếu phiên bản bên dưới.
 
 | Endpoint | Mẫu sau warm-up | HTTP 200 | p50 (ms) | p95 (ms) |
 |---|---:|---:|---:|---:|
@@ -30,3 +30,15 @@ GPT/Codex đã hỗ trợ tham khảo, giải thích mã, chỉnh sửa một s�
 ## Toàn vẹn và phạm vi
 
 [MANIFEST_SHA256.json](MANIFEST_SHA256.json) ghi SHA-256 của mọi tệp trong thư mục trừ chính manifest. Dữ liệu đo giữ nguyên; nhật ký công khai là bản đã che, khác byte với bản cục bộ. Thay đổi tài liệu sau phép đo không đổi SHA của ứng dụng đã được đo. Bản triển khai mới hơn cần hồ sơ đo riêng.
+
+
+## Ảnh Dashboard bổ sung sau phép đo — 03/12/2026
+
+Sau khi PR #23 được gộp, Render tự deploy bản tài liệu mới. Hai ảnh sau được chụp trực tiếp, chỉ cắt vùng thông tin deploy để không đưa log runtime hoặc cấu hình riêng vào ảnh; không thêm/sửa chữ trong ảnh.
+
+- [Ảnh bản đã đo `90ccb36`](render-public/render-deploy-measured-90ccb36.jpg): deploy `dep-dc6l6a3rjlhs73a6bo60`, trạng thái hiện tại `Deploy succeeded`; đây là bản gắn với 66 bản ghi đo buổi sáng. Ảnh chụp sau khi bản này đã được thay thế, không phải ảnh trạng thái Live tại lúc đo.
+- [Ảnh Live hiện tại `c5c0c64`](render-public/render-dashboard-live-c5c0c64.jpg): thấy `Deploy succeeded | Live`, commit `c5c0c64`, deploy ID `dep-dc8eadcs728c73827ap0` trên breadcrumb; Dashboard ghi deploy ngày 03/12/2026 lúc 10:42:45 GMT+7.
+
+![Live hiện tại c5c0c64](render-public/render-dashboard-live-c5c0c64.jpg)
+
+SHA đầy đủ của bản Live trong ảnh: `c5c0c649dd70f382b91316fd394880014f231466`. [Trang deploy mới](https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dc8eadcs728c73827ap0) yêu cầu đăng nhập. **Không gán số đo của `90ccb36` cho `c5c0c64`; chưa đo lại trên commit mới.** `summary.json` và dữ liệu đo gốc được giữ nguyên.

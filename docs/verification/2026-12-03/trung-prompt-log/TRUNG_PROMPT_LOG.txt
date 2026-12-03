@@ -1,0 +1,111 @@
+================================================================================
+NHẬT KÝ SỬ DỤNG AI & KIỂM CHỨNG KỸ THUẬT (PROMPT LOG)
+================================================================================
+Dự án          : OpsMind-Helpdesk - Hệ thống hỗ trợ xử lý sự cố CNTT sử dụng RAG
+Kho mã nguồn   : https://github.com/thinhsp-203/OpsMind-Helpdesk
+Nhánh làm việc : main
+Thành viên     : Phạm Đức Trung (MSSV: 24TX810031 - Lớp: 24TXLC10SP2)
+Tài khoản Git  : Binpham29
+Ngày ghi nhận  : 2026-12-03
+================================================================================
+
+[PROMPT-01] Rà soát chuyên môn và chuẩn hóa thông tin phê duyệt Runbook mạng
+--------------------------------------------------------------------------------
+- Mục tiêu:
+  Rà soát tính chính xác kỹ thuật và bổ sung mục phê duyệt chuyên môn của thành viên
+  vào các tài liệu xử lý sự cố mạng trong thư mục data/knowledge/.
+- Tóm tắt yêu cầu (Prompt):
+  "Rà soát nội dung kỹ thuật và bổ sung mục phê duyệt chuyên môn (Người duyệt:
+  Phạm Đức Trung, Ngày duyệt: 30/11/2026) cho 3 tệp wifi_network.md,
+  slow_network_latency.md và vpn_forticlient.md, giữ nguyên định dạng chuẩn."
+- Tệp tác động:
+  + data/knowledge/wifi_network.md
+  + data/knowledge/slow_network_latency.md
+  + data/knowledge/vpn_forticlient.md
+- Kiểm chứng thực tế của sinh viên:
+  + Đối chiếu thủ công từng bước xử lý kỹ thuật (cấu hình IP/DHCP, kiểm tra độ trễ
+    mạng, thiết lập SSL-VPN FortiClient) theo quy trình vận hành thực tế.
+  + Kiểm tra khả năng phân tích cú pháp Markdown trên giao diện Knowledge Base.
+  + Lưu minh chứng tại commit: 5039473.
+
+[PROMPT-02] Xây dựng bộ 30 ca kiểm thử đánh giá RAG độc lập (EVAL-01 đến EVAL-30)
+--------------------------------------------------------------------------------
+- Mục tiêu:
+  Tạo tập dữ liệu kiểm thử độc lập gồm 30 tình huống sự cố CNTT thực tế để đánh giá
+  độ chính xác truy xuất ngữ cảnh và chất lượng hướng dẫn xử lý của hệ thống RAG.
+- Tóm tắt yêu cầu (Prompt):
+  "Dựa vào danh sách các tệp runbook trong data/knowledge/, biên soạn 30 tình huống
+  kiểm thử độc lập (EVAL-01 đến EVAL-30) chia theo 4 nhóm: Network (10 ca),
+  System (8 ca), Application (7 ca), Security (5 ca). Mô tả user_query bằng ngôn
+  ngữ triệu chứng thực tế của người dùng cuối, không sao chép tiêu đề runbook."
+- Tệp tác động:
+  + data/evaluation/independent_30_cases.json
+- Kiểm chứng thực tế của sinh viên:
+  + Rà soát toàn bộ 30 câu hỏi (user_query) để đảm bảo diễn đạt tự nhiên, không
+    trùng lặp nguyên văn tiêu đề trong data/knowledge/.
+  + Kiểm tra hợp lệ cú pháp JSON trên PowerShell bằng lệnh ConvertFrom-Json.
+  + Lưu minh chứng tại commit: 23413ed.
+
+[PROMPT-03] Cập nhật tài liệu mô tả dữ liệu đánh giá (DATASET_CARD.md)
+--------------------------------------------------------------------------------
+- Mục tiêu:
+  Bổ sung thông tin định danh, phạm vi phân bổ và cấu trúc trường dữ liệu của tập
+  independent_30_cases.json vào tài liệu quản trị dữ liệu đánh giá.
+- Tóm tắt yêu cầu (Prompt):
+  "Cập nhật thông tin định danh, dung lượng byte, mã băm SHA-256 và mô tả 7 trường
+  dữ liệu của independent_30_cases.json vào data/evaluation/DATASET_CARD.md, giữ
+  nguyên bảng mã băm của rag_questions.csv và rag_holdout.csv để không lỗi CI."
+- Tệp tác động:
+  + data/evaluation/DATASET_CARD.md
+- Kiểm chứng thực tế của sinh viên:
+  + Tính toán trực tiếp dung lượng byte và chuỗi SHA-256 thực tế trên Windows bằng
+    lệnh Get-FileHash trước khi ghi vào tài liệu.
+  + Bảo toàn nguyên trạng các tệp dữ liệu đóng băng cũ để vượt qua kiểm thử tự
+    động CI (tests/test_rag_dataset.py).
+  + Lưu minh chứng tại commit: e70635a.
+
+[PROMPT-04] Gỡ lỗi hiển thị giao diện Knowledge Base và kiểm tra triển khai Render
+--------------------------------------------------------------------------------
+- Mục tiêu:
+  Xác định nguyên nhân tình trạng treo tab trình duyệt khi mở trang Knowledge Base
+  trên môi trường Render và kiểm tra hiển thị thông tin người duyệt.
+- Tóm tắt yêu cầu (Prompt):
+  "Kiểm tra lỗi 'Trang không phản hồi' trên trình duyệt Chrome khi tải danh sách
+  tài liệu ở mục Knowledge Base trên Render và đối chiếu luồng xử lý trong
+  app/static/modules/knowledge.js."
+- Tệp đối chiếu:
+  + app/static/modules/knowledge.js
+  + tests/test_runbook_reader_ui.js
+- Kiểm chứng thực tế của sinh viên:
+  + Xác nhận hàm render danh sách và trình đọc Runbook trong knowledge.js không
+    gây vòng lặp vô tận; lỗi treo phát sinh tạm thời khi Render đang khởi động
+    lại dịch vụ sau khi nhận commit mới.
+  + Truy cập lại trang web triển khai thực tế và xác minh hiển thị đầy đủ danh
+    sách tài liệu cùng thông tin tác giả/người duyệt.
+
+[PROMPT-05] Đồng bộ người duyệt mặc định cho 40 Runbook hệ thống trong backend
+--------------------------------------------------------------------------------
+- Mục tiêu:
+  Cập nhật thông tin người duyệt mặc định (reviewer) của các tài liệu hệ thống từ
+  'admin' sang 'trung' để đồng bộ với quá trình rà soát chuyên môn của nhóm.
+- Tóm tắt yêu cầu (Prompt):
+  "Cập nhật hàm seed_builtin_knowledge trong app/store.py để gán reviewer mặc định
+  là 'trung' cho các runbook hệ thống và cập nhật các bản ghi hiện có trong cơ sở
+  dữ liệu khi khởi động ứng dụng."
+- Tệp tác động:
+  + app/store.py
+- Kiểm chứng thực tế của sinh viên:
+  + Đối chiếu nội dung sửa đổi qua lệnh git diff app/store.py và kiểm tra cú pháp
+    bằng python -m py_compile app/store.py.
+  + Đảm bảo không làm ảnh hưởng đến cơ chế lưu lịch sử phiên bản khi khởi động
+    lại (tests/test_review_regressions.py).
+  + Kiểm tra giao diện Knowledge Base trên Render sau khi deploy để xác nhận hiển
+    thị đồng bộ "Duyệt bởi: trung".
+
+================================================================================
+CAM KẾT KIỂM CHỨNG
+Toàn bộ nội dung mã nguồn, bộ câu hỏi kiểm thử và tài liệu kỹ thuật sinh ra với
+sự hỗ trợ của AI đều đã được sinh viên Phạm Đức Trung trực tiếp rà soát, chạy kiểm
+thử cú pháp và xác minh trên môi trường triển khai thực tế trước khi đẩy lên nhánh
+main của dự án.
+================================================================================

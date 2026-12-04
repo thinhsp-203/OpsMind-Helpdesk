@@ -1,0 +1,161 @@
+{
+  "captured_at_utc": "2026-12-04T01:52:15.742270+00:00",
+  "base_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "cold_start_probe": {
+    "path": "/",
+    "status_code": 200,
+    "latency_ms": 37923.62,
+    "threshold_ms": 3000.0,
+    "cold_start_detected": true
+  },
+  "http_headers_root": {
+    "date": "Fri, 04 Dec 2026 01:46:28 GMT",
+    "content-type": "text/html; charset=utf-8",
+    "content-encoding": "gzip",
+    "etag": "W/\"e5eedb7b947027ec6884a815ce1ee43e\"",
+    "last-modified": "Thu, 03 Dec 2026 04:31:14 GMT",
+    "server": "cloudflare",
+    "x-render-origin-server": "uvicorn",
+    "cf-cache-status": "DYNAMIC",
+    "vary": "Accept-Encoding"
+  },
+  "http_headers_appjs": {
+    "date": "Fri, 04 Dec 2026 01:46:28 GMT",
+    "content-type": "application/javascript",
+    "content-encoding": "gzip",
+    "etag": "W/\"07beb57d9d5461440102d5f1cc7f8a68\"",
+    "last-modified": "Thu, 03 Dec 2026 04:31:14 GMT",
+    "server": "cloudflare",
+    "x-render-origin-server": "uvicorn",
+    "cf-cache-status": "DYNAMIC",
+    "vary": "Accept-Encoding"
+  },
+  "post_measurement_recheck": {
+    "deployment_rechecked_after_measurement": true,
+    "stable_during_run": true,
+    "http_headers_root": {
+      "date": "Fri, 04 Dec 2026 01:52:13 GMT",
+      "content-type": "text/html; charset=utf-8",
+      "content-encoding": "gzip",
+      "etag": "W/\"e5eedb7b947027ec6884a815ce1ee43e\"",
+      "last-modified": "Thu, 03 Dec 2026 04:31:14 GMT",
+      "server": "cloudflare",
+      "x-render-origin-server": "uvicorn",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept-Encoding"
+    },
+    "http_headers_appjs": {
+      "date": "Fri, 04 Dec 2026 01:52:14 GMT",
+      "content-type": "application/javascript",
+      "content-encoding": "gzip",
+      "etag": "W/\"07beb57d9d5461440102d5f1cc7f8a68\"",
+      "last-modified": "Thu, 03 Dec 2026 04:31:14 GMT",
+      "server": "cloudflare",
+      "x-render-origin-server": "uvicorn",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept-Encoding"
+    }
+  },
+  "version_endpoint_probe": {
+    "path": "/version",
+    "status_code": 404,
+    "has_version_in_openapi": false
+  },
+  "openapi_fingerprint": {
+    "title": "Helpdesk RAG",
+    "version": "1.0.0",
+    "path_count": 51,
+    "rag_ask_has_post_pr13_docstring": true,
+    "rag_ask_description": "Answer with published sources and optional bounded follow-up context.\n\n`has_sources` (legacy alias `grounded`) describes retrieval only.\n`answer_verification=not_verified` makes no semantic truth/faithfulness claim.\n`context_used` is true only when a recent user description was incorporated."
+  },
+  "static_assets": {
+    "index_html": {
+      "remote_bytes": 52525,
+      "remote_sha256": "fa0e5a1f90f16978bef37e7462a0d9349a98a93bc7d6a10c21e226d442bd7da8",
+      "remote_git_blob_lf": "ef0ca255d7040693f5c8b20566e13769648d16dd",
+      "local": {
+        "path": "app/static/index.html",
+        "raw_bytes": 53326,
+        "raw_sha256": "3968089efed5d8982790bd3e98ebedf8e292678385495c7b4cefbc63a3cc22e9",
+        "lf_bytes": 52525,
+        "lf_sha256": "fa0e5a1f90f16978bef37e7462a0d9349a98a93bc7d6a10c21e226d442bd7da8",
+        "git_blob_lf": "ef0ca255d7040693f5c8b20566e13769648d16dd"
+      },
+      "matches_local_raw_sha256": false,
+      "matches_local_lf_sha256": true,
+      "matches_local_git_blob": true
+    },
+    "app_js": {
+      "remote_bytes": 108608,
+      "remote_sha256": "704fe01762b1c2928dda172e4c8acb51dd2e13c4e58a1720eb33f8679f532f01",
+      "remote_git_blob_lf": "e78ecf04ef84cdd2ffe2cf95d80438a5806e7c65",
+      "local": {
+        "path": "app/static/app.js",
+        "raw_bytes": 111129,
+        "raw_sha256": "d5ef4e84428045153629fdbf97eca5957cd01227ab3ecf4be86ce239199435b7",
+        "lf_bytes": 108608,
+        "lf_sha256": "704fe01762b1c2928dda172e4c8acb51dd2e13c4e58a1720eb33f8679f532f01",
+        "git_blob_lf": "e78ecf04ef84cdd2ffe2cf95d80438a5806e7c65"
+      },
+      "matches_local_raw_sha256": false,
+      "matches_local_lf_sha256": true,
+      "matches_local_git_blob": true
+    }
+  },
+  "knowledge_fingerprint": {
+    "total_documents": 32,
+    "builtin_count": 30,
+    "builtin_reviewers": [
+      "trung"
+    ],
+    "all_reviewers": [
+      "trung"
+    ],
+    "proves_e7869e3_or_newer_builtin_reviewer_trung": true
+  },
+  "account_context": {
+    "username": "thinh",
+    "role": "admin",
+    "force_password_change": null,
+    "visible_ticket_count": 10,
+    "selected_ticket_id": 10
+  },
+  "local_git_state": {
+    "branch": "thesis_supporting_documents_archive",
+    "head_sha": "166c569e5189c6fe03ced439415274e31708e959",
+    "head_short": "166c569",
+    "head_subject": "docs(verification): populate content for TRUNG_PROMPT_LOG.txt",
+    "head_committed_at": "2026-12-03T11:31:03+07:00",
+    "origin_main_sha": "166c569e5189c6fe03ced439415274e31708e959",
+    "matches_origin_main": true,
+    "working_tree_status_lines": [
+      "M data/assistant_runbooks.json",
+      " M docs/AI_USAGE_LOG.md",
+      " M docs/README.md",
+      "?? docs/RUNBOOK_DUYET_CHUYEN_MON.md",
+      "?? docs/reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md",
+      "?? docs/reports/KE_HOACH_TUAN_TOI_2026-11-30.md",
+      "?? docs/verification/2026-11-30/",
+      "?? docs/verification/2026-12-04/",
+      "?? scripts/benchmark_render_tickets.py",
+      "?? scripts/evaluate_independent_30.py"
+    ]
+  },
+  "commit_identification": {
+    "dashboard_confirmed_commit": null,
+    "dashboard_deploy_id": null,
+    "provenance_mode": "http_observable_fingerprint_only",
+    "runtime_code_equivalent_floor_commit": "e7869e334101bfc94006771b07bfdb51491f8263",
+    "evidence": [
+      "GET /knowledge returns builtin_reviewers=['trung'] (e7869e3+ built-in reviewer='trung').",
+      "GET / Last-Modified=Thu, 03 Dec 2026 04:31:14 GMT; GET /static/app.js Last-Modified=Thu, 03 Dec 2026 04:31:14 GMT.",
+      "GET /openapi.json /rag/ask post-PR #13 docstring markers present: True.",
+      "GET / and GET /static/app.js Git blob LF hashes match local HEAD (166c569): index=True, app.js=True.",
+      "Post-measurement recheck confirmed identical Last-Modified and payload hashes: True."
+    ],
+    "caveats": [
+      "Render does not expose /version or commit SHA HTTP headers; exact commit SHA distinguishing docs-only commits after e7869e3 requires Render Dashboard or Render API inspection.",
+      "When --live-commit is omitted, dashboard_confirmed_commit stays null rather than guessing."
+    ]
+  }
+}

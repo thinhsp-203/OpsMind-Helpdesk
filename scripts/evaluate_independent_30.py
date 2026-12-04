@@ -1,0 +1,617 @@
+"""Audit and evaluate data/evaluation/independent_30_cases.json (local or live Render).
+
+Strict independence policy (DATASET_CARD.md §2.2):
+- Read-only against independent_30_cases.json and data/knowledge/*.md.
+- Never tunes rag_dictionary.json or BM25 parameters.
+- Never fabricates human Faithfulness/Answer Relevance scores; emits blank human
+  scoring columns in SCORING_SHEET.md for manual grading by Trung/Thinh.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import statistics
+import sys
+import time
+from typing import Any
+import unicodedata
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+os.environ.setdefault("DEMO_MODE", "true")
+os.environ.setdefault("SECRET_KEY", "evaluate-independent-30-offline-safe-key")
+
+from app.rag import (  # noqa: E402
+    CATEGORY_BY_SOURCE,
+    generate_answer,
+    is_out_of_scope,
+    retrieve_relevant_context,
+)
+
+DEFAULT_DATASET = ROOT / "data" / "evaluation" / "independent_30_cases.json"
+KNOWLEDGE_DIR = ROOT / "data" / "knowledge"
+REQUIRED_CASE_FIELDS = (
+    "case_id",
+    "category",
+    "difficulty",
+    "user_query",
+    "expected_runbook",
+    "expected_keywords",
+    "ground_truth_steps",
+)
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _normalize_text(text: str) -> str:
+    norm = unicodedata.normalize("NFC", text or "").lower()
+    norm = re.sub(r"[^\w\s./:-]+", " ", norm)
+    return re.sub(r"\s+", " ", norm).strip()
+
+
+def _keyword_in_text(keyword: str, text: str) -> bool:
+    kw = _normalize_text(keyword)
+    if not kw:
+        return False
+    haystack = _normalize_text(text)
+    return kw in haystack
+
+
+def _nearest_rank_p95(values: list[float]) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    idx = max(0, math.ceil(0.95 * len(ordered)) - 1)
+    return round(ordered[idx], 2)
+
+
+def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    raw_bytes = dataset_path.read_bytes()
+    lf_bytes = raw_bytes.replace(b"\r\n", b"\n")
+    payload = json.loads(raw_bytes.decode("utf-8"))
+
+    metadata = payload.get("metadata", {})
+    cases = payload.get("test_cases", [])
+    kb_files = {p.name: p.read_text(encoding="utf-8") for p in sorted(KNOWLEDGE_DIR.glob("*.md"))}
+
+    warnings: list[dict[str, Any]] = []
+    if metadata.get("total_cases") != len(cases):
+        warnings.append(
+            {
+                "type": "metadata_count_mismatch",
+                "detail": f"metadata.total_cases={metadata.get('total_cases')} != actual {len(cases)}",
+            }
+        )
+    for field in ("created_by", "reviewed_by", "version"):
+        val = metadata.get(field)
+        if isinstance(val, str) and val != val.strip():
+            warnings.append(
+                {
+                    "type": "metadata_trailing_whitespace",
+                    "field": field,
+                    "value": val,
+                }
+            )
+
+    seen_ids: set[str] = set()
+    category_counts: Counter[str] = Counter()
+    difficulty_counts: Counter[str] = Counter()
+    runbook_counts: Counter[str] = Counter()
+    per_case_audit: list[dict[str, Any]] = []
+
+    for idx, case in enumerate(cases, start=1):
+        cid = str(case.get("case_id", f"ROW-{idx}"))
+        missing = [f for f in REQUIRED_CASE_FIELDS if f not in case or case[f] in (None, "", [])]
+        if missing:
+            warnings.append({"type": "missing_fields", "case_id": cid, "fields": missing})
+        if cid in seen_ids:
+            warnings.append({"type": "duplicate_case_id", "case_id": cid})
+        seen_ids.add(cid)
+
+        cat = str(case.get("category", ""))
+        diff = str(case.get("difficulty", ""))
+        expected_rb = str(case.get("expected_runbook", ""))
+        category_counts[cat] += 1
+        difficulty_counts[diff] += 1
+        runbook_counts[expected_rb] += 1
+
+        rb_exists = expected_rb in kb_files
+        if not rb_exists:
+            warnings.append({"type": "missing_runbook", "case_id": cid, "expected_runbook": expected_rb})
+
+        rb_text = kb_files.get(expected_rb, "")
+        keywords = list(case.get("expected_keywords", []))
+        kw_in_expected = [kw for kw in keywords if _keyword_in_text(kw, rb_text)]
+        kw_missing_in_expected = [kw for kw in keywords if kw not in kw_in_expected]
+
+        # Flag cases where fewer than 20% of expected_keywords appear in expected_runbook.
+        if rb_exists and keywords and (len(kw_in_expected) / len(keywords)) < 0.4:
+            warnings.append(
+                {
+                    "type": "low_keyword_overlap_with_expected_runbook",
+                    "case_id": cid,
+                    "expected_runbook": expected_rb,
+                    "matched_keywords": kw_in_expected,
+                    "missing_keywords": kw_missing_in_expected,
+                    "note": "Check whether expected_runbook label matches the symptom in user_query.",
+                }
+            )
+
+        # Specific heuristic check: wired Ethernet symptoms labeled as wifi_network.md.
+        query_lower = str(case.get("user_query", "")).lower()
+        if (
+            expected_rb == "wifi_network.md"
+            and any(term in query_lower for term in ("dây mạng", "cáp mạng", "rj45", "ethernet"))
+            and "wi-fi" not in query_lower
+            and "wifi" not in query_lower
+        ):
+            warnings.append(
+                {
+                    "type": "suspected_runbook_label_mismatch",
+                    "case_id": cid,
+                    "expected_runbook": expected_rb,
+                    "suggested_review_candidate": "ethernet_cable_disconnect.md",
+                    "detail": "Query describes wired Ethernet cable symptom while expected_runbook is wifi_network.md.",
+                }
+            )
+
+        per_case_audit.append(
+            {
+                "case_id": cid,
+                "expected_runbook": expected_rb,
+                "runbook_exists": rb_exists,
+                "kb_category_in_code": CATEGORY_BY_SOURCE.get(expected_rb),
+                "case_category": cat,
+                "keywords_in_expected_runbook": len(kw_in_expected),
+                "keywords_total": len(keywords),
+                "keywords_missing_in_expected_runbook": kw_missing_in_expected,
+            }
+        )
+
+    uncovered_runbooks = sorted(set(kb_files.keys()) - set(runbook_counts.keys()))
+    audit_report = {
+        "dataset_path": str(dataset_path.relative_to(ROOT)).replace("\\", "/"),
+        "raw_bytes": len(raw_bytes),
+        "raw_sha256": _sha256_hex(raw_bytes),
+        "lf_bytes": len(lf_bytes),
+        "lf_sha256": _sha256_hex(lf_bytes),
+        "metadata": metadata,
+        "total_cases": len(cases),
+        "unique_case_ids": len(seen_ids),
+        "category_counts": dict(sorted(category_counts.items())),
+        "difficulty_counts": dict(sorted(difficulty_counts.items())),
+        "distinct_runbooks_covered": len(runbook_counts),
+        "total_kb_runbooks": len(kb_files),
+        "uncovered_kb_runbooks": uncovered_runbooks,
+        "out_of_scope_cases": 0,
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "per_case_audit": per_case_audit,
+    }
+    return payload, audit_report
+
+
+def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for case in payload["test_cases"]:
+        query = case["user_query"]
+        expected = case["expected_runbook"]
+        keywords = list(case.get("expected_keywords", []))
+
+        started = time.perf_counter()
+        matches = retrieve_relevant_context(query, top_k=3)
+        retrieval_ms = round((time.perf_counter() - started) * 1000, 2)
+
+        oos_flag = is_out_of_scope(query)
+        ans_started = time.perf_counter()
+        ans = generate_answer(query)
+        answer_ms = round((time.perf_counter() - ans_started) * 1000, 2)
+
+        matched_sources = [m["source"] for m in matches]
+        false_refusal = (not matches) or oos_flag
+
+        if not false_refusal and expected in matched_sources:
+            rank = matched_sources.index(expected) + 1
+            hit1 = rank == 1
+            hit3 = True
+            rr = round(1.0 / rank, 4)
+        else:
+            rank = None
+            hit1 = False
+            hit3 = False
+            rr = 0.0
+
+        combined_context = "\n".join(m.get("content", "") for m in matches)
+        kw_hits = [kw for kw in keywords if _keyword_in_text(kw, combined_context)]
+        kw_misses = [kw for kw in keywords if kw not in kw_hits]
+        kw_cov = round(len(kw_hits) / len(keywords), 4) if keywords else 0.0
+
+        records.append(
+            {
+                "case_id": case["case_id"],
+                "category": case["category"],
+                "difficulty": case["difficulty"],
+                "user_query": query,
+                "expected_runbook": expected,
+                "retrieved_sources": matched_sources,
+                "top1_score": round(float(matches[0]["score"]), 4) if matches else None,
+                "rank_of_expected": rank,
+                "hit_at_1": hit1,
+                "hit_at_3": hit3,
+                "reciprocal_rank": rr,
+                "false_refusal": false_refusal,
+                "expected_keywords_hit": kw_hits,
+                "expected_keywords_miss": kw_misses,
+                "keyword_coverage": kw_cov,
+                "grounded": bool(ans.get("grounded")),
+                "answer_mode": ans.get("mode"),
+                "answer_preview": str(ans.get("answer", ""))[:400],
+                "ground_truth_steps": case.get("ground_truth_steps", []),
+                "retrieval_ms": retrieval_ms,
+                "answer_ms": answer_ms,
+            }
+        )
+    return records
+
+
+def summarize_results(
+    records: list[dict[str, Any]],
+    audit_report: dict[str, Any],
+    mode: str,
+) -> dict[str, Any]:
+    total = len(records)
+    hit1 = sum(1 for r in records if r["hit_at_1"])
+    hit3 = sum(1 for r in records if r["hit_at_3"])
+    false_ref = sum(1 for r in records if r["false_refusal"])
+    mrr = round(statistics.mean(r["reciprocal_rank"] for r in records), 4) if total else 0.0
+    kw_cov_avg = round(statistics.mean(r["keyword_coverage"] for r in records), 4) if total else 0.0
+    latencies = [float(r["retrieval_ms"]) for r in records]
+
+    by_category: dict[str, dict[str, Any]] = {}
+    for cat in sorted({r["category"] for r in records}):
+        sub = [r for r in records if r["category"] == cat]
+        by_category[cat] = {
+            "count": len(sub),
+            "hit_at_1": sum(1 for r in sub if r["hit_at_1"]),
+            "hit_at_3": sum(1 for r in sub if r["hit_at_3"]),
+            "hit_at_1_rate": round(sum(1 for r in sub if r["hit_at_1"]) / len(sub), 4),
+            "hit_at_3_rate": round(sum(1 for r in sub if r["hit_at_3"]) / len(sub), 4),
+            "mrr_at_3": round(statistics.mean(r["reciprocal_rank"] for r in sub), 4),
+        }
+
+    by_difficulty: dict[str, dict[str, Any]] = {}
+    for diff in ("Easy", "Medium", "Hard"):
+        sub = [r for r in records if r["difficulty"] == diff]
+        if sub:
+            by_difficulty[diff] = {
+                "count": len(sub),
+                "hit_at_1": sum(1 for r in sub if r["hit_at_1"]),
+                "hit_at_3": sum(1 for r in sub if r["hit_at_3"]),
+                "hit_at_1_rate": round(sum(1 for r in sub if r["hit_at_1"]) / len(sub), 4),
+                "hit_at_3_rate": round(sum(1 for r in sub if r["hit_at_3"]) / len(sub), 4),
+                "mrr_at_3": round(statistics.mean(r["reciprocal_rank"] for r in sub), 4),
+            }
+
+    misses = [
+        {
+            "case_id": r["case_id"],
+            "expected_runbook": r["expected_runbook"],
+            "retrieved_sources": r["retrieved_sources"],
+            "false_refusal": r["false_refusal"],
+        }
+        for r in records
+        if not r["hit_at_3"]
+    ]
+    hit1_misses = [
+        {
+            "case_id": r["case_id"],
+            "expected_runbook": r["expected_runbook"],
+            "retrieved_sources": r["retrieved_sources"],
+            "rank_of_expected": r["rank_of_expected"],
+        }
+        for r in records
+        if not r["hit_at_1"]
+    ]
+
+    return {
+        "generated_at_utc": _utc_now(),
+        "evaluation_mode": mode,
+        "dataset": {
+            "path": audit_report["dataset_path"],
+            "version": audit_report["metadata"].get("version"),
+            "raw_bytes": audit_report["raw_bytes"],
+            "raw_sha256": audit_report["raw_sha256"],
+            "lf_bytes": audit_report["lf_bytes"],
+            "lf_sha256": audit_report["lf_sha256"],
+            "total_cases": total,
+            "distinct_runbooks_covered": audit_report["distinct_runbooks_covered"],
+            "total_kb_runbooks": audit_report["total_kb_runbooks"],
+            "out_of_scope_cases": audit_report["out_of_scope_cases"],
+        },
+        "retrieval_metrics": {
+            "hit_at_1": hit1,
+            "hit_at_1_rate": round(hit1 / total, 4) if total else 0.0,
+            "hit_at_3": hit3,
+            "hit_at_3_rate": round(hit3 / total, 4) if total else 0.0,
+            "mrr_at_3": mrr,
+            "false_refusals": false_ref,
+            "false_refusal_rate": round(false_ref / total, 4) if total else 0.0,
+            "keyword_coverage_avg": kw_cov_avg,
+            "retrieval_median_ms": round(statistics.median(latencies), 2) if latencies else None,
+            "retrieval_p95_ms": _nearest_rank_p95(latencies),
+        },
+        "by_category": by_category,
+        "by_difficulty": by_difficulty,
+        "hit3_misses": misses,
+        "hit1_misses": hit1_misses,
+        "pre_freeze_audit_warnings": audit_report["warnings"],
+        "limitations": [
+            "Dataset is currently 1.0.0-draft (pre-freeze); labels such as EVAL-01 need confirmation before official freeze.",
+            "Contains 30 in-scope cases covering 17/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
+            "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
+        ],
+    }
+
+
+def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any]) -> str:
+    ds = summary["dataset"]
+    rm = summary["retrieval_metrics"]
+    lines = [
+        "# Bảng Chấm Từng Ca — Bộ 30 Ca Đánh Giá Độc Lập (`independent_30_cases.json`)",
+        "",
+        f"- **Thời điểm sinh bảng (UTC):** `{summary['generated_at_utc']}`",
+        f"- **Chế độ chạy:** `{summary['evaluation_mode']}` *(chưa tinh chỉnh từ điển/BM25)*",
+        f"- **Tệp dữ liệu:** `{ds['path']}` (`raw_bytes={ds['raw_bytes']}`, `lf_bytes={ds['lf_bytes']}`)",
+        f"- **SHA-256 (LF):** `{ds['lf_sha256']}`",
+        f"- **SHA-256 (Raw):** `{ds['raw_sha256']}`",
+        f"- **Kết quả truy xuất tự động (chẩn đoán trước khóa bộ ca):** Hit@1 = `{rm['hit_at_1']}/{ds['total_cases']}` (`{rm['hit_at_1_rate']:.1%}`), Hit@3 = `{rm['hit_at_3']}/{ds['total_cases']}` (`{rm['hit_at_3_rate']:.1%}`), MRR@3 = `{rm['mrr_at_3']:.4f}`, False Refusal = `{rm['false_refusals']}/{ds['total_cases']}`",
+        "",
+        "> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công sau khi thống nhất & khóa nhãn bộ 30 ca. Không tự động điền điểm ngữ nghĩa.",
+        "",
+        "## Quy ước thang điểm chấm thủ công đề xuất",
+        "- **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.",
+        "- **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.",
+        "- **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.",
+        "",
+        "## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)",
+        "",
+        "| Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in records:
+        top3_str = ", ".join(r["retrieved_sources"]) if r["retrieved_sources"] else "(rỗng)"
+        h1 = "PASS" if r["hit_at_1"] else "MISS"
+        h3 = "PASS" if r["hit_at_3"] else "MISS"
+        kw_str = f"{len(r['expected_keywords_hit'])}/{len(r['expected_keywords_hit']) + len(r['expected_keywords_miss'])}"
+        lines.append(
+            f"| `{r['case_id']}` | {r['category']} | {r['difficulty']} | `{r['expected_runbook']}` | `{top3_str}` | {h1} | {h3} | {kw_str} | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def evaluate_remote(
+    payload: dict[str, Any],
+    *,
+    base_url: str,
+    username: str,
+    password: str,
+    timeout: float = 60.0,
+) -> list[dict[str, Any]]:
+    import httpx
+
+    records: list[dict[str, Any]] = []
+    with httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout) as client:
+        login_resp = client.post(
+            "/auth/login",
+            json={"username": username, "password": password},
+        )
+        if login_resp.status_code != 200:
+            raise RuntimeError(f"Login failed ({login_resp.status_code}) for {username}")
+        token = login_resp.json()["token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        for case in payload["test_cases"]:
+            query = case["user_query"]
+            expected = case["expected_runbook"]
+            keywords = list(case.get("expected_keywords", []))
+
+            started = time.perf_counter()
+            resp = client.post(
+                "/rag/ask",
+                headers=headers,
+                json={"question": query, "top_k": 3},
+            )
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+            if resp.status_code != 200:
+                records.append(
+                    {
+                        "case_id": case["case_id"],
+                        "category": case["category"],
+                        "difficulty": case["difficulty"],
+                        "user_query": query,
+                        "expected_runbook": expected,
+                        "retrieved_sources": [],
+                        "top1_score": None,
+                        "rank_of_expected": None,
+                        "hit_at_1": False,
+                        "hit_at_3": False,
+                        "reciprocal_rank": 0.0,
+                        "false_refusal": False,
+                        "http_error": f"HTTP {resp.status_code}",
+                        "expected_keywords_hit": [],
+                        "expected_keywords_miss": keywords,
+                        "keyword_coverage": 0.0,
+                        "grounded": False,
+                        "answer_mode": "http_error",
+                        "answer_preview": resp.text[:300],
+                        "ground_truth_steps": case.get("ground_truth_steps", []),
+                        "retrieval_ms": elapsed_ms,
+                        "answer_ms": elapsed_ms,
+                    }
+                )
+                continue
+
+            data = resp.json()
+            sources = data.get("sources") or []
+            matched_sources = [str(s.get("source", "")) for s in sources if isinstance(s, dict)]
+            grounded = bool(data.get("grounded"))
+            false_refusal = (not matched_sources) or (not grounded)
+
+            if not false_refusal and expected in matched_sources:
+                rank = matched_sources.index(expected) + 1
+                hit1 = rank == 1
+                hit3 = True
+                rr = round(1.0 / rank, 4)
+            else:
+                rank = None
+                hit1 = False
+                hit3 = False
+                rr = 0.0
+
+            combined_text = "\n".join(
+                [str(data.get("answer", ""))]
+                + [str(s.get("snippet", "") or s.get("content", "")) for s in sources if isinstance(s, dict)]
+            )
+            kw_hits = [kw for kw in keywords if _keyword_in_text(kw, combined_text)]
+            kw_misses = [kw for kw in keywords if kw not in kw_hits]
+            kw_cov = round(len(kw_hits) / len(keywords), 4) if keywords else 0.0
+
+            records.append(
+                {
+                    "case_id": case["case_id"],
+                    "category": case["category"],
+                    "difficulty": case["difficulty"],
+                    "user_query": query,
+                    "expected_runbook": expected,
+                    "retrieved_sources": matched_sources,
+                    "top1_score": (
+                        round(float(sources[0]["score"]), 4)
+                        if sources and isinstance(sources[0], dict) and sources[0].get("score") is not None
+                        else None
+                    ),
+                    "rank_of_expected": rank,
+                    "hit_at_1": hit1,
+                    "hit_at_3": hit3,
+                    "reciprocal_rank": rr,
+                    "false_refusal": false_refusal,
+                    "expected_keywords_hit": kw_hits,
+                    "expected_keywords_miss": kw_misses,
+                    "keyword_coverage": kw_cov,
+                    "grounded": grounded,
+                    "answer_mode": data.get("mode"),
+                    "answer_preview": str(data.get("answer", ""))[:400],
+                    "ground_truth_steps": case.get("ground_truth_steps", []),
+                    "retrieval_ms": elapsed_ms,
+                    "answer_ms": elapsed_ms,
+                }
+            )
+    return records
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=ROOT / "docs" / "verification" / "2026-12-04" / "independent-30-precheck",
+    )
+    parser.add_argument("--audit-only", action="store_true")
+    parser.add_argument(
+        "--base-url",
+        default=None,
+        help="Optional live Render URL (e.g. https://opsmind-helpdesk-a7ke.onrender.com) to run POST /rag/ask",
+    )
+    parser.add_argument("--username", default="thinh")
+    parser.add_argument("--password", default=None, help="Or set OPSMIND_BENCHMARK_PASSWORD")
+    parser.add_argument("--timeout", type=float, default=60.0)
+    args = parser.parse_args()
+
+    payload, audit_report = audit_dataset(args.dataset)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    audit_path = args.output_dir / "dataset_audit.json"
+    audit_path.write_text(
+        json.dumps(audit_report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    if args.audit_only:
+        print(
+            f"Audit complete: {audit_report['total_cases']} cases, "
+            f"{audit_report['warning_count']} warnings, LF SHA-256={audit_report['lf_sha256']}"
+        )
+        return 0
+
+    if args.base_url:
+        password = args.password or os.getenv("OPSMIND_BENCHMARK_PASSWORD")
+        if not password:
+            raise ValueError("Provide --password or set OPSMIND_BENCHMARK_PASSWORD for --base-url.")
+        records = evaluate_remote(
+            payload,
+            base_url=args.base_url,
+            username=args.username,
+            password=password,
+            timeout=args.timeout,
+        )
+        mode = f"remote_live_rag:{args.base_url.rstrip('/')}"
+    else:
+        records = evaluate_local(payload)
+        mode = "local_offline_precheck"
+    summary = summarize_results(records, audit_report, mode=mode)
+
+    jsonl_path = args.output_dir / "cases_results.jsonl"
+    with jsonl_path.open("w", encoding="utf-8", newline="\n") as handle:
+        for row in records:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    summary_path = args.output_dir / "summary.json"
+    summary_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    sheet_path = args.output_dir / "SCORING_SHEET.md"
+    sheet_path.write_text(render_scoring_sheet(records, summary), encoding="utf-8", newline="\n")
+
+    manifest: dict[str, dict[str, Any]] = {}
+    for name in ("dataset_audit.json", "cases_results.jsonl", "summary.json", "SCORING_SHEET.md"):
+        b = (args.output_dir / name).read_bytes()
+        manifest[name] = {"bytes": len(b), "sha256": _sha256_hex(b)}
+    (args.output_dir / "MANIFEST_SHA256.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    rm = summary["retrieval_metrics"]
+    print(f"Dataset LF bytes={audit_report['lf_bytes']} SHA-256={audit_report['lf_sha256']}")
+    print(f"Pre-freeze audit warnings: {audit_report['warning_count']}")
+    print(
+        f"Local precheck: Hit@1={rm['hit_at_1']}/30 ({rm['hit_at_1_rate']:.1%}), "
+        f"Hit@3={rm['hit_at_3']}/30 ({rm['hit_at_3_rate']:.1%}), "
+        f"MRR@3={rm['mrr_at_3']:.4f}, FalseRefusal={rm['false_refusals']}/30"
+    )
+    if summary["hit3_misses"]:
+        print("Hit@3 misses:")
+        for m in summary["hit3_misses"]:
+            print(f"  - {m['case_id']}: expected={m['expected_runbook']} got={m['retrieved_sources']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

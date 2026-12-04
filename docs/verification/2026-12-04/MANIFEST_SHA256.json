@@ -1,0 +1,46 @@
+{
+  "deployment.json": {
+    "bytes": 6596,
+    "sha256": "ebdeb6059ca3513ccf63540e225314dd32c7069467d140a4593f3ed102f53c15"
+  },
+  "independent-30-precheck/AUDIT_SUMMARY.md": {
+    "bytes": 8137,
+    "sha256": "543865b690d3a78cacf0c80497c3914e2faee731cc54e46f722252510673c264"
+  },
+  "independent-30-precheck/dataset_audit.json": {
+    "bytes": 15498,
+    "sha256": "0eeac5a9a262703e490728fe32aee31949103ee47dc6a2a11ec6780819d1a80d"
+  },
+  "README.md": {
+    "bytes": 9181,
+    "sha256": "06814311ae5fff70a360a188a1f717b72a8fb57d92a887a1f16a96107709ac58"
+  },
+  "requests.jsonl": {
+    "bytes": 30678,
+    "sha256": "798fb026070436b23e872dd7f550addbaf0e4b59e6a7f035d0cf0457b31d2fcd"
+  },
+  "results.json": {
+    "bytes": 4842,
+    "sha256": "94f5f5ecbd23fa8509d234de2125eb85cf8fd0538973a22dbc14e627e24ad17a"
+  },
+  "thinh-prompt-log/CODEX_INDEX_2026-11-02_TO_2026-11-12.json": {
+    "bytes": 10849,
+    "sha256": "3b4c1009af24abb52e0364598ec5b87424c795ccc780f50cd8f0919f8ff10cf5"
+  },
+  "thinh-prompt-log/README.md": {
+    "bytes": 3829,
+    "sha256": "bfb720071adb1762711212ca055111266471cf4d12d874c06b1bba96079f9299"
+  },
+  "thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md": {
+    "bytes": 31851,
+    "sha256": "a2cb4051c8e71ce9d61cfd718a4221bdfe417b6cc7a0156f8cd8499681604e61"
+  },
+  "thinh-prompt-log/THINH_ANTIGRAVITY_PROMPTS_2026-11-28_TO_2026-12-04.md": {
+    "bytes": 4915,
+    "sha256": "20d397b2b2ce05104a591e780a4783844b692feb48d79b1b665ecdcdd1e1acaa"
+  },
+  "thinh-prompt-log/THINH_CODEX_PROMPTS_2026-11-02_TO_2026-11-12.md": {
+    "bytes": 30822,
+    "sha256": "dacc8ac1b54e6e869b19335c6003419447f2f23c6bbfca7b481ba62999748490"
+  }
+}

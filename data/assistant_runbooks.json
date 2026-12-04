@@ -1,5 +1,71 @@
 {
   "schema_version": 1,
   "runbooks": [],
-  "note": "Không có quy trình đã được chuyên gia phê duyệt. Không tự điền reviewer hoặc status approved."
+  "note": "Không có quy trình đã được chuyên gia phê duyệt. Không tự điền reviewer hoặc status approved.",
+  "review_metadata": {
+    "approval_status": "pending_specialist_review",
+    "technical_reviewer": null,
+    "reviewer_role": null,
+    "reviewed_at": null,
+    "applicable_environment_policy": null,
+    "governance_doc": "docs/RUNBOOK_DUYET_CHUYEN_MON.md",
+    "spec_ref": "docs/ASSISTANT_SPEC_V1.md#7-chuẩn-runbook-và-quyền",
+    "required_entry_fields_spec": [
+      "id",
+      "version",
+      "title",
+      "scope",
+      "symptom",
+      "applicability",
+      "exclusions",
+      "required_facts",
+      "decision_branches",
+      "steps",
+      "stop_conditions",
+      "escalation",
+      "sources",
+      "author",
+      "technical_reviewer",
+      "approval_status",
+      "reviewed_at",
+      "applicable_environment_policy"
+    ],
+    "required_runtime_fields_policy": [
+      "id",
+      "topic",
+      "version",
+      "status",
+      "reviewer",
+      "reviewed_at",
+      "source",
+      "source_version",
+      "section",
+      "conditions",
+      "steps"
+    ],
+    "required_step_fields_spec": [
+      "allowed_roles",
+      "prerequisites",
+      "instruction",
+      "expected_observation",
+      "next_branch",
+      "risk",
+      "source_ref"
+    ],
+    "required_step_fields_runtime": [
+      "id",
+      "instruction",
+      "expected",
+      "stop",
+      "roles"
+    ],
+    "field_mapping_runtime": {
+      "technical_reviewer": "reviewer",
+      "approval_status": "status",
+      "reviewed_at": "reviewed_at",
+      "allowed_roles": "steps[].roles",
+      "expected_observation": "steps[].expected",
+      "stop_conditions": "steps[].stop"
+    }
+  }
 }

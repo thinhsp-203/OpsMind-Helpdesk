@@ -1,0 +1,125 @@
+{
+  "captured_at_utc": "2026-11-30T07:49:49.388676+00:00",
+  "base_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "cold_start_probe": {
+    "path": "/",
+    "status_code": 200,
+    "latency_ms": 1196.49,
+    "threshold_ms": 3000.0,
+    "cold_start_detected": false
+  },
+  "http_headers_root": {
+    "date": "Mon, 30 Nov 2026 07:45:47 GMT",
+    "content-type": "text/html; charset=utf-8",
+    "content-encoding": "gzip",
+    "etag": "W/\"7ad63b7f1b922c9d594f11cc4a19f4f9\"",
+    "last-modified": "Mon, 30 Nov 2026 07:03:14 GMT",
+    "server": "cloudflare",
+    "x-render-origin-server": "uvicorn",
+    "cf-cache-status": "DYNAMIC",
+    "vary": "Accept-Encoding"
+  },
+  "version_endpoint_probe": {
+    "path": "/version",
+    "status_code": 404,
+    "has_version_in_openapi": false
+  },
+  "openapi_fingerprint": {
+    "title": "Helpdesk RAG",
+    "version": "1.0.0",
+    "path_count": 51,
+    "rag_ask_has_post_pr13_docstring": true,
+    "rag_ask_description": "Answer with published sources and optional bounded follow-up context.\n\n`has_sources` (legacy alias `grounded`) describes retrieval only.\n`answer_verification=not_verified` makes no semantic truth/faithfulness claim.\n`context_used` is true only when a recent user description was incorporated."
+  },
+  "static_assets": {
+    "index_html": {
+      "remote_bytes": 52525,
+      "remote_sha256": "fa0e5a1f90f16978bef37e7462a0d9349a98a93bc7d6a10c21e226d442bd7da8",
+      "remote_git_blob_lf": "ef0ca255d7040693f5c8b20566e13769648d16dd",
+      "local": {
+        "path": "app/static/index.html",
+        "raw_bytes": 53326,
+        "raw_sha256": "3968089efed5d8982790bd3e98ebedf8e292678385495c7b4cefbc63a3cc22e9",
+        "lf_bytes": 52525,
+        "lf_sha256": "fa0e5a1f90f16978bef37e7462a0d9349a98a93bc7d6a10c21e226d442bd7da8",
+        "git_blob_lf": "ef0ca255d7040693f5c8b20566e13769648d16dd"
+      },
+      "matches_local_raw_sha256": false,
+      "matches_local_lf_sha256": true,
+      "matches_local_git_blob": true
+    },
+    "app_js": {
+      "remote_bytes": 108608,
+      "remote_sha256": "704fe01762b1c2928dda172e4c8acb51dd2e13c4e58a1720eb33f8679f532f01",
+      "remote_git_blob_lf": "e78ecf04ef84cdd2ffe2cf95d80438a5806e7c65",
+      "local": {
+        "path": "app/static/app.js",
+        "raw_bytes": 111129,
+        "raw_sha256": "d5ef4e84428045153629fdbf97eca5957cd01227ab3ecf4be86ce239199435b7",
+        "lf_bytes": 108608,
+        "lf_sha256": "704fe01762b1c2928dda172e4c8acb51dd2e13c4e58a1720eb33f8679f532f01",
+        "git_blob_lf": "e78ecf04ef84cdd2ffe2cf95d80438a5806e7c65"
+      },
+      "matches_local_raw_sha256": false,
+      "matches_local_lf_sha256": true,
+      "matches_local_git_blob": true
+    }
+  },
+  "knowledge_fingerprint": {
+    "total_documents": 32,
+    "builtin_count": 30,
+    "builtin_reviewers": [
+      "trung"
+    ],
+    "all_reviewers": [
+      "trung"
+    ],
+    "proves_e7869e3_builtin_reviewer_trung": true
+  },
+  "account_context": {
+    "username": "thinh",
+    "role": "admin",
+    "force_password_change": null,
+    "visible_ticket_count": 10,
+    "selected_ticket_id": 10
+  },
+  "local_git_state": {
+    "branch": "thesis_supporting_documents_archive",
+    "head_sha": "e7869e334101bfc94006771b07bfdb51491f8263",
+    "head_short": "e7869e3",
+    "head_subject": "chore(kb): set default built-in runbook reviewer to trung",
+    "head_committed_at": "2026-11-30T14:03:05+07:00",
+    "origin_main_sha": "e7869e334101bfc94006771b07bfdb51491f8263",
+    "matches_origin_main": true,
+    "working_tree_status_lines": [
+      "?? scripts/benchmark_render_tickets.py"
+    ]
+  },
+  "commit_identification": {
+    "confirmed_commit": "e7869e334101bfc94006771b07bfdb51491f8263",
+    "evidence": [
+      "GET /knowledge returns reviewer='trung' on all built-in KB documents (introduced in e7869e3 at 2026-11-30T14:03:05+07:00).",
+      "GET / and GET /static/app.js Last-Modified is Mon, 30 Nov 2026 07:03:14 GMT (9 seconds after e7869e3 commit timestamp 07:03:05Z).",
+      "GET /openapi.json /rag/ask docstring contains post-PR #13 markers (has_sources, answer_verification=not_verified).",
+      "GET / and GET /static/app.js Git blob hashes match local origin/main e7869e3.",
+      "e7869e3 is a fast-forward descendant of PR #18 (3c41319: app/postgres.py pool optimization), PR #19 (23fd7e3), PR #20 (829abfa), and PR #21 (f711427)."
+    ],
+    "cross_reference": {
+      "pre_pool_2026_11_12": {
+        "commit": "a128aa71883531930b403fef92edf171908e7caa",
+        "deploy_id": "dep-dbqplvbrjlhs73a3nvog",
+        "source": "docs/verification/2026-11-12/deployment.json"
+      },
+      "prior_post_pool_2026_11_20": {
+        "commit": "829abfaba0d106d97106e6c1dff6f2833ac43c50",
+        "deploy_id": "dep-dbvvjhou01pc73b7afag",
+        "finished_at": "2026-11-20T07:42:41.836364Z",
+        "note": "Superseded on Render by 2026-11-30 deployment of e7869e3."
+      }
+    },
+    "caveats": [
+      "Render does not expose /version or commit SHA HTTP headers; commit e7869e3 is established via observable runtime behavior (built-in KB reviewer='trung'), Last-Modified header, OpenAPI docstring, and Git blob hashes.",
+      "Render dashboard deployId for the 2026-11-30 e7869e3 deploy is not exposed via public HTTP endpoints (no Render API token used in this read-only run)."
+    ]
+  }
+}

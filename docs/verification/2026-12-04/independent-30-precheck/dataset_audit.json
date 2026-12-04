@@ -1,0 +1,528 @@
+{
+  "dataset_path": "data/evaluation/independent_30_cases.json",
+  "raw_bytes": 23808,
+  "raw_sha256": "1f4760853d00cfb43f3fd111b7cf75627a3fef64577d136be9e3d93c93be6e09",
+  "lf_bytes": 23407,
+  "lf_sha256": "0d6df09a7888efe0fdea8c4b3184134ff44a4faf3427dd876e80f703aa7d56d8",
+  "metadata": {
+    "version": "1.0",
+    "created_by": "Pham Duc Trung ",
+    "reviewed_by": "Nguyen Tan Thinh ",
+    "created_at": "2026-11-30",
+    "total_cases": 30,
+    "description": "Bộ 30 ca kiểm thử độc lập đánh giá độ chính xác truy xuất RAG và chất lượng hướng dẫn xử lý sự cố CNTT"
+  },
+  "total_cases": 30,
+  "unique_case_ids": 30,
+  "category_counts": {
+    "Application": 7,
+    "Network": 10,
+    "Security": 5,
+    "System": 8
+  },
+  "difficulty_counts": {
+    "Easy": 11,
+    "Hard": 7,
+    "Medium": 12
+  },
+  "distinct_runbooks_covered": 17,
+  "total_kb_runbooks": 30,
+  "uncovered_kb_runbooks": [
+    "ad_account_lockout.md",
+    "bitlocker_recovery_key.md",
+    "certificate_signature.md",
+    "email_send_receive_error.md",
+    "erp_accounting.md",
+    "ethernet_cable_disconnect.md",
+    "folder_access.md",
+    "high_cpu_ram_disk.md",
+    "mfa_account.md",
+    "openvpn_client_error.md",
+    "outlook_autodiscover_failed.md",
+    "outlook_email.md",
+    "outlook_mailbox_quota.md"
+  ],
+  "out_of_scope_cases": 0,
+  "warning_count": 8,
+  "warnings": [
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "created_by",
+      "value": "Pham Duc Trung "
+    },
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "reviewed_by",
+      "value": "Nguyen Tan Thinh "
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-01",
+      "expected_runbook": "wifi_network.md",
+      "matched_keywords": [
+        "ipconfig"
+      ],
+      "missing_keywords": [
+        "gateway",
+        "ping",
+        "cáp mạng",
+        "VLAN"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "suspected_runbook_label_mismatch",
+      "case_id": "EVAL-01",
+      "expected_runbook": "wifi_network.md",
+      "suggested_review_candidate": "ethernet_cable_disconnect.md",
+      "detail": "Query describes wired Ethernet cable symptom while expected_runbook is wifi_network.md."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "matched_keywords": [
+        "DHCP"
+      ],
+      "missing_keywords": [
+        "169.254",
+        "APIPA",
+        "VLAN",
+        "port"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "matched_keywords": [],
+      "missing_keywords": [
+        "100Mbps",
+        "1Gbps",
+        "Duplex",
+        "cáp mạng",
+        "adapter"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "matched_keywords": [
+        "driver"
+      ],
+      "missing_keywords": [
+        "USB selective suspend",
+        "Power Management",
+        "dock",
+        "Sleep"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "matched_keywords": [
+        "ổ đĩa mạng"
+      ],
+      "missing_keywords": [
+        "Map network drive",
+        "Credential Manager",
+        "Reconnect at sign-in"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    }
+  ],
+  "per_case_audit": [
+    {
+      "case_id": "EVAL-01",
+      "expected_runbook": "wifi_network.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 1,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "gateway",
+        "ping",
+        "cáp mạng",
+        "VLAN"
+      ]
+    },
+    {
+      "case_id": "EVAL-02",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 4,
+      "keywords_missing_in_expected_runbook": []
+    },
+    {
+      "case_id": "EVAL-03",
+      "expected_runbook": "vpn_forticlient.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "TLS",
+        "chứng chỉ"
+      ]
+    },
+    {
+      "case_id": "EVAL-04",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "gateway",
+        "DNS"
+      ]
+    },
+    {
+      "case_id": "EVAL-05",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "IP conflict"
+      ]
+    },
+    {
+      "case_id": "EVAL-06",
+      "expected_runbook": "slow_network_latency.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "tracert",
+        "bandwidth"
+      ]
+    },
+    {
+      "case_id": "EVAL-07",
+      "expected_runbook": "proxy_pac_bypass.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "Internet Options"
+      ]
+    },
+    {
+      "case_id": "EVAL-08",
+      "expected_runbook": "wifi_network.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "802.1X",
+        "profile"
+      ]
+    },
+    {
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 1,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "169.254",
+        "APIPA",
+        "VLAN",
+        "port"
+      ]
+    },
+    {
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 0,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "100Mbps",
+        "1Gbps",
+        "Duplex",
+        "cáp mạng",
+        "adapter"
+      ]
+    },
+    {
+      "case_id": "EVAL-11",
+      "expected_runbook": "vpn_forticlient.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "network",
+      "case_category": "Network",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "SSL-VPN"
+      ]
+    },
+    {
+      "case_id": "EVAL-12",
+      "expected_runbook": "windows_bsod_crash.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "sfc /scannow",
+        "Event Viewer"
+      ]
+    },
+    {
+      "case_id": "EVAL-13",
+      "expected_runbook": "windows_update.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "wuauserv",
+        "DISM"
+      ]
+    },
+    {
+      "case_id": "EVAL-14",
+      "expected_runbook": "windows_license_activation.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 5,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": []
+    },
+    {
+      "case_id": "EVAL-15",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "USB Root Hub",
+        "Uninstall"
+      ]
+    },
+    {
+      "case_id": "EVAL-16",
+      "expected_runbook": "windows_bsod_crash.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 2,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "nhiệt độ",
+        "chkdsk",
+        "bộ nhớ"
+      ]
+    },
+    {
+      "case_id": "EVAL-17",
+      "expected_runbook": "windows_update.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 2,
+      "keywords_total": 4,
+      "keywords_missing_in_expected_runbook": [
+        "Pending",
+        "Update and restart"
+      ]
+    },
+    {
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 1,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "USB selective suspend",
+        "Power Management",
+        "dock",
+        "Sleep"
+      ]
+    },
+    {
+      "case_id": "EVAL-19",
+      "expected_runbook": "windows_license_activation.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "System",
+      "keywords_in_expected_runbook": 2,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "0xC004F074",
+        "VPN",
+        "slmgr /ato"
+      ]
+    },
+    {
+      "case_id": "EVAL-20",
+      "expected_runbook": "printer_offline_status.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 5,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": []
+    },
+    {
+      "case_id": "EVAL-21",
+      "expected_runbook": "printer_queue.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "net stop spooler"
+      ]
+    },
+    {
+      "case_id": "EVAL-22",
+      "expected_runbook": "printer_driver_install.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "0x0000011b",
+        "shared printer"
+      ]
+    },
+    {
+      "case_id": "EVAL-23",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 2,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "Indexing",
+        "Search",
+        "Rebuild"
+      ]
+    },
+    {
+      "case_id": "EVAL-24",
+      "expected_runbook": "printer_queue.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 4,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "Print as Image"
+      ]
+    },
+    {
+      "case_id": "EVAL-25",
+      "expected_runbook": "printer_driver_install.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Application",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "font",
+        "model"
+      ]
+    },
+    {
+      "case_id": "EVAL-26",
+      "expected_runbook": "shared_folder_permission.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "security",
+      "case_category": "Security",
+      "keywords_in_expected_runbook": 2,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "Share permission",
+        "Access is denied",
+        "gpupdate"
+      ]
+    },
+    {
+      "case_id": "EVAL-27",
+      "expected_runbook": "scanner_smb_folder.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "hardware",
+      "case_category": "Security",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "shared folder",
+        "credentials"
+      ]
+    },
+    {
+      "case_id": "EVAL-28",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "Security",
+      "keywords_in_expected_runbook": 3,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": [
+        "CredSSP",
+        "Group Policy"
+      ]
+    },
+    {
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "security",
+      "case_category": "Security",
+      "keywords_in_expected_runbook": 1,
+      "keywords_total": 4,
+      "keywords_missing_in_expected_runbook": [
+        "Map network drive",
+        "Credential Manager",
+        "Reconnect at sign-in"
+      ]
+    },
+    {
+      "case_id": "EVAL-30",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "runbook_exists": true,
+      "kb_category_in_code": "software",
+      "case_category": "Security",
+      "keywords_in_expected_runbook": 5,
+      "keywords_total": 5,
+      "keywords_missing_in_expected_runbook": []
+    }
+  ]
+}

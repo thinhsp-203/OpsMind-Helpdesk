@@ -323,3 +323,43 @@ metadata; chưa có auto purge/alert. Giữ app sống để poll; mất wake v�
 DNS/provider timeout có thể kéo dài nên lease hết hạn có thể duplicate mail. Rollback
 code cũ bỏ queue và gửi password là regression; dừng ghi/delivery trước rollback,
 giữ bảng/history, không drop để che mất pending jobs hoặc delivery unknown.
+
+---
+
+## Hồ sơ Pipeline CI/CD, lịch sử chạy & triển khai thực tế (04/12/2026 — TC2.6)
+
+- **Link môi trường đã triển khai (Live URL):** `https://opsmind-helpdesk-a7ke.onrender.com` (Render Web Service `srv-db4a69h42hec73al2a1g`, gói `Free / Ohio`).
+- **Tệp cấu hình pipeline & đóng gói:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`Dockerfile`](../Dockerfile), [`docker-compose.yml`](../docker-compose.yml), [`render.yaml`](../render.yaml).
+- **Lịch sử GitHub Actions trực tuyến:** `https://github.com/thinhsp-203/OpsMind-Helpdesk/actions` (dữ liệu gốc xuất từ GitHub API lưu tại [`docs/verification/2026-12-04/github-actions-runs.json`](verification/2026-12-04/github-actions-runs.json)).
+
+### 1. Các chặng tự động trong `.github/workflows/ci.yml`
+1. **Dependency Security Audit (`ubuntu-latest` + `windows-latest`):** `pip-audit==2.10.1` quét lockfile `requirements.txt`, upload artifact `dependency-audit-{os}.json`.
+2. **Build & Hash Verification:** `pip install --require-hashes -r requirements.txt` và `pip check`.
+3. **Static Analysis & Lint:** `ruff check app tests scripts` (gồm nhóm bảo mật Bandit `S`), `node --check app/static/app.js` và `i18n.js`.
+4. **Automated Tests + PostgreSQL 16 Service:** `node --test tests/test_*.js` (15 tệp), `pytest --cov=app --cov-report=xml --junitxml=pytest-results.xml`, và suite PostgreSQL (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`).
+5. **RAG Quality Gate:** `python -m scripts.evaluate_rag` (kiểm tra khóa SHA-256 dataset và ngưỡng Hit@1/Hit@3/MRR@3/OOS).
+6. **Container Packaging & Auto-Deploy:** `docker build -t helpdesk-rag:${{ github.sha }} .`, upload artifact kiểm thử, và Render tự động deploy Docker image khi push lên `main` (trừ `[skip render]`).
+
+### 2. Lịch sử chạy CI (trích xuất từ GitHub API ngày `04/12/2026`)
+- **Tổng số lượt chạy:** **`108`** lượt (`Run #1`–`Run #116`). Trong 100 lượt gần nhất: `69` `success`, `31` `failure`.
+- **15 lượt chạy gần nhất (`20/11`–`04/12`, Run #102 đến Run #116): `15 / 15` xanh (`100% success`)**, bao gồm:
+  - Run #116 (`2026-12-04T07:13:02Z`, `main`, `63b90dd`, `push`) — **success**
+  - Run #115 (`2026-12-03T04:31:08Z`, `main`, `166c569`, `push`) — **success**
+  - Run #113 (`2026-12-03T03:50:55Z`, PR #24 `bcfbe54`, `pull_request`) — **success**
+  - Run #111 (`2026-12-03T03:42:46Z`, `main`, `c5c0c64`, `push`) — **success**
+  - Run #108 (`2026-11-30T07:03:12Z`, `main`, `e7869e3`, `push`) — **success**
+  - Run #103 (`2026-11-20T10:15:59Z`, `main`, `f711427`, `push`) — **success**
+
+### 3. Các mốc triển khai Render đã kiểm chứng
+
+| Ngày | Commit | Deploy ID / Dấu vân tay | Hồ sơ kiểm chứng |
+|---|---|---|---|
+| `12/11/2026` | `a128aa7` | `dep-dbqplvbrjlhs73a3nvog` | [`docs/verification/2026-11-12/README.md`](verification/2026-11-12/README.md) (trước pool: `/health` ~`2.25 s`) |
+| `20/11/2026` | `829abfa` | `dep-dbvvjhou01pc73b7afag` | Sau PR #18 (`psycopg_pool`, `/health` ~`1.09 s`) |
+| `30/11/2026` | `e7869e3` | `Last-Modified: Mon, 30 Nov 2026 07:03:14 GMT` | [`docs/verification/2026-11-30/SUMMARY.md`](verification/2026-11-30/SUMMARY.md) (`112` request) |
+| `03/12/2026` | `90ccb36` | `dep-dc6l6a3rjlhs73a6bo60` | PR #24 `bcfbe54` (`66` request công khai) |
+| `03/12/2026` | `c5c0c64` | `dep-dc8eadcs728c73827ap0` | PR #24 `MC07` (ảnh Dashboard Live `10:42:45` VN) |
+| `03–04/12/2026` | `166c569` | `Last-Modified: Thu, 03 Dec 2026 04:31:14 GMT` (`stable=true`) | [`docs/verification/2026-12-04/README.md`](verification/2026-12-04/README.md) (`158` request có xác thực, `0` lỗi 5xx) |
+| `04/12/2026` | `63b90dd` | `[skip render]` (chỉ tài liệu/script) | CI Run #116 **success** |
+
+- **Quản lý bí mật & Rollback:** Secret lưu trên Render Environment Variables (`0` secret thật trong repo); mỗi deploy gắn commit SHA cho phép Rollback trực tiếp trên Render Dashboard. Health check qua `GET/HEAD /health` (`SELECT 1` DB) và cảnh báo nghiệp vụ qua Telegram Outbox (chưa tích hợp Prometheus/Sentry bên ngoài).

@@ -146,18 +146,24 @@ Hệ thống hỗ trợ hoàn hảo **Neon Serverless Postgres** ([neon.tech](ht
 Hệ thống được kiểm thử tự động toàn diện qua cả tầng Backend API (Python) và Frontend Client (Node.js):
 
 ```powershell
-# Chạy toàn bộ test suite backend (50+ tests)
+# Kiểm tra phân tích tĩnh, lint & quy tắc bảo mật Bandit (0 lỗi)
+py -m ruff check app tests scripts --statistics
+
+# Quét bí mật trên toàn bộ workspace (0 bí mật thật)
+py -m scripts.scan_secrets
+
+# Chạy toàn bộ test suite backend (26 tệp test Python)
 py -m pytest
 
 # Kiểm tra độ bao phủ mã nguồn (Coverage)
 py -m pytest --cov=app --cov-report=term-missing
 
-# Chạy kiểm thử Client-side UI, Handoff & Song ngữ (Node.js)
-node tests/test_queue.js
-node tests/test_handoff.js
-node tests/test_i18n.js
+# Kiểm tra cú pháp & toàn bộ 15 tệp kiểm thử Frontend (Node.js)
+node --check app/static/app.js
+node --check app/static/i18n.js
+node --test tests/test_*.js
 
-# Đánh giá độ chính xác của bộ RAG Baseline
+# Đánh giá độ chính xác của bộ RAG Baseline (Dev + Holdout)
 py -m scripts.evaluate_rag
 ```
 
@@ -165,17 +171,23 @@ py -m scripts.evaluate_rag
 
 ## 4. Tài liệu học thuật & Tham khảo đồ án
 
-- [Mục lục tài liệu](docs/README.md): Đặc tả, hướng dẫn, báo cáo và minh chứng theo ngày.
-- [Tiếp thu góp ý báo cáo tuần 6 — 20/11/2026](docs/reports/WEEK6_RESUBMISSION_2026-11-20.md): Phần bổ sung để ghép vào báo cáo nộp lại.
-- [Minh chứng Render — 12/11/2026](docs/verification/2026-11-12/README.md): Log, ảnh, nguồn gốc tệp và cách tự kiểm tra số liệu.
-
+- [Mục lục tài liệu](docs/README.md): Đối chiếu 11 hồ sơ minh chứng Mục 8 (Rubric CNPM v2), đặc tả, hướng dẫn, báo cáo và minh chứng theo ngày.
 - [Báo cáo bối cảnh đề tài](docs/BAO_CAO_BOI_CANH.md): Phân tích bài toán, stakeholder, đối sánh Jira / GLPI / ServiceNow.
 - [Đặc tả yêu cầu phần mềm (SRS)](docs/SRS.md): Danh mục Use Cases, Acceptance Criteria và NFR.
-- [Thiết kế kiến trúc hệ thống (SDD)](docs/SDD.md): Biểu đồ kiến trúc, CSDL (ERD), FSM chuyển trạng thái và tài liệu API.
+- [Thiết kế kiến trúc hệ thống (SDD)](docs/SDD.md): Kiến trúc, 6 sơ đồ thiết kế khớp mã nguồn, Từ điển 16 bảng CSDL (ERD), FSM Ticket và tài liệu API.
+- [Đặc tả trợ lý — Phiên bản 1](docs/ASSISTANT_SPEC_V1.md): Phạm vi policy chẩn đoán, quyết định `Q1–Q17`, quyền và thiết kế đánh giá độc lập.
 - [Ma trận truy vết kiểm thử](docs/TEST_TRACEABILITY.md): Ma trận đối chiếu yêu cầu phần mềm và các ca kiểm thử tự động.
+- [Nhật ký lỗi và nợ kỹ thuật](docs/DEFECT_TECH_DEBT_LOG.md): Theo dõi `HD-01..35`, `SEC-01..09`, `AUD-01..24`, `TD-01..11`.
 - [Hướng dẫn sử dụng chi tiết](docs/USER_GUIDE.md): Cẩm nang thao tác cho Nhân viên, Kỹ thuật viên IT và Quản trị viên.
-- [Hướng dẫn triển khai hệ thống](docs/DEPLOYMENT.md): Thiết lập biến môi trường, Docker, reverse proxy và sao lưu dữ liệu.
-- [Kế hoạch thực nghiệm RAG & Khảo sát SUS](docs/KE_HOACH_THUC_NGHIEM.md): Phương pháp đánh giá thực nghiệm và đo lường sự hài lòng.
+- [Hướng dẫn triển khai hệ thống & Hồ sơ CI/CD](docs/DEPLOYMENT.md): Biến môi trường, Docker, Render/Neon, 108 lần chạy CI & 7 mốc triển khai.
+- [Quy chuẩn viết mã (Coding Convention)](docs/CODING_CONVENTION.md): Quy tắc Python/JS, Ruff/Bandit, chống XSS, khóa phụ thuộc và quy trình Git.
+- [Runbook duyệt chuyên môn](docs/RUNBOOK_DUYET_CHUYEN_MON.md): Quy trình và bảng theo dõi phê duyệt chuyên môn cho 30 runbook kho tri thức.
+- [Kế hoạch kiểm thử, độ phủ & Thực nghiệm người dùng](docs/KE_HOACH_THUC_NGHIEM.md): Chiến lược 5 tầng test, bảng độ phủ, kịch bản T1–T5 & biểu mẫu SUS (chờ đo người dùng thật).
+- [Danh mục Tài liệu Tham khảo & Phiếu kiểm tra trùng lặp](docs/REFERENCES.md): 14 TLTK (12 `[Ngoại ngữ]`) và phiếu chờ kết quả Turnitin.
+- [Nhật ký sử dụng AI](docs/AI_USAGE_LOG.md): Lịch sử commit `05/10`–`04/12/2026`, bằng chứng AI (A/B/C) và đối chiếu tồn đọng thu thập prompt.
+- [Hồ sơ kiểm chứng 04/12/2026](docs/verification/2026-12-04/README.md): Đo đọc ticket có xác thực trên Render (`158` request), [Phân tích tĩnh](docs/verification/2026-12-04/static-analysis-report.md), [Quét secret](docs/verification/2026-12-04/secret-scan-report.md), [Log Pytest + Coverage](docs/verification/2026-12-04/pytest-coverage-2026-12-04.txt), [Log RAG Evaluation](docs/verification/2026-12-04/rag-evaluation-2026-12-04.txt), [Rà soát bộ 30 ca](docs/verification/2026-12-04/independent-30-precheck/AUDIT_SUMMARY.md), [Hồ sơ Prompt Thịnh chuẩn TC2.3](docs/verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md) và [Bảng băm SHA-256](docs/verification/2026-12-04/MANIFEST_SHA256.json).
+- [Minh chứng hiệu năng Render — 30/11/2026](docs/verification/2026-11-30/README.md) & [Hồ sơ đổi mật khẩu — 27/11/2026](docs/verification/2026-11-27/README.md).
+- [Minh chứng Render — 12/11/2026](docs/verification/2026-11-12/README.md) & [Tiếp thu góp ý báo cáo tuần 6 — 20/11/2026](docs/reports/WEEK6_RESUBMISSION_2026-11-20.md).
 
 ---
 

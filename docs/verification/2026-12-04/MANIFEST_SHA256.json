@@ -1,19 +1,31 @@
 {
   "deployment.json": {
-    "bytes": 6596,
-    "sha256": "ebdeb6059ca3513ccf63540e225314dd32c7069467d140a4593f3ed102f53c15"
+    "bytes": 6435,
+    "sha256": "8437587732925901bbad2eb6ad452b429a4a66f9bdd6c75c4590051b34758f2e"
+  },
+  "github-actions-runs.json": {
+    "bytes": 13690,
+    "sha256": "fff85c7fbe984d344e8439edd2dc7b4e383b507d16986c136fe55a7a15e64c21"
   },
   "independent-30-precheck/AUDIT_SUMMARY.md": {
-    "bytes": 8137,
-    "sha256": "543865b690d3a78cacf0c80497c3914e2faee731cc54e46f722252510673c264"
+    "bytes": 8143,
+    "sha256": "ff78c185d895938c45f0726f5c493ece104e2fbad54147754e9093bfb34270a2"
   },
   "independent-30-precheck/dataset_audit.json": {
-    "bytes": 15498,
-    "sha256": "0eeac5a9a262703e490728fe32aee31949103ee47dc6a2a11ec6780819d1a80d"
+    "bytes": 14970,
+    "sha256": "5f1efa8ccf2a6177477898e03f5e99d015b49231ade176713ad11b40292c729b"
+  },
+  "pytest-coverage-2026-12-04.txt": {
+    "bytes": 5514,
+    "sha256": "d4a2080fdd885d06cf5eebc7e1b897d5593cc92372941745af9b04cd0e40cab1"
+  },
+  "rag-evaluation-2026-12-04.txt": {
+    "bytes": 2872,
+    "sha256": "2c766903a26a41a3080e1ef921af0ea10c9c6fc1ee8f59aca661c53b2b905acd"
   },
   "README.md": {
-    "bytes": 9181,
-    "sha256": "06814311ae5fff70a360a188a1f717b72a8fb57d92a887a1f16a96107709ac58"
+    "bytes": 11305,
+    "sha256": "61683cafd7c9eed6666d87acbad42a433f1a48ef0fda7433bceb414dbf489b2e"
   },
   "requests.jsonl": {
     "bytes": 30678,
@@ -23,9 +35,17 @@
     "bytes": 4842,
     "sha256": "94f5f5ecbd23fa8509d234de2125eb85cf8fd0538973a22dbc14e627e24ad17a"
   },
+  "secret-scan-report.md": {
+    "bytes": 3934,
+    "sha256": "a8d5785874be417deecf4cdbe23c563aadbbea314a52b31887ebb14412e09c43"
+  },
+  "static-analysis-report.md": {
+    "bytes": 3119,
+    "sha256": "e15f2aafcb651eae23aeedec285de7514acf796d75ba42df88628afeefa62980"
+  },
   "thinh-prompt-log/CODEX_INDEX_2026-11-02_TO_2026-11-12.json": {
-    "bytes": 10849,
-    "sha256": "3b4c1009af24abb52e0364598ec5b87424c795ccc780f50cd8f0919f8ff10cf5"
+    "bytes": 10563,
+    "sha256": "f88284ff164995973fd86d10e6ab67893b88ceeefdd986e45e65a7d94a4bfb57"
   },
   "thinh-prompt-log/README.md": {
     "bytes": 3829,

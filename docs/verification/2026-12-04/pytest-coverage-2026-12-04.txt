@@ -1,0 +1,69 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.7, pytest-9.1.1, pluggy-1.7.0
+rootdir: C:\Users\Nhu Y\.gemini\antigravity\worktrees\OpsMind-Helpdesk\thesis_supporting_documents_archive
+configfile: pyproject.toml
+plugins: anyio-4.15.1, cov-5.0.0
+collected 449 items
+
+tests\test_api.py .s.................................................... [ 12%]
+.........................................................                [ 24%]
+tests\test_assignment_policy.py ...............                          [ 28%]
+tests\test_aud16_provider_typo.py ..........                             [ 30%]
+tests\test_aud18_runbook_safety.py ....                                  [ 31%]
+tests\test_aud20_analytics_metrics.py ....                               [ 32%]
+tests\test_aud21_traceability_and_evidence.py ....                       [ 32%]
+tests\test_aud22_neon_secret_leak.py ....                                [ 33%]
+tests\test_aud23_concurrency.py ..................                       [ 37%]
+tests\test_aud24_password_roundtrip.py ....................              [ 42%]
+tests\test_discord_retirement.py ........                                [ 44%]
+tests\test_docker_context.py s                                           [ 44%]
+tests\test_email_delivery.py ..........................                  [ 50%]
+tests\test_event_loop.py ........                                        [ 51%]
+tests\test_knowledge_persistence.py ..............                       [ 55%]
+tests\test_navi_triage.py ...                                            [ 55%]
+tests\test_notification_outbox.py ...............                        [ 59%]
+tests\test_notifications.py .....                                        [ 60%]
+tests\test_password_reset.py ......................................      [ 68%]
+tests\test_postgres.py sssssssssssssssssssssssssssssssssssssssss         [ 77%]
+tests\test_postgres_pool.py ssssssss                                     [ 79%]
+tests\test_rag_dataset.py ......                                         [ 80%]
+tests\test_review_regressions.py ................                        [ 84%]
+tests\test_secret_config.py .......                                      [ 85%]
+tests\test_session_lifecycle.py .........................                [ 91%]
+tests\test_store.py ................                                     [ 95%]
+tests\test_system_audit_regressions.py ..ss.s.s.s.s..ss..ss.s            [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\Nhu Y\.gemini\antigravity\worktrees\OpsMind-Helpdesk\thesis_supporting_documents_archive\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform win32, python 3.14.7-final-0 -----------
+Name                         Stmts   Miss  Cover   Missing
+----------------------------------------------------------
+app\__init__.py                  0      0   100%
+app\assistant_policy.py        153     10    93%   47-48, 50, 53, 56, 59, 61, 64, 102, 132
+app\config.py                   61      5    92%   26, 49, 73, 96, 100
+app\dependencies.py            125     21    83%   34-37, 40-41, 44-46, 84, 94-99, 107-113
+app\email_outbox.py            117      9    92%   68, 72, 115, 132, 170, 176, 187-189, 195
+app\email_sender.py            248     26    90%   131, 135-136, 138, 147, 165-166, 215-218, 231, 234, 255-261, 325-330, 349-350, 425
+app\main.py                     86     10    88%   52-53, 60-63, 67-68, 77-78
+app\notification_outbox.py     124      5    96%   93, 171-172, 176, 193
+app\notifications.py           128     49    62%   57, 97, 104-105, 118-178, 234-263
+app\postgres.py                 26     10    62%   17-36, 45
+app\rag.py                     327     29    91%   235, 250-251, 338, 424-437, 460, 463, 670-675, 697, 699, 701, 703, 705, 727-730, 821
+app\routers\__init__.py          7      0   100%
+app\routers\admin.py           143     16    89%   31, 61, 76, 79, 93, 98-99, 103, 118, 122, 137, 139, 141, 168, 239-240
+app\routers\analytics.py        39      0   100%
+app\routers\auth.py            153     18    88%   105, 112, 115, 120, 141, 161, 166, 191, 255, 260-262, 271, 297-301
+app\routers\knowledge.py       182     22    88%   78, 82, 86, 91, 121, 152, 167, 174, 199, 212, 214, 237, 240, 242, 253, 276-277, 284-285, 289-290, 299
+app\routers\rag.py              93      5    95%   77, 167-173
+app\routers\tickets.py         198     14    93%   49, 108, 149, 183-184, 230, 248, 263, 267, 271-272, 295, 313, 336
+app\schemas.py                 206      9    96%   33, 88, 157, 160, 184, 187, 200, 240, 274
+app\store.py                   880     85    90%   52-53, 56, 59, 62, 67, 70-72, 81-87, 148, 372, 380-397, 542, 574-598, 726, 778, 831-832, 840-841, 852, 860, 897-899, 924, 928, 940, 942, 959, 965, 1038, 1047, 1059, 1066-1070, 1175, 1248, 1257, 1261, 1271, 1301, 1329, 1380, 1470, 1474, 1483, 1512, 1523, 1527, 1785-1786, 1788-1790, 1912-1915, 1928, 1991, 2070, 2080, 2112, 2114, 2121-2122
+----------------------------------------------------------
+TOTAL                         3296    343    90%
+
+=========== 387 passed, 62 skipped, 1 warning in 309.60s (0:05:09) ============

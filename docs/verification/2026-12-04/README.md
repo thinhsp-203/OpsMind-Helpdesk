@@ -10,7 +10,7 @@ Thư mục này bổ sung hạng mục còn thiếu ở Mục 3.4 và Kế hoạ
 - **Liên kết phiên bản với lịch sử `origin/main`:**
   - `GET /version` trả `404` và Render không gắn header commit SHA/deploy ID công khai, nên `dashboard_confirmed_commit` được giữ `null` thay vì suy đoán.
   - Dấu vân tay HTTP quan sát được cho thấy:
-    1. `Last-Modified` là `Thu, 03 Dec 2026 04:31:14 GMT` (`11:31:14` GMT+7) — **11 giây sau** timestamp commit `166c569e5189c6fe03ced439415274e31708e959` (`2026-12-03T11:31:03+07:00`, `docs(verification): populate content for TRUNG_PROMPT_LOG.txt`, HEAD hiện tại của `origin/main`). Điều này cho thấy Render đã tự triển khai lại sau khi `166c569` được đẩy lên `main` (thay thế bản `c5c0c64` lúc `10:42:45` GMT+7 trong ảnh Dashboard sáng `03/12/2026`).
+    1. `Last-Modified` là `Thu, 03 Dec 2026 04:31:14 GMT` (`11:31:14` GMT+7) — **11 giây sau** timestamp commit `166c569e5189c6fe03ced439415274e31708e959` (`2026-12-03T11:31:03+07:00`, `docs(verification): populate content for TRUNG_PROMPT_LOG.txt`, bản Live trên Render tại thời điểm đo `04/12/2026`, trước commit đồng bộ `63b90dd` trên `origin/main`). Điều này cho thấy Render đã tự triển khai lại sau khi `166c569` được đẩy lên `main` (thay thế bản `c5c0c64` lúc `10:42:45` GMT+7 trong ảnh Dashboard sáng `03/12/2026`).
     2. `GET /knowledge` trả `builtin_reviewers = ["trung"]` (`30` tài liệu built-in, tổng `32` tài liệu), xác nhận runtime ở mức `>= e7869e3` (đã bao gồm PR #18 `3c41319` tối ưu connection pool PostgreSQL).
     3. `git diff --stat e7869e3..166c569` chỉ thay đổi các tệp tài liệu trong `docs/verification/2026-11-27/` và `docs/verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt`; **không có thay đổi mã nguồn runtime nào trong `app/`, `requirements.txt`, `Dockerfile` hoặc `render.yaml`**.
   - **Cần bổ sung thủ công (từ Render Dashboard):** Nhóm trưởng hoặc Thịnh chụp/ghi thêm `Deploy ID` tương ứng bản Live `166c569` trên Render Dashboard để khóa đầy đủ truy vết deploy ID (tương tự `MC07` của ngày `03/12/2026`).
@@ -59,9 +59,24 @@ Thư mục này bổ sung hạng mục còn thiếu ở Mục 3.4 và Kế hoạ
 
 ## 5. Hồ sơ kèm theo trong thư mục `2026-12-04/`
 
-- `requests.jsonl` — 158 bản ghi thời điểm UTC, pha, đường dẫn, HTTP status, độ trễ (ms) và kích thước payload.
-- `results.json` — thống kê tổng hợp tính trực tiếp từ `requests.jsonl`.
-- `deployment.json` — dấu vân tay HTTP, static blob SHA-1/SHA-256, kiểm tra trước/sau lượt đo.
-- `MANIFEST_SHA256.json` — mã băm SHA-256 toàn vẹn của các tệp trong thư mục.
-- `independent-30-precheck/` — kết quả kiểm tra cấu trúc, mã băm và 8 cảnh báo trước khi khóa bộ 30 ca (`data/evaluation/independent_30_cases.json`).
-- `thinh-prompt-log/` — nhật ký prompt có thể kiểm chứng của Nguyễn Tấn Thịnh (nguồn, phạm vi, bản đã che và khoảng trống).
+Danh mục dưới đây khớp 1:1 với toàn bộ các tệp trong [`MANIFEST_SHA256.json`](MANIFEST_SHA256.json) và thư mục trên đĩa:
+
+- [`README.md`](README.md) — hồ sơ tổng hợp kết quả đo Render (`158` request), phương pháp đo và đối chiếu kỹ thuật ngày `04/12/2026`.
+- [`requests.jsonl`](requests.jsonl) — 158 bản ghi thời điểm UTC, pha, đường dẫn, HTTP status, độ trễ (ms) và kích thước payload.
+- [`results.json`](results.json) — thống kê tổng hợp tính trực tiếp từ `requests.jsonl`.
+- [`deployment.json`](deployment.json) — dấu vân tay HTTP, static blob SHA-1/SHA-256, kiểm tra trước/sau lượt đo.
+- [`static-analysis-report.md`](static-analysis-report.md) — kết quả kiểm tra tĩnh (Ruff/Bandit `S`, `compileall`, `node --check`, `node --test`, trùng lặp mã và chỉ số Git tại `63b90dd`).
+- [`secret-scan-report.md`](secret-scan-report.md) — kết quả quét 10 luật bí mật trên toàn bộ workspace (`scripts/scan_secrets.py`, 0 bí mật thật).
+- [`pytest-coverage-2026-12-04.txt`](pytest-coverage-2026-12-04.txt) — log chạy thật `pytest --cov=app --cov-report=term-missing`.
+- [`rag-evaluation-2026-12-04.txt`](rag-evaluation-2026-12-04.txt) — log chạy thật `python -m scripts.evaluate_rag` (Dev 30 câu + Holdout 60 câu khóa SHA-256).
+- [`github-actions-runs.json`](github-actions-runs.json) — dữ liệu lịch sử `108` lượt chạy GitHub Actions trích xuất từ GitHub API ngày `04/12/2026`.
+- `independent-30-precheck/` — kết quả kiểm tra cấu trúc, mã băm và 8 cảnh báo trước khi khóa bộ 30 ca (`data/evaluation/independent_30_cases.json`):
+  - [`independent-30-precheck/AUDIT_SUMMARY.md`](independent-30-precheck/AUDIT_SUMMARY.md)
+  - [`independent-30-precheck/dataset_audit.json`](independent-30-precheck/dataset_audit.json)
+- `thinh-prompt-log/` — nhật ký prompt có thể kiểm chứng của Nguyễn Tấn Thịnh (nguồn, phạm vi, bản đã che và khoảng trống):
+  - [`thinh-prompt-log/README.md`](thinh-prompt-log/README.md)
+  - [`thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md`](thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md)
+  - [`thinh-prompt-log/THINH_CODEX_PROMPTS_2026-11-02_TO_2026-11-12.md`](thinh-prompt-log/THINH_CODEX_PROMPTS_2026-11-02_TO_2026-11-12.md)
+  - [`thinh-prompt-log/CODEX_INDEX_2026-11-02_TO_2026-11-12.json`](thinh-prompt-log/CODEX_INDEX_2026-11-02_TO_2026-11-12.json)
+  - [`thinh-prompt-log/THINH_ANTIGRAVITY_PROMPTS_2026-11-28_TO_2026-12-04.md`](thinh-prompt-log/THINH_ANTIGRAVITY_PROMPTS_2026-11-28_TO_2026-12-04.md)
+- [`MANIFEST_SHA256.json`](MANIFEST_SHA256.json) — mã băm SHA-256 và dung lượng byte toàn vẹn cho tất cả 16 tệp trên.

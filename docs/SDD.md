@@ -1,6 +1,6 @@
 # Thiết kế phần mềm (SDD)
 
-Phiên bản 1.1 — đồng bộ code ngày 31/10/2026. Tài liệu mô tả implementation hiện hành, không xác nhận deployment production hoặc kết quả kiểm thử. Lịch sử mô tả và các bản vá được giữ trong [snapshot SDD cũ](history/SDD_before_2026-10-31.md); các phát biểu trong snapshot có thể đã bị thay thế.
+Phiên bản 1.2 — đồng bộ code ngày 31/10/2026 và bổ sung 6 sơ đồ thiết kế + từ điển 16 bảng CSDL khớp mã nguồn ngày `04/12/2026` (Mục 12). Tài liệu mô tả implementation hiện hành, không xác nhận deployment production hoặc kết quả kiểm thử. Lịch sử mô tả và các bản vá được giữ trong [snapshot SDD cũ](history/SDD_before_2026-10-31.md); các phát biểu trong snapshot có thể đã bị thay thế.
 
 ## 1. Phạm vi và ranh giới
 
@@ -140,3 +140,321 @@ Attachment chỉ PNG/JPG/TXT/LOG tối đa 10 MiB, download có xác thực và 
 ## 11. Quyết định ngày 31/10/2026
 
 Người dùng đã chốt: SDD là mô tả implementation hiện hành; lịch sử tách riêng; non-demo thiếu secret phải fail startup; health giữ DB check nhưng offload khỏi event loop. Không thay kiến trúc triển khai hoặc tự deploy Render. Không thêm ADR cho thay đổi nhỏ dễ đảo ngược; không tạo glossary khi chưa có thuật ngữ nghiệp vụ mới cần thống nhất.
+
+---
+
+## 12. Bộ sơ đồ thiết kế chi tiết & Từ điển 16 bảng CSDL (04/12/2026 — TC2.1)
+
+Đối chiếu trực tiếp mã nguồn `origin/main` (`63b90dd`): `app/store.py` (14 bảng), `app/email_outbox.py` (1 bảng), `app/notification_outbox.py` (1 bảng), `app/routers/*.py`, `Dockerfile`, `docker-compose.yml`, `render.yaml`.
+
+### 12.1. Sơ đồ Ngữ cảnh Hệ thống (System Context)
+
+```mermaid
+flowchart LR
+  User["Nhân viên nội bộ (End-User)"] -->|"Tra cứu sự cố, tạo/theo dõi ticket, CSAT"| OpsMind["OpsMind Helpdesk\n(FastAPI Web UI + JSON API)"]
+  Agent["Kỹ thuật viên CNTT (Agent)"] -->|"Xử lý hàng đợi SLA, phản hồi, soạn runbook"| OpsMind
+  Admin["Quản trị viên (Admin)"] -->|"Quản trị user, duyệt KB, xem analytics & outbox"| OpsMind
+
+  OpsMind -->|"SQL (psycopg_pool / SQLite)"| DB["PostgreSQL (Neon) hoặc SQLite"]
+  OpsMind -->|"Lưu tệp đính kèm <= 10 MiB"| FS["Attachment Filesystem\n(HELPDESK_STORAGE_PATH)"]
+  OpsMind -->|"HTTPS 443 (Resend / Brevo / Webhook / SMTP)"| Email["Dịch vụ gửi Email\n(Email Outbox Worker)"]
+  OpsMind -->|"HTTPS 443 (api.telegram.org, chống SSRF)"| TG["Telegram Bot API\n(Notification Outbox Worker)"]
+  OpsMind -.->|"Tùy chọn nếu bật ENABLE_LLM_GENERATION"| LLM["Nhà cung cấp LLM\n(OpenAI / Groq / Gemini — Fallback tĩnh)"]
+```
+
+### 12.2. Sơ đồ Thành phần Kiến trúc (Component Diagram)
+
+```mermaid
+flowchart TD
+  subgraph Client["Trình duyệt Web (app/static/)"]
+    HTML["index.html + styles.css + assistant.css"]
+    APPJS["app.js + i18n.js"]
+    MODS["modules/: knowledge.js, notifications.js, admin.js, markdown.js"]
+    HTML --> APPJS --> MODS
+  end
+
+  subgraph FastAPI["Ứng dụng FastAPI (app/main.py)"]
+    R_AUTH["routers/auth.py (/auth/*)"]
+    R_TKT["routers/tickets.py (/tickets*, /staff, /ticket-requests/*)"]
+    R_KB["routers/knowledge.py (/knowledge/*)"]
+    R_RAG["routers/rag.py (/rag/*)"]
+    R_ADM["routers/admin.py (/admin/*)"]
+    R_ANA["routers/analytics.py (/analytics/*)"]
+    DEPS["dependencies.py (JWT + session_epoch + RBAC)"]
+    SCHEMAS["schemas.py (Pydantic v2 Validation)"]
+  end
+
+  subgraph Core["Tầng Nghiệp vụ & Truy xuất"]
+    POLICY["assistant_policy.py (FSM chẩn đoán fail-closed)"]
+    RAG["rag.py (BM25 + Synonym/OOS + LLM fallback)"]
+    STORE["store.py (Transaction, FSM Ticket, RBAC, Audit)"]
+    PG["postgres.py (psycopg_pool min=1 max=4)"]
+    EOUT["email_outbox.py + email_sender.py"]
+    NOUT["notification_outbox.py + notifications.py"]
+  end
+
+  subgraph Storage["Dữ liệu & Tài nguyên tĩnh"]
+    DB["PostgreSQL / SQLite (16 bảng)"]
+    KB_FILES["data/knowledge/*.md (30 runbook)\ndata/rag_dictionary.json\ndata/assistant_runbooks.json"]
+    ATT["HELPDESK_STORAGE_PATH (Attachment files)"]
+  end
+
+  Client -->|"HTTP/HTTPS JSON + Bearer JWT"| FastAPI
+  R_AUTH & R_TKT & R_KB & R_RAG & R_ADM & R_ANA --> DEPS
+  R_AUTH & R_TKT & R_KB & R_RAG & R_ADM & R_ANA --> SCHEMAS
+  R_RAG --> POLICY & RAG
+  R_AUTH & R_TKT & R_KB & R_ADM & R_ANA --> STORE
+  POLICY --> KB_FILES
+  RAG --> STORE & KB_FILES
+  STORE --> PG --> DB
+  STORE --> ATT
+  STORE --> EOUT & NOUT
+  EOUT & NOUT --> DB
+```
+
+### 12.3. Sơ đồ ERD Đầy đủ (16 bảng CSDL)
+
+```mermaid
+erDiagram
+  users ||--o{ tickets : "requester / assignee"
+  users ||--o{ comments : "author"
+  users ||--o{ audit_logs : "actor"
+  users ||--o{ ticket_attachments : "uploaded_by"
+  users ||--o{ ticket_requests : "requester"
+  users ||--o{ chat_sessions : "user_id"
+  users ||--o{ password_reset_tokens : "username"
+  users ||--o{ email_deliveries : "username"
+
+  tickets ||--o{ comments : "ticket_id"
+  tickets ||--o{ audit_logs : "ticket_id"
+  tickets ||--o{ ticket_attachments : "ticket_id"
+  tickets ||--o{ ticket_requests : "ticket_id"
+  tickets ||--o{ notification_outbox : "ticket_id"
+
+  ticket_requests ||--o| ticket_request_payloads : "(requester, request_key)"
+  chat_sessions ||--o{ chat_messages : "session_id"
+  chat_sessions ||--o| assistant_incidents : "session_id"
+  knowledge_documents ||--o{ knowledge_versions : "document_id"
+
+  users {
+    TEXT username PK
+    TEXT password_hash
+    TEXT role "user|agent|admin"
+    TEXT email
+    INTEGER is_active
+    TEXT password_changed_at
+    TEXT session_epoch
+    INTEGER force_password_change
+  }
+  tickets {
+    INTEGER id PK
+    TEXT title
+    TEXT category
+    TEXT priority "low|medium|high|urgent"
+    TEXT requester FK
+    TEXT assignee FK
+    TEXT status "6 trang thai FSM"
+    TEXT sla_deadline
+    TEXT archived_at
+  }
+  ticket_requests {
+    TEXT requester PK
+    TEXT request_key PK
+    INTEGER ticket_id FK
+  }
+  ticket_request_payloads {
+    TEXT requester PK
+    TEXT request_key PK
+    TEXT payload
+  }
+  comments {
+    INTEGER id PK
+    INTEGER ticket_id FK
+    TEXT author FK
+    TEXT comment
+  }
+  audit_logs {
+    INTEGER id PK
+    INTEGER ticket_id FK
+    TEXT actor FK
+    TEXT event
+    TEXT from_status
+    TEXT to_status
+  }
+  ticket_attachments {
+    TEXT id PK
+    INTEGER ticket_id FK
+    TEXT stored_name UK
+    TEXT content_type
+    INTEGER size_bytes
+  }
+  chat_sessions {
+    TEXT id PK
+    TEXT user_id FK
+  }
+  assistant_incidents {
+    TEXT session_id PK
+    TEXT context
+  }
+  chat_messages {
+    INTEGER id PK
+    TEXT session_id FK
+    TEXT role "user|assistant"
+    TEXT sources
+    TEXT feedback "up|down|NULL"
+  }
+  knowledge_documents {
+    INTEGER id PK
+    TEXT slug UK
+    TEXT category
+    TEXT status "draft|pending_review|approved|published|archived"
+    TEXT reviewer
+    INTEGER is_builtin
+  }
+  knowledge_versions {
+    INTEGER id PK
+    INTEGER document_id FK
+    INTEGER version_number
+    TEXT author
+  }
+  password_reset_tokens {
+    INTEGER id PK
+    TEXT username FK
+    TEXT token_hash UK
+    TEXT expires_at
+    INTEGER used
+  }
+  email_deliveries {
+    TEXT id PK
+    TEXT username FK
+    TEXT kind "reset|invitation"
+    TEXT session_epoch
+    TEXT status
+  }
+  notification_outbox {
+    TEXT id PK
+    TEXT event_id
+    INTEGER ticket_id FK
+    TEXT event_type "created|escalated"
+    TEXT channel "telegram|discord"
+    TEXT status
+  }
+  rate_limit_attempts {
+    INTEGER id PK
+    TEXT key
+    REAL attempt_time
+  }
+```
+
+### 12.4. Sơ đồ Tuần tự (Sequence) — RAG / Policy / Handoff & Đặt lại Mật khẩu (`session_epoch`)
+
+```mermaid
+sequenceDiagram
+  actor U as Nhân viên (Browser UI)
+  participant API as FastAPI (routers/rag.py)
+  participant Auth as dependencies.py
+  participant Pol as assistant_policy.py
+  participant RAG as rag.py (BM25 + LLM)
+  participant DB as store.py / DB
+  participant NOut as notification_outbox.py
+
+  U->>API: POST /rag/ask (Bearer JWT, question, session_id)
+  API->>Auth: get_current_user() -> kiểm tra JWT + session_epoch
+  Auth->>DB: get_user_credentials(username)
+  DB-->>Auth: User hợp lệ
+  API->>Pol: diagnose(question, action, answers, step_results, role)
+  alt Thuộc phiên chẩn đoán Policy (mạng dây / máy in)
+    Pol->>Pol: Kiểm tra data/assistant_runbooks.json (status == "approved")
+    Pol-->>API: CLARIFY / GUIDE / HANDOFF_PREVIEW (fail-closed nếu chưa duyệt)
+  else Tra cứu RAG chuẩn
+    API->>RAG: retrieve_relevant_context(question, top_k=3)
+    RAG->>DB: list_knowledge_documents(status="published")
+    DB-->>RAG: 30 runbook đã xuất bản
+    RAG-->>API: answer, sources, has_sources, triage_suggestion
+  end
+  API->>DB: Lưu chat_messages + assistant_incidents
+  API-->>U: JSON response (answer, sources, handoff_preview)
+
+  opt Người dùng bấm "Gửi phiếu cho IT" (Idempotent Handoff)
+    U->>API: POST /tickets (request_key)
+    API->>DB: Tạo ticket + SLA + audit_logs + ticket_requests
+    API->>NOut: enqueue(ticket, event_type="created") trong cùng transaction
+    API-->>U: 201 Created (TicketResponse)
+  end
+```
+
+```mermaid
+sequenceDiagram
+  actor U as Người dùng / Admin
+  participant AuthR as routers/auth.py
+  participant Store as store.py
+  participant EOut as email_outbox.py
+  participant Mail as Resend / Brevo HTTPS
+
+  U->>AuthR: POST /auth/forgot-password
+  AuthR->>Store: Kiểm tra rate_limit_attempts (cửa sổ 15 phút)
+  AuthR->>EOut: request_password_email(username, "reset")
+  EOut->>Store: Hủy link cũ + ghi password_reset_tokens (SHA-256) + email_deliveries
+  AuthR-->>U: 200 OK (Uniform Success Message — chống User Enumeration)
+  EOut->>Mail: Worker gửi link #reset-token=... qua HTTPS 443
+
+  U->>AuthR: POST /auth/reset-password (token, new_password >= 12 ký tự)
+  AuthR->>Store: Xác thực token_hash + expires_at + used=0
+  Store->>Store: _set_user_password(): PBKDF2-SHA256 (180k) + đổi session_epoch
+  Store-->>AuthR: Commit nguyên tử
+  AuthR-->>U: 200 OK (Mọi JWT cũ lập tức nhận HTTP 401)
+```
+
+### 12.5. Sơ đồ Trạng thái Vòng đời Ticket (FSM khớp `app/store.py#L35-L42`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> new : Tạo ticket (POST /tickets)
+  new --> in_progress : Agent/Admin tiếp nhận
+  in_progress --> pending_waiting_user : Chờ phản hồi nhân viên
+  pending_waiting_user --> in_progress : Nhân viên phản hồi
+  in_progress --> escalated : Chuyển cấp (enqueue Telegram outbox)
+  escalated --> in_progress : Tiếp nhận lại
+  in_progress --> resolved : Đã giải quyết (mở CSAT 1-5)
+  resolved --> in_progress : Mở lại
+  resolved --> closed : Đóng ticket (chỉ đọc)
+  closed --> [*]
+```
+
+### 12.6. Sơ đồ Triển khai (Deployment Diagram — Render Free/Ohio + Neon + GitHub Actions)
+
+```mermaid
+flowchart TB
+  Browser["Browser (HTTPS)"] --> Proxy["Cloudflare / Render Proxy\nopsmind-helpdesk-a7ke.onrender.com"]
+  subgraph Render["Render Web Service — Free / Ohio (srv-db4a69h42hec73al2a1g)"]
+    Docker["Docker Container (UID/GID 10001)\nPython 3.11 + Uvicorn 0.0.0.0:$PORT"]
+    Pool["psycopg_pool (min=1, max=4, prepare_threshold=None)"]
+    Storage["HELPDESK_STORAGE_PATH"]
+    Docker --> Pool & Storage
+  end
+  Proxy --> Docker
+  Pool -->|"TLS + SCRAM-SHA-256"| Neon["Neon Serverless PostgreSQL (sslmode=require)"]
+  Docker -->|"HTTPS 443 (Email Outbox)"| MailAPI["Brevo / Resend HTTPS API"]
+  Docker -->|"HTTPS 443 (Notification Outbox)"| TG["Telegram Bot API"]
+```
+
+### 12.7. Từ điển dữ liệu tổng hợp (16 bảng CSDL)
+
+| STT | Tên bảng | Tệp định nghĩa | Khóa chính | Vai trò & Ràng buộc chính |
+|---:|---|---|---|---|
+| 1 | `users` | `app/store.py` | `username` | Tài khoản `user`/`agent`/`admin`, PBKDF2-SHA256 (`180,000` vòng, `≥ 12` ký tự), `session_epoch`, `password_changed_at`, `force_password_change`. |
+| 2 | `tickets` | `app/store.py` | `id` | Sự cố CNTT, ưu tiên `low`/`medium`/`high`/`urgent` (48h/24h/8h/2h), 6 trạng thái FSM, `sla_deadline`, `archived_at`. |
+| 3 | `ticket_requests` | `app/store.py` | `(requester, request_key)` | Khóa idempotency chống tạo ticket trùng khi mạng lỗi/bấm lặp. |
+| 4 | `ticket_request_payloads` | `app/store.py` | `(requester, request_key)` | Lưu payload bất biến đối chiếu idempotency (khác payload → HTTP 409). |
+| 5 | `comments` | `app/store.py` | `id` | Trao đổi 2 chiều trên ticket (`ON DELETE CASCADE`). |
+| 6 | `audit_logs` | `app/store.py` | `id` | Nhật ký kiểm toán thay đổi trạng thái/phân công/CSAT của ticket. |
+| 7 | `ticket_attachments` | `app/store.py` | `id` (UUID) | Metadata tệp đính kèm (`stored_name` unique, `size_bytes ≤ 10 MiB`). |
+| 8 | `chat_sessions` | `app/store.py` | `id` (UUID) | Phiên hội thoại trợ lý gắn với `user_id`. |
+| 9 | `assistant_incidents` | `app/store.py` | `session_id` | Ngữ cảnh JSON chẩn đoán đa lượt Policy FSM có `revision`. |
+| 10 | `chat_messages` | `app/store.py` | `id` | Tin nhắn `user`/`assistant`, nguồn trích dẫn JSON, feedback `up`/`down`. |
+| 11 | `knowledge_documents` | `app/store.py` | `id` (`slug` UK) | Kho tri thức (30 runbook built-in + custom), 5 trạng thái kiểm duyệt. |
+| 12 | `knowledge_versions` | `app/store.py` | `id` | Lịch sử phiên bản KB cho phép khôi phục (`restore/{version_number}`). |
+| 13 | `password_reset_tokens` | `app/store.py` | `id` (`token_hash` UK) | Mã băm SHA-256 token khôi phục dùng một lần, TTL 15 phút. |
+| 14 | `rate_limit_attempts` | `app/store.py` | `id` | Lưu mốc giới hạn tốc độ trượt (sliding window) bền vững trong DB. |
+| 15 | `email_deliveries` | `app/email_outbox.py` | `id` | Hàng đợi Outbox email `reset`/`invitation`, có lease, retry, `fingerprint`. |
+| 16 | `notification_outbox` | `app/notification_outbox.py` | `id` (`event_id, channel` UK) | Hàng đợi Outbox cảnh báo Telegram `created`/`escalated`, chống gửi lặp. |

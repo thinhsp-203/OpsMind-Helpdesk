@@ -1,2 +1,4 @@
 # Frozen evaluation hashes are calculated from UTF-8 CSV bytes with LF endings.
 data/evaluation/*.csv text eol=lf
+# Verification evidence hashes in 2026-12-04/ are calculated from UTF-8 bytes without BOM and LF endings.
+docs/verification/2026-12-04/** text eol=lf

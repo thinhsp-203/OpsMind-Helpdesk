@@ -100,7 +100,7 @@ Baseline 28/28 hit@3 chỉ có nghĩa là 28 ground-truth nguồn trong CSV tự
 - Người dùng có đánh giá giao diện dễ học, dễ sử dụng không?
 - Agent có thể tiếp nhận và xử lý ticket trong quy trình thật mà không mất thông tin hoặc tạo thêm thao tác không cần thiết?
 
-Kế hoạch ban đầu đề xuất các mục tiêu như self-service ≥60%, latency ≤3 giây, faithfulness ≥0.85, SUS ≥80, 10 người dùng. Đây là **mục tiêu cần GVHD chốt**, không phải kết quả hiện tại; có thể phải sửa cách đo/self-service và xác định rõ mẫu, môi trường, thời gian trước khi ký. Mẫu charter chưa ký tại [G1_METRIC_CHARTER_TEMPLATE.md](G1_METRIC_CHARTER_TEMPLATE.md).
+Kế hoạch ban đầu đề xuất các mục tiêu như self-service ≥60%, latency ≤3 giây, faithfulness ≥0.85, SUS ≥80, 10 người dùng. Đây là **mục tiêu cần GVHD chốt**, không phải kết quả hiện tại; cách đo chi tiết, phạm vi mẫu và tiêu chí nghiệm thu được hợp nhất tại [SRS.md](SRS.md) và [KE_HOACH_THUC_NGHIEM.md](KE_HOACH_THUC_NGHIEM.md) *(mẫu trống G1 cũ chưa ký đã được dọn bỏ ngày 05/12/2026)*.
 
 ## 6. Phạm vi
 

@@ -4,7 +4,7 @@
 - **Mốc báo cáo:** 30/11/2026
 - **Commit đối chiếu trên `origin/main`:** `e7869e334101bfc94006771b07bfdb51491f8263`
 - **Môi trường kiểm chứng Render:** `https://opsmind-helpdesk-a7ke.onrender.com/`
-- **Tài liệu liên kết trực tiếp:** [Phụ lục báo cáo tuần 6 — 20/11/2026](WEEK6_RESUBMISSION_2026-11-20.md) | [Kế hoạch tuần tới trước nghiệm thu — 30/11/2026](KE_HOACH_TUAN_TOI_2026-11-30.md) | [Nhật ký sử dụng AI](../AI_USAGE_LOG.md) | [Runbook duyệt chuyên môn](../RUNBOOK_DUYET_CHUYEN_MON.md) | [Báo cáo lịch sử 14/10/2026](../BAO_CAO_TIEN_DO_TUAN.md)
+- **Tài liệu liên kết trực tiếp:** [Phụ lục báo cáo tuần 6 — 20/11/2026](WEEK6_RESUBMISSION_2026-11-20.md) | [Kế hoạch tuần tới trước nghiệm thu — 30/11/2026](KE_HOACH_TUAN_TOI_2026-11-30.md) | [Nhật ký sử dụng AI](../AI_USAGE_LOG.md) | [Runbook duyệt chuyên môn](../RUNBOOK_DUYET_CHUYEN_MON.md) | [Báo cáo lịch sử 14/10/2026](../history/BAO_CAO_TIEN_DO_TUAN_2026-10-14.md)
 
 ---
 

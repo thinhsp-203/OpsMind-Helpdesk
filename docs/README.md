@@ -6,7 +6,7 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 
 | STT | Hồ sơ minh chứng Mục 8 | Tiêu chí | Tệp / Bằng chứng trong Repo |
 |---:|---|---|---|
-| 1–3 | Phiếu đăng ký, sổ tiến độ tuần, cam kết sản phẩm & metric | Bước 1–3; TC1, TC2.2 | [Báo cáo tuần 30/11](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md), [Tuần 6](reports/WEEK6_RESUBMISSION_2026-11-20.md), [G1 Metric Charter](G1_METRIC_CHARTER_TEMPLATE.md), [SRS](SRS.md), [Bối cảnh](BAO_CAO_BOI_CANH.md) *(kèm bản ký GVHD)* |
+| 1–3 | Phiếu đăng ký, sổ tiến độ tuần, cam kết sản phẩm & metric | Bước 1–3; TC1, TC2.2 | [Báo cáo tuần 30/11](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md), [Tuần 6](reports/WEEK6_RESUBMISSION_2026-11-20.md), [SRS](SRS.md), [Bối cảnh](BAO_CAO_BOI_CANH.md) *(kèm bản ký GVHD)* |
 | 4 | Link Git repository có lịch sử commit suốt kỳ | TC2.2, TC2.4 | `https://github.com/thinhsp-203/OpsMind-Helpdesk` (`148+` commit `05/10`–`04/12`) |
 | 5 | Nhật ký sử dụng AI (AI Usage Log) | **TC2.3** | [AI_USAGE_LOG.md](AI_USAGE_LOG.md), [Hồ sơ Thịnh chuẩn TC2.3](verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md), [TRUNG_PROMPT_LOG.txt](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt), Huy (nhánh từ xa `origin/docs/week7-render-prompt-evidence` / PR #24, chưa gộp vào `main`) |
 | 6 | SRS/SDD kèm các sơ đồ thiết kế | **TC2.1** | [SRS.md](SRS.md), [SDD.md](SDD.md) *(gồm 6 sơ đồ + Từ điển 16 bảng ở Mục 12)*, [ASSISTANT_SPEC_V1.md](ASSISTANT_SPEC_V1.md) |
@@ -23,7 +23,6 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 - [Thiết kế hệ thống — SDD](SDD.md): Kiến trúc, 6 sơ đồ thiết kế khớp mã nguồn (Context, Component, ERD 16 bảng, 2 Sequence, FSM Ticket, Deployment) và Từ điển dữ liệu.
 - [Đặc tả trợ lý — phiên bản 1](ASSISTANT_SPEC_V1.md): Phạm vi, dữ kiện, hành động, quyền và thiết kế đánh giá độc lập.
 - [RAG baseline](RAG_BASELINE.md): Phương pháp và kết quả truy xuất trong phạm vi tài liệu.
-- [Mẫu chốt sản phẩm và metric G1](G1_METRIC_CHARTER_TEMPLATE.md): Mẫu thảo luận; không xem là bản đã ký/phê duyệt.
 
 ## 2. Hướng dẫn sử dụng, quy chuẩn và vận hành
 
@@ -40,7 +39,6 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 - [Kế hoạch tuần tới trước nghiệm thu — 30/11/2026](reports/KE_HOACH_TUAN_TOI_2026-11-30.md): Kiểm kê hiện trạng kho mã nguồn tại `e7869e3`, các nhánh chưa gộp và danh mục đầu việc tiền nghiệm thu.
 - [Báo cáo tiến độ tuần — 30/11/2026](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md): Kết quả kiểm chứng Render R2, tiến độ R4/R3 và lịch thực hiện kèm người phụ trách cho Nhật ký prompt và Bộ 30 ca độc lập.
 - [Tiếp thu góp ý báo cáo tuần 6 — 20/11/2026](reports/WEEK6_RESUBMISSION_2026-11-20.md): Phụ lục nộp lại; các trạng thái trong bản đối chiếu cần đọc cùng ngày cập nhật.
-- [Báo cáo tiến độ — 14/10/2026](BAO_CAO_TIEN_DO_TUAN.md): Bản lịch sử, không phải báo cáo tuần 6.
 - [Nhật ký sử dụng AI](AI_USAGE_LOG.md): Công việc, nguồn hỗ trợ, lịch sử commit `05/10`–`04/12` và tồn đọng thu thập prompt.
 - [Nhật ký lỗi và nợ kỹ thuật](DEFECT_TECH_DEBT_LOG.md): Đọc cùng trạng thái Issues hiện tại.
 - [Các vấn đề UI trợ lý](UI_ASSISTANT_ISSUES.md): Hồ sơ rà soát giao diện.
@@ -64,6 +62,7 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 
 - [Đối chiếu kế hoạch với thực tiễn](internal/DOI_CHIEU_PLAN_THUC_TIEN.md), [Đối chiếu chức năng và giao diện](internal/DOI_CHIEU_FEATURES_AND_UI.md), [Đối chiếu hướng dẫn bổ sung](internal/DOI_CHIEU_SUPPLEMENT_GUIDE.md).
 - [SDD trước ngày 31/10/2026](history/SDD_before_2026-10-31.md): Bản thiết kế lịch sử.
+- [Báo cáo tiến độ — 14/10/2026](history/BAO_CAO_TIEN_DO_TUAN_2026-10-14.md): Bản báo cáo lịch sử (đã dời từ gốc `docs/`), không phải báo cáo tuần mới nhất.
 - [Các ticket nháp của đặc tả trợ lý](../.scratch/assistant-spec/issues/): Giữ để truy vết; công việc mới được theo dõi trên GitHub Issues.
 
 [Về README repository](../README.md)

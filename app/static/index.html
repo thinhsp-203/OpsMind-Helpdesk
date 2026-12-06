@@ -356,6 +356,18 @@
                   <button class="button button-soft" type="submit">Tạo tài khoản</button>
                   <p id="adminUserMessage" class="form-message" role="status"></p>
                 </form>
+                <div class="account-audit-section">
+                  <div class="section-heading compact-heading">
+                    <div>
+                      <span class="eyebrow">KIỂM TOÁN BẢO MẬT</span>
+                      <h3>Nhật ký kiểm toán tài khoản</h3>
+                    </div>
+                    <button id="refreshAccountAuditBtn" class="button button-quiet" type="button">Làm mới nhật ký</button>
+                  </div>
+                  <div id="accountAuditLogList" class="account-audit-list" aria-live="polite">
+                    <span class="muted">Đang tải nhật ký kiểm toán...</span>
+                  </div>
+                </div>
               </section>
               <section id="adminReportsPanel" class="panel knowledge-panel hidden workspace-panel" data-view="reports">
                 <div class="section-heading compact-heading">

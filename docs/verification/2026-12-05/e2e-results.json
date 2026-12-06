@@ -1,0 +1,158 @@
+{
+  "generated_at_utc": "2026-12-05T05:13:29.182760+00:00",
+  "environment": {
+    "python_version": "3.14.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "demo_mode": true,
+    "database": "isolated_sqlite"
+  },
+  "ok": true,
+  "steps_passed": 14,
+  "steps": [
+    {
+      "step": "U1",
+      "description": "Login End-User (user/user)",
+      "passed": true,
+      "details": {
+        "greeting": "Xin chào, user"
+      }
+    },
+    {
+      "step": "U2",
+      "description": "RAG guidance & printer diagnostic flow reaching HANDOFF_PREVIEW",
+      "passed": true,
+      "details": {
+        "screenshot": "01_user_dashboard_rag.png"
+      }
+    },
+    {
+      "step": "U3",
+      "description": "Out-of-scope safe refusal with zero handoff button",
+      "passed": true,
+      "details": {
+        "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ."
+      }
+    },
+    {
+      "step": "U4",
+      "description": "Chat ticket handoff + PNG/TXT attachment upload & download HTTP 200",
+      "passed": true,
+      "details": {
+        "ticket_id": 1,
+        "attachments": [
+          "📎 sample_error.png",
+          "📎 sample_diag.txt"
+        ],
+        "download_status": 200,
+        "screenshot": "02_user_ticket_handoff_attachment.png"
+      }
+    },
+    {
+      "step": "U5",
+      "description": "P1 emergency security incident modal creates urgent ticket",
+      "passed": true,
+      "details": {
+        "message": "Đã tạo ticket P1 HD-0002. Chưa có xác nhận gửi thông báo hoặc nhân viên tiếp nhận. Nếu cần hỗ trợ ngay, liên hệ IT qua kênh nội bộ.",
+        "screenshot": "03_user_emergency_p1_modal.png"
+      }
+    },
+    {
+      "step": "U6",
+      "description": "Profile update & VI <-> EN language toggle",
+      "passed": true,
+      "details": {
+        "en_ticket_heading": "My requests"
+      }
+    },
+    {
+      "step": "A1",
+      "description": "Agent login & unassigned queue filter",
+      "passed": true,
+      "details": {
+        "ticket_id": 1
+      }
+    },
+    {
+      "step": "A2",
+      "description": "Agent claim, comment, and FSM transition new -> in_progress -> resolved",
+      "passed": true,
+      "details": {
+        "ticket_id": 1,
+        "screenshot": "04_agent_queue_resolved.png"
+      }
+    },
+    {
+      "step": "A3",
+      "description": "Agent opened & closed Knowledge Runbook Reader modal",
+      "passed": true,
+      "details": {}
+    },
+    {
+      "step": "U7",
+      "description": "End-User submitted 5-star CSAT rating on resolved ticket",
+      "passed": true,
+      "details": {
+        "ticket_id": 1,
+        "screenshot": "05_user_csat_rating.png"
+      }
+    },
+    {
+      "step": "D1",
+      "description": "Admin user lifecycle + centralized Account Audit Log (TD-04)",
+      "passed": true,
+      "details": {
+        "audit_actions": [
+          "active_status_changed",
+          "role_changed",
+          "account_created",
+          "email_changed"
+        ],
+        "screenshot": "06_admin_users_audit_log.png"
+      }
+    },
+    {
+      "step": "D2",
+      "description": "Real-browser 401 session-expired UX: zero alert, zero console.error, token cleared, loginView shown",
+      "passed": true,
+      "details": {
+        "observed_401": true,
+        "login_message": "Phiên đăng nhập đã hết hạn hoặc đã bị thu hồi. Vui lòng đăng nhập lại.",
+        "screenshot": "07_td04_session_expired_401.png"
+      }
+    },
+    {
+      "step": "D3",
+      "description": "Admin created synthetic runbook as pending_review and approved/published it",
+      "passed": true,
+      "details": {
+        "title": "Runbook kiểm thử E2E VPN",
+        "screenshot": "08_admin_kb_published.png"
+      }
+    },
+    {
+      "step": "D4",
+      "description": "Admin verified Analytics Dashboard stats and Notifications status",
+      "passed": true,
+      "details": {
+        "stat_total": "2",
+        "stat_self_service": "—",
+        "stat_rating": "5/5",
+        "service_state": "Hệ thống sẵn sàng",
+        "telegram_badge": "Chưa cấu hình",
+        "email_badge": "Mock Outbox (RAM)",
+        "screenshot": "09_admin_dashboard_notifications.png"
+      }
+    }
+  ],
+  "telemetry": {
+    "console_errors": [],
+    "page_errors": [],
+    "http_5xx": [],
+    "unexpected_dialogs": [],
+    "total_network_responses": 147
+  },
+  "browser": {
+    "kind": "chrome",
+    "executable_name": "chrome.exe"
+  }
+}

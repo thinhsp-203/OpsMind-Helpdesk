@@ -353,6 +353,14 @@ def initialize_store() -> None:
                 key TEXT NOT NULL,
                 attempt_time REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS account_audit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                actor TEXT NOT NULL,
+                target_user TEXT NOT NULL,
+                action TEXT NOT NULL,
+                details TEXT NOT NULL DEFAULT '{}',
+                timestamp TEXT NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS idx_tickets_requester ON tickets(requester);
             CREATE INDEX IF NOT EXISTS idx_tickets_status ON tickets(status);
             CREATE INDEX IF NOT EXISTS idx_comments_ticket ON comments(ticket_id);
@@ -367,6 +375,8 @@ def initialize_store() -> None:
             CREATE INDEX IF NOT EXISTS idx_reset_token_hash ON password_reset_tokens(token_hash);
             CREATE INDEX IF NOT EXISTS idx_reset_user ON password_reset_tokens(username);
             CREATE INDEX IF NOT EXISTS idx_rate_limit_attempts_key_time ON rate_limit_attempts(key, attempt_time);
+            CREATE INDEX IF NOT EXISTS idx_account_audit_target ON account_audit_logs(target_user, id);
+            CREATE INDEX IF NOT EXISTS idx_account_audit_timestamp ON account_audit_logs(timestamp);
             """
         if _database_url:
             schema = schema.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
@@ -572,7 +582,7 @@ def reset_store() -> None:
     with _connect() as connection:
         if _database_url:
             connection.execute(
-                "TRUNCATE TABLE email_deliveries, notification_outbox, audit_logs, comments, tickets, chat_messages, chat_sessions, "
+                "TRUNCATE TABLE email_deliveries, notification_outbox, account_audit_logs, audit_logs, comments, tickets, chat_messages, chat_sessions, "
                 "ticket_attachments, users, knowledge_versions, knowledge_documents, "
                 "password_reset_tokens, rate_limit_attempts RESTART IDENTITY CASCADE"
             )
@@ -598,6 +608,7 @@ def reset_store() -> None:
             return
         connection.execute("DELETE FROM email_deliveries")
         connection.execute("DELETE FROM notification_outbox")
+        connection.execute("DELETE FROM account_audit_logs")
         connection.execute("DELETE FROM audit_logs")
         connection.execute("DELETE FROM comments")
         connection.execute("DELETE FROM tickets")
@@ -609,7 +620,7 @@ def reset_store() -> None:
         connection.execute("DELETE FROM password_reset_tokens")
         connection.execute("DELETE FROM rate_limit_attempts")
         connection.execute(
-            "DELETE FROM sqlite_sequence WHERE name IN ('tickets', 'comments', 'audit_logs', 'knowledge_documents', 'knowledge_versions', 'password_reset_tokens', 'rate_limit_attempts')"
+            "DELETE FROM sqlite_sequence WHERE name IN ('tickets', 'comments', 'audit_logs', 'account_audit_logs', 'knowledge_documents', 'knowledge_versions', 'password_reset_tokens', 'rate_limit_attempts')"
         )
     initialize_store()
 
@@ -636,22 +647,19 @@ def revoke_user_sessions(username: str, expected_epoch: str) -> bool:
 
 def get_user_activity(username: str) -> dict[str, int]:
     with _connect() as connection:
-        created = connection.execute(
-            "SELECT COUNT(*) AS count FROM tickets WHERE requester = ? AND archived_at IS NULL",
-            (username,),
-        ).fetchone()["count"]
-        assigned = connection.execute(
-            "SELECT COUNT(*) AS count FROM tickets WHERE assignee = ? AND archived_at IS NULL",
-            (username,),
-        ).fetchone()["count"]
-        resolved = connection.execute(
-            "SELECT COUNT(*) AS count FROM tickets WHERE assignee = ? AND status IN ('resolved', 'closed') AND archived_at IS NULL",
-            (username,),
-        ).fetchone()["count"]
+        row = connection.execute(
+            "SELECT "
+            "COALESCE(SUM(CASE WHEN requester = ? THEN 1 ELSE 0 END), 0) AS tickets_created, "
+            "COALESCE(SUM(CASE WHEN assignee = ? THEN 1 ELSE 0 END), 0) AS tickets_assigned, "
+            "COALESCE(SUM(CASE WHEN assignee = ? AND status IN ('resolved', 'closed') THEN 1 ELSE 0 END), 0) AS tickets_resolved "
+            "FROM tickets "
+            "WHERE archived_at IS NULL AND (requester = ? OR assignee = ?)",
+            (username, username, username, username, username),
+        ).fetchone()
     return {
-        "tickets_created": int(created),
-        "tickets_assigned": int(assigned),
-        "tickets_resolved": int(resolved),
+        "tickets_created": int(row["tickets_created"]),
+        "tickets_assigned": int(row["tickets_assigned"]),
+        "tickets_resolved": int(row["tickets_resolved"]),
     }
 
 
@@ -683,6 +691,66 @@ def list_staff() -> list[dict[str, str]]:
     return [dict(row) for row in rows]
 
 
+def _record_account_audit(
+    connection: sqlite3.Connection | _PostgresConnection,
+    actor: str,
+    target_user: str,
+    action: str,
+    details: dict[str, Any] | None = None,
+) -> None:
+    serialized = json.dumps(details or {}, ensure_ascii=False)
+    connection.execute(
+        "INSERT INTO account_audit_logs (actor, target_user, action, details, timestamp) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (actor, target_user, action, serialized, _now()),
+    )
+
+
+def list_account_audit_logs(
+    target_user: str | None = None,
+    action: str | None = None,
+    limit: int = 50,
+) -> list[dict[str, Any]]:
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1 or limit > 200:
+        raise ValueError("limit must be between 1 and 200")
+    conditions: list[str] = []
+    params: list[Any] = []
+    if target_user:
+        conditions.append("target_user = ?")
+        params.append(target_user)
+    if action:
+        conditions.append("action = ?")
+        params.append(action)
+    where_clause = f"WHERE {' AND '.join(conditions)}" if conditions else ""
+    params.append(limit)
+    with _connect() as connection:
+        rows = connection.execute(
+            f"SELECT id, actor, target_user, action, details, timestamp "  # noqa: S608
+            f"FROM account_audit_logs {where_clause} ORDER BY id DESC LIMIT ?",
+            tuple(params),
+        ).fetchall()
+    results: list[dict[str, Any]] = []
+    for row in rows:
+        raw_details = row["details"]
+        try:
+            parsed_details = json.loads(raw_details) if raw_details else {}
+            if not isinstance(parsed_details, dict):
+                parsed_details = {"raw": raw_details}
+        except (TypeError, ValueError):
+            parsed_details = {"raw": raw_details}
+        results.append(
+            {
+                "id": int(row["id"]),
+                "actor": row["actor"],
+                "target_user": row["target_user"],
+                "action": row["action"],
+                "details": parsed_details,
+                "timestamp": row["timestamp"],
+            }
+        )
+    return results
+
+
 def create_user(
     username: str,
     password: str,
@@ -693,6 +761,7 @@ def create_user(
     phone: str = "",
     force_password_change: int = 0,
     invitation_base_url: str | None = None,
+    actor: str = "system",
 ) -> dict[str, str]:
     now_str = _now()
     with _connect() as connection:
@@ -708,6 +777,17 @@ def create_user(
         if invitation_base_url is not None and email:
             from app.email_outbox import enqueue
             enqueue(connection, username, 'invitation', invitation_base_url)
+        _record_account_audit(
+            connection,
+            actor or "system",
+            username,
+            "account_created",
+            {
+                "role": role,
+                "email_configured": bool(email),
+                "force_password_change": bool(force_password_change),
+            },
+        )
     return {"username": username, "role": role}
 
 
@@ -742,34 +822,64 @@ def _set_user_password(
     username: str,
     new_password: str,
     force_password_change: int = 0,
+    *,
+    actor: str | None = None,
+    audit_action: str = "password_changed",
 ) -> None:
     encoded = _password_hash(new_password)
     now_str = _now()
-    connection.execute(
+    result = connection.execute(
         "UPDATE users SET password_hash = ?, password_changed_at = ?, force_password_change = ?, session_epoch = ? "
         "WHERE username = ?",
         (encoded, now_str, force_password_change, secrets.token_hex(32), username),
     )
     _revoke_password_reset_tokens(connection, username)
+    if result.rowcount == 1:
+        _record_account_audit(
+            connection,
+            actor or username,
+            username,
+            audit_action,
+            {"force_password_change": bool(force_password_change)},
+        )
 
 
 def update_user_password(
     username: str,
     new_password: str,
     force_password_change: int = 0,
+    actor: str | None = None,
 ) -> None:
     with _connect() as connection:
         _begin_credential_write(connection)
         _lock_credential_user(connection, username)
-        _set_user_password(connection, username, new_password, force_password_change)
+        _set_user_password(
+            connection,
+            username,
+            new_password,
+            force_password_change,
+            actor=actor,
+            audit_action="password_changed",
+        )
 
 
 def admin_reset_password(
     username: str,
     new_password: str,
     force_password_change: int = 1,
+    actor: str = "system",
 ) -> None:
-    update_user_password(username, new_password, force_password_change=force_password_change)
+    with _connect() as connection:
+        _begin_credential_write(connection)
+        _lock_credential_user(connection, username)
+        _set_user_password(
+            connection,
+            username,
+            new_password,
+            force_password_change=force_password_change,
+            actor=actor or "system",
+            audit_action="admin_password_reset",
+        )
 
 
 def find_user_for_password_reset(identifier: str) -> dict[str, Any] | None:
@@ -863,7 +973,14 @@ def reset_password_with_token(raw_token: str, new_password: str) -> str | None:
         username = _consume_reset_token(connection, raw_token)
         if username is None:
             return None
-        _set_user_password(connection, username, new_password, force_password_change=0)
+        _set_user_password(
+            connection,
+            username,
+            new_password,
+            force_password_change=0,
+            actor=username,
+            audit_action="password_reset_by_token",
+        )
         return username
 
 
@@ -959,7 +1076,7 @@ def _lock_admin_membership(connection) -> None:
         connection.execute('LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE')
 
 
-def delete_user_and_anonymize(username: str) -> bool:
+def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
     """Permanently delete a user account and anonymize their tickets, comments, and history."""
     if username == ANONYMIZED_USER or username.startswith("nguoi_dung_da_xoa_"):
         raise ValueError("Không thể xóa tài khoản ẩn danh hệ thống.")
@@ -1023,6 +1140,17 @@ def delete_user_and_anonymize(username: str) -> bool:
         # Delete user record from users table
         connection.execute("DELETE FROM users WHERE username = ?", (username,))
 
+        _record_account_audit(
+            connection,
+            actor or username,
+            username,
+            "account_deleted",
+            {
+                "mode": "admin" if (actor and actor != username) else "self",
+                "anonymized_as": anonymous,
+            },
+        )
+
     return True
 
 
@@ -1038,10 +1166,14 @@ def delete_user(username: str, actor: str) -> bool:
             raise PermissionError("Chỉ Admin đang hoạt động được xóa tài khoản.")
         if username == actor:
             raise ValueError("Không thể xóa tài khoản đang đăng nhập.")
-    return delete_user_and_anonymize(username)
+    return delete_user_and_anonymize(username, actor=actor)
 
 
-def update_user(username: str, updates: dict[str, Any]) -> dict[str, Any] | None:
+def update_user(
+    username: str,
+    updates: dict[str, Any],
+    actor: str | None = None,
+) -> dict[str, Any] | None:
     allowed = {"role", "full_name", "email", "department", "phone", "is_active"}
     if not updates or not set(updates).issubset(allowed):
         raise ValueError("Invalid user update fields")
@@ -1086,6 +1218,37 @@ def update_user(username: str, updates: dict[str, Any]) -> dict[str, Any] | None
                                (secrets.token_hex(32), username))
         if email_changed or active_state_changed:
             _revoke_password_reset_tokens(connection, username)
+        audit_actor = actor or username
+        if role_changed:
+            _record_account_audit(
+                connection,
+                audit_actor,
+                username,
+                "role_changed",
+                {"from_role": existing["role"], "to_role": normalized["role"]},
+            )
+        if active_state_changed:
+            _record_account_audit(
+                connection,
+                audit_actor,
+                username,
+                "active_status_changed",
+                {
+                    "from_active": bool(existing["is_active"]),
+                    "to_active": bool(normalized["is_active"]),
+                },
+            )
+        if email_changed:
+            _record_account_audit(
+                connection,
+                audit_actor,
+                username,
+                "email_changed",
+                {
+                    "from_email": existing["email"] or "",
+                    "to_email": normalized["email"].strip(),
+                },
+            )
         row = connection.execute(
             "SELECT username, role, full_name, email, department, phone, is_active "
             "FROM users WHERE username = ? AND is_deleted = 0",
@@ -1094,25 +1257,85 @@ def update_user(username: str, updates: dict[str, Any]) -> dict[str, Any] | None
     return dict(row)
 
 
-def _ticket_dict(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, Any]:
-    ticket = dict(row)
-    ticket["comments"] = [
-        dict(comment)
-        for comment in connection.execute(
-            "SELECT author, comment, created_at AS timestamp FROM comments "
-            "WHERE ticket_id = ? ORDER BY id",
-            (ticket["id"],),
-        )
-    ]
-    ticket["attachments"] = [
-        dict(attachment)
-        for attachment in connection.execute(
-            "SELECT id, original_name, content_type, size_bytes, uploaded_by, created_at "
-            "FROM ticket_attachments WHERE ticket_id = ? ORDER BY created_at",
-            (ticket["id"],),
-        )
-    ]
-    return ticket
+def _tickets_with_relations(
+    connection: sqlite3.Connection | _PostgresConnection,
+    rows: list[Any],
+) -> list[dict[str, Any]]:
+    if not rows:
+        return []
+    tickets = [dict(row) for row in rows]
+    ticket_ids = [int(ticket["id"]) for ticket in tickets]
+    comments_by_ticket: dict[int, list[dict[str, Any]]] = {tid: [] for tid in ticket_ids}
+    attachments_by_ticket: dict[int, list[dict[str, Any]]] = {tid: [] for tid in ticket_ids}
+
+    is_postgres = isinstance(connection, _PostgresConnection)
+    if is_postgres:
+        comment_rows = connection.execute(
+            "SELECT ticket_id, author, comment, created_at AS timestamp "
+            "FROM comments WHERE ticket_id = ANY(?::int[]) ORDER BY ticket_id, id",
+            (ticket_ids,),
+        ).fetchall()
+        for r in comment_rows:
+            comments_by_ticket[int(r["ticket_id"])].append(
+                {"author": r["author"], "comment": r["comment"], "timestamp": r["timestamp"]}
+            )
+
+        attachment_rows = connection.execute(
+            "SELECT id, ticket_id, original_name, content_type, size_bytes, uploaded_by, created_at "
+            "FROM ticket_attachments WHERE ticket_id = ANY(?::int[]) ORDER BY ticket_id, created_at",
+            (ticket_ids,),
+        ).fetchall()
+        for r in attachment_rows:
+            attachments_by_ticket[int(r["ticket_id"])].append(
+                {
+                    "id": r["id"],
+                    "original_name": r["original_name"],
+                    "content_type": r["content_type"],
+                    "size_bytes": r["size_bytes"],
+                    "uploaded_by": r["uploaded_by"],
+                    "created_at": r["created_at"],
+                }
+            )
+    else:
+        for idx in range(0, len(ticket_ids), 900):
+            chunk = ticket_ids[idx : idx + 900]
+            placeholders = ", ".join("?" for _ in chunk)
+            comment_rows = connection.execute(
+                f"SELECT ticket_id, author, comment, created_at AS timestamp "  # noqa: S608
+                f"FROM comments WHERE ticket_id IN ({placeholders}) ORDER BY ticket_id, id",
+                tuple(chunk),
+            ).fetchall()
+            for r in comment_rows:
+                comments_by_ticket[int(r["ticket_id"])].append(
+                    {"author": r["author"], "comment": r["comment"], "timestamp": r["timestamp"]}
+                )
+
+            attachment_rows = connection.execute(
+                f"SELECT id, ticket_id, original_name, content_type, size_bytes, uploaded_by, created_at "  # noqa: S608
+                f"FROM ticket_attachments WHERE ticket_id IN ({placeholders}) ORDER BY ticket_id, created_at",
+                tuple(chunk),
+            ).fetchall()
+            for r in attachment_rows:
+                attachments_by_ticket[int(r["ticket_id"])].append(
+                    {
+                        "id": r["id"],
+                        "original_name": r["original_name"],
+                        "content_type": r["content_type"],
+                        "size_bytes": r["size_bytes"],
+                        "uploaded_by": r["uploaded_by"],
+                        "created_at": r["created_at"],
+                    }
+                )
+
+    for ticket in tickets:
+        tid = int(ticket["id"])
+        ticket["comments"] = comments_by_ticket[tid]
+        ticket["attachments"] = attachments_by_ticket[tid]
+    return tickets
+
+
+def _ticket_dict(connection: sqlite3.Connection | _PostgresConnection, row: Any) -> dict[str, Any]:
+    return _tickets_with_relations(connection, [row])[0]
 
 
 def _record_audit(
@@ -1227,7 +1450,7 @@ def list_tickets(
             f"SELECT * FROM tickets {where_clause} ORDER BY updated_at DESC, id DESC",  # noqa: S608
             parameters,
         ).fetchall()
-        return [_ticket_dict(connection, row) for row in rows]
+        return _tickets_with_relations(connection, rows)
 
 
 def get_ticket(ticket_id: int) -> dict[str, Any] | None:

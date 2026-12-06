@@ -136,6 +136,7 @@ async function loadNotificationStatus() {
 
     renderNotificationHistory(data.history || []);
   } catch (error) {
+    if (error?.sessionExpired || error?.status === 401 || getAppState().token === "") return;
     console.error("Không thể tải trạng thái kênh thông báo:", error);
     renderNotificationHistory([
       {
@@ -171,6 +172,7 @@ async function testNotification(channel) {
   const button = byId(buttonId);
   if (button) button.disabled = true;
   setAppMessage(messageId, "Đang gửi thông báo thử nghiệm...", false);
+  let sessionExpired = false;
   try {
     const payload = { channel };
     if (targetEmail) payload.target_email = targetEmail;
@@ -180,10 +182,16 @@ async function testNotification(channel) {
     });
     setAppMessage(messageId, result.message || "Gửi thông báo thử nghiệm thành công.", false);
   } catch (error) {
+    if (error?.sessionExpired || error?.status === 401 || getAppState().token === "") {
+      sessionExpired = true;
+      return;
+    }
     setAppMessage(messageId, error.message);
   } finally {
     if (button) button.disabled = false;
-    await loadNotificationStatus();
+    if (!sessionExpired && getAppState().token !== "") {
+      await loadNotificationStatus();
+    }
   }
 }
 

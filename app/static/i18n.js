@@ -683,6 +683,23 @@
     "Đã đăng xuất và thu hồi các phiên đăng nhập hiện hành của tài khoản.": "Signed out and revoked the account’s current sign-in sessions.",
     "Chỉ đã xóa phiên trên trình duyệt; chưa xác nhận thu hồi trên máy chủ. Khi có kết nối, đăng nhập rồi đăng xuất lại.": "Browser sign-in data was cleared; server revocation is unconfirmed. Once connected, sign in and sign out again.",
     "Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.": "Your session was revoked. Please sign in again.",
+    "Phiên đăng nhập đã hết hạn hoặc đã bị thu hồi. Vui lòng đăng nhập lại.": "Your session has expired or been revoked. Please sign in again.",
+    "Phiên đăng nhập đã hết hạn hoặc mật khẩu đã thay đổi. Vui lòng đăng nhập lại.": "Your session has expired or your password was changed. Please sign in again.",
+    "KIỂM TOÁN BẢO MẬT": "SECURITY AUDIT",
+    "Nhật ký kiểm toán tài khoản": "Account audit log",
+    "Làm mới nhật ký": "Refresh log",
+    "Đang tải nhật ký kiểm toán...": "Loading audit log...",
+    "Chưa có nhật ký kiểm toán tài khoản.": "No account audit log entries yet.",
+    "Thực hiện:": "Actor:",
+    "Đổi vai trò": "Role changed",
+    "Đổi trạng thái hoạt động": "Active status changed",
+    "Admin đặt lại mật khẩu": "Admin password reset",
+    "Đặt lại mật khẩu bằng mã khôi phục": "Password reset by token",
+    "Cập nhật email": "Email changed",
+    "Tự xóa": "Self-deleted",
+    "Admin xóa": "Deleted by admin",
+    "Lưu mật khẩu": "Save password",
+    "Xóa vĩnh viễn": "Delete permanently",
   };
 
   const englishToVietnamese = Object.fromEntries(

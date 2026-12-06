@@ -1110,6 +1110,59 @@ button:disabled { cursor: wait; opacity: .65; }
   margin-top: 2px;
 }
 
+.account-audit-section {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.account-audit-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.account-audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fbfcfe;
+  border: 1px solid #edf2f7;
+  border-radius: 10px;
+}
+.account-audit-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.account-audit-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.account-audit-title-row strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.account-audit-target {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.account-audit-code {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #eef2f7;
+  color: #475569;
+}
+.account-audit-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
 /* P1-P4 Priority Badges & SLA Enhancements */
 .tag-priority-urgent, .tag-urgent { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; font-weight: 700; }
 .tag-priority-high, .tag-high { color: #d97706; background: #fffbeb; border: 1px solid #fde68a; font-weight: 600; }

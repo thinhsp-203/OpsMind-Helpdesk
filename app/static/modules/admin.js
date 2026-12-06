@@ -52,6 +52,7 @@ async function loadAdminUsers() {
           });
           await loadAdminUsers();
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -102,6 +103,7 @@ async function loadAdminUsers() {
           }
           alertUser(info);
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -135,7 +137,9 @@ async function loadAdminUsers() {
           resetForm.reset();
           forceCheckbox.checked = true;
           resetDetails.removeAttribute("open");
+          await loadAccountAuditLogs();
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -160,6 +164,7 @@ async function loadAdminUsers() {
           await loadAdminUsers();
           state.staff = await api("/staff");
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -178,6 +183,7 @@ async function loadAdminUsers() {
           await loadAdminUsers();
           state.staff = await api("/staff");
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -198,6 +204,7 @@ async function loadAdminUsers() {
             await loadTickets();
             alertUser(response.message);
           } catch (error) {
+            if (error?.sessionExpired || state.token === "") return;
             alertUser(error.message);
           } finally {
             deleteButton.disabled = false;
@@ -214,8 +221,103 @@ async function loadAdminUsers() {
       );
       list.append(row);
     });
+    await loadAccountAuditLogs();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     byId("adminUserList").replaceChildren(node("span", "muted", error.message));
+  }
+}
+
+const accountAuditActionLabels = {
+  account_created: "Tạo tài khoản",
+  role_changed: "Đổi vai trò",
+  active_status_changed: "Đổi trạng thái hoạt động",
+  admin_password_reset: "Admin đặt lại mật khẩu",
+  password_changed: "Đổi mật khẩu",
+  password_reset_by_token: "Đặt lại mật khẩu bằng mã khôi phục",
+  email_changed: "Cập nhật email",
+  account_deleted: "Xóa tài khoản",
+};
+
+function formatAccountAuditDetails(entry) {
+  const details = entry?.details && typeof entry.details === "object" ? entry.details : {};
+  const translate = (text) =>
+    typeof window !== "undefined" && window.helpdeskI18n?.translate
+      ? window.helpdeskI18n.translate(text)
+      : text;
+  const roles = typeof roleLabels !== "undefined"
+    ? roleLabels
+    : { user: "Nhân viên", agent: "IT Support", admin: "Quản trị IT" };
+  switch (entry?.action) {
+    case "account_created":
+      return details.role ? translate(roles[details.role] || details.role) : "";
+    case "role_changed":
+      return `${translate(roles[details.from_role] || details.from_role || "?")} → ${translate(roles[details.to_role] || details.to_role || "?")}`;
+    case "active_status_changed":
+      return `${translate(details.from_active ? "Hoạt động" : "Đã khóa")} → ${translate(details.to_active ? "Hoạt động" : "Đã khóa")}`;
+    case "email_changed":
+      return `${details.from_email || "—"} → ${details.to_email || "—"}`;
+    case "admin_password_reset":
+    case "password_changed":
+    case "password_reset_by_token":
+      return details.force_password_change ? translate("Buộc đổi khi đăng nhập") : "";
+    case "account_deleted": {
+      const modeLabel = translate(details.mode === "self" ? "Tự xóa" : "Admin xóa");
+      return details.anonymized_as ? `${modeLabel} (${details.anonymized_as})` : modeLabel;
+    }
+    default:
+      return "";
+  }
+}
+
+async function loadAccountAuditLogs() {
+  const list = byId("accountAuditLogList");
+  if (!list) return;
+  const locale = () =>
+    typeof window !== "undefined" && window.helpdeskI18n?.locale
+      ? window.helpdeskI18n.locale()
+      : "vi-VN";
+  try {
+    const logs = await api("/admin/account-audit-logs?limit=30");
+    const items = Array.isArray(logs) ? logs : [];
+    list.replaceChildren();
+    if (!items.length) {
+      list.append(node("span", "muted", "Chưa có nhật ký kiểm toán tài khoản."));
+      return;
+    }
+    items.forEach((entry) => {
+      const row = node("div", "account-audit-row");
+      row.dataset.action = entry.action || "";
+      const meta = node("div", "account-audit-meta");
+      const titleRow = node("div", "account-audit-title-row");
+      const actionLabel = accountAuditActionLabels[entry.action] || entry.action || "";
+      titleRow.append(
+        node("strong", "", actionLabel),
+        node("span", "account-audit-target", entry.target_user || ""),
+        node("code", "account-audit-code", entry.action || "")
+      );
+      const subRow = node("div", "account-audit-sub");
+      const parts = [];
+      if (entry.actor) {
+        parts.push(node("span", "", "Thực hiện:"), node("strong", "", entry.actor));
+      }
+      if (entry.timestamp) {
+        if (parts.length) parts.push(document.createTextNode(" · "));
+        parts.push(document.createTextNode(new Date(entry.timestamp).toLocaleString(locale())));
+      }
+      const detailSummary = formatAccountAuditDetails(entry);
+      if (detailSummary) {
+        if (parts.length) parts.push(document.createTextNode(" · "));
+        parts.push(document.createTextNode(detailSummary));
+      }
+      subRow.append(...parts);
+      meta.append(titleRow, subRow);
+      row.append(meta);
+      list.append(row);
+    });
+  } catch (error) {
+    if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
+    list.replaceChildren(node("span", "muted", error.message));
   }
 }
 
@@ -234,6 +336,7 @@ async function createAdminUser(event) {
     state.staff = await api("/staff");
     await loadTickets();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     setMessage("adminUserMessage", error.message);
   }
 }
@@ -241,5 +344,6 @@ async function createAdminUser(event) {
 if (typeof window !== "undefined") {
   window.loadAdminUsers = loadAdminUsers;
   window.createAdminUser = createAdminUser;
+  window.loadAccountAuditLogs = loadAccountAuditLogs;
 }
 })();

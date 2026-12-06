@@ -1,5 +1,11 @@
 # Ma trận truy vết yêu cầu và kiểm thử (Test Traceability Matrix)
 
+### Bổ sung regression Issue #17, TD-04 & TD-03 (05/12/2026, local)
+
+- **Issue #17 (Loại bỏ N+1 trong `list_tickets()`):** Bổ sung `_tickets_with_relations()` trong `app/store.py` (tải hàng loạt `comments` và `ticket_attachments` bằng `ANY(?::int[])` trên PostgreSQL và `IN (...)` phân mảnh trên SQLite, giảm từ `1 + 2N` xuống `<= 3` câu SQL) và gộp `get_user_activity()` từ `3` xuống `1` câu SQL. Kiểm chứng qua `tests/test_issue17_batch_tickets.py` và `tests/test_postgres.py`.
+- **TD-04 (Audit tài khoản tập trung & `401` Session-Expired UX):** Bổ sung bảng `account_audit_logs`, `list_account_audit_logs()`, endpoint `GET /admin/account-audit-logs` trong `app/routers/admin.py`, giao diện Admin (`#accountAuditLogList`, `loadAccountAuditLogs()` trong `app/static/modules/admin.js`), và luồng xử lý `401` (`isPublicAuthPath()`, `handleSessionExpired()` trong `app/static/app.js` + `app/static/i18n.js`). Kiểm chứng qua `tests/test_td04_account_audit.py`, `tests/test_session_expired_ui.js`, `tests/test_admin_audit_ui.js` và trình duyệt thật.
+- **TD-03 (E2E trình duyệt thật 3 vai trò):** Bổ sung `scripts/e2e_browser_verify.py` và `tests/test_e2e_browser.py` chạy Chrome CDP trên cả 3 vai trò (`user`, `agent`, `admin`), 14/14 bước PASS, `0` lỗi console/page/5xx/dialog; hồ sơ bằng chứng lưu tại `docs/verification/2026-12-05/`.
+
 ### Bổ sung regression AUD-22 (21/10/2026, local)
 
 - Khắc phục nguy cơ lộ thông tin bảo mật (Secret Leak) trong `scripts/verify_neon.py`: chuẩn hóa `sanitize_database_url`, thay thế việc in chuỗi `database_url` thô ở cuối script bằng chuỗi đã che giấu mật khẩu (`:***@`).
@@ -20,7 +26,7 @@
 **Dự án:** OpsMind Helpdesk — Hệ thống Quản trị Sự cố CNTT & Trợ lý Tra cứu Tri thức RAG  
 **Phạm vi:** Trạng thái mã nguồn thực tế trong repository  
 **Phiên bản:** 2.0  
-**Ngày cập nhật:** 14/10/2026  
+**Ngày cập nhật:** 05/12/2026
 
 ### Bổ sung regression AUD-08 (21/10/2026, local)
 
@@ -63,20 +69,17 @@
 
 - AUD-20: Chuẩn hóa chỉ số `helpful_feedback_rate` trong `app/store.py`, minh bạch kích thước mẫu ($N$), số câu hỏi chưa đánh giá (`unrated_queries`) và tỷ lệ phản hồi (`feedback_response_rate`); cập nhật thẻ giao diện Dashboard từ "Tự phục vụ qua AI" sang "Đánh giá hữu ích RAG" hiển thị kèm mẫu số; bổ sung bộ kiểm thử `tests/test_aud20_analytics_metrics.py` (4 ca test pass 100%).
 
-## 1. Bảng tổng hợp độ phủ kiểm thử (Test Coverage Summary)
+## 1. Bảng tổng hợp độ phủ kiểm thử (Test Coverage Summary — 05/12/2026)
 
 | Loại kiểm thử | Công cụ / Framework | Số lượng test cases | Trạng thái thực thi |
 |---|---|:---:|:---:|
-| **Kiểm thử Đơn vị & Tích hợp Backend** | `pytest` / `FastAPI TestClient` | **220 passed, 30 skipped** (PostgreSQL, Docker CLI, symlink) | **Combined Coverage 87.26%** |
-| **Kiểm thử Hàng đợi & Lọc sự cố Frontend** | Node.js unit runner (`test_queue.js`) | **8 assertions** | **100% Passed** |
-| **Kiểm thử Chuyển tiếp ngữ cảnh (Handoff)** | Node.js unit runner (`test_handoff.js`) | **6 assertions** | **100% Passed** |
-| **Kiểm thử Khởi động giao diện (Boot Smoke)** | Node.js unit runner (`test_frontend_boot.js`) | **Syntax & Script boot** | **100% Passed** |
-| **Kiểm thử Chính sách phân công (Assignment)** | Node.js unit runner (`test_assignment_policy.js`) | **Read-only state lock** | **100% Passed** |
-| **Kiểm thử Phiên làm việc (Session/Logout)** | Node.js unit runner (`test_logout.js`) | **Client token purge** | **100% Passed** |
-| **Kiểm thử Phiếu khẩn cấp (Emergency Receipt)** | Node.js unit runner (`test_emergency.js`) | **Payload & Ticket ID** | **100% Passed** |
-| **Kiểm thử Đa ngôn ngữ (i18n Coverage)** | Node.js unit runner (`test_i18n.js`) | **100% key parity** (Việt - Anh) | **100% Passed** |
-| **Đánh giá Độ chính xác RAG Retrieval** | Script tự động [`scripts.evaluate_rag`](file:///E:/OpsMind-Helpdesk/scripts/evaluate_rag.py) | **30 ground-truth queries** | **Hit@3 = 100%, Evidence Hit = 96.4%** |
-| **Đánh giá Benchmark RAG Holdout** | Script tự động [`scripts.evaluate_rag`](file:///E:/OpsMind-Helpdesk/scripts/evaluate_rag.py) | **60 frozen benchmark queries** | **Hit@3 = 100%, Evidence Hit = 100%, OOS = 100%** |
+| **Kiểm thử Đơn vị, Tích hợp Backend & E2E Trình duyệt thật** | `pytest` / `FastAPI TestClient` / Chrome CDP (`29` tệp `.py`) | **399 passed, 64 skipped** (PostgreSQL 16 chạy trên CI, Docker CLI, symlink Windows) | **Coverage 90% (`3,368` stmts)** |
+| **Kiểm thử Toàn bộ Frontend JS (`node --test tests/test_*.js`)** | Node.js test runner (`17` tệp `.js`, gồm `test_session_expired_ui.js`, `test_admin_audit_ui.js`, `test_queue.js`, `test_handoff.js`, `test_i18n.js`, `test_frontend_boot.js`, `test_emergency.js`, `test_logout.js`, `test_assignment_policy.js`, `test_status_concurrency.js`...) | **24 / 24 subtests (17 tệp)** | **100% Passed** |
+| **Kiểm thử E2E Trình duyệt thật (Local Chrome CDP — `TD-03`)** | [`scripts/e2e_browser_verify.py`](../scripts/e2e_browser_verify.py) & [`tests/test_e2e_browser.py`](../tests/test_e2e_browser.py) | **14 / 14 bước (3 vai trò)** | **PASS (`0` console/page/5xx/dialog)** |
+| **Kiểm thử Phiên hết hạn `401` & Audit Tài khoản (`TD-04`)** | [`tests/test_td04_account_audit.py`](../tests/test_td04_account_audit.py), [`tests/test_session_expired_ui.js`](../tests/test_session_expired_ui.js), [`tests/test_admin_audit_ui.js`](../tests/test_admin_audit_ui.js) | **5 Pytest + 9 JS subtests** | **100% Passed** |
+| **Kiểm thử Tối ưu N+1 `list_tickets` (Issue #17)** | [`tests/test_issue17_batch_tickets.py`](../tests/test_issue17_batch_tickets.py) | **6 ca (`N=0,1,5,25` + parity + `get_user_activity`)** | **100% Passed (`<= 3` SQL)** |
+| **Đánh giá Độ chính xác RAG Retrieval** | Script tự động [`scripts.evaluate_rag`](../scripts/evaluate_rag.py) | **30 ground-truth queries** | **Hit@3 = 100%, Lexical Hit@3 = 75.0%** |
+| **Đánh giá Benchmark RAG Holdout** | Script tự động [`scripts.evaluate_rag`](../scripts/evaluate_rag.py) | **60 frozen benchmark queries** | **Hit@3 = 96.7%, Lexical Hit@3 = 100%, OOS = 100%** |
 
 ---
 
@@ -84,7 +87,7 @@
 
 | Mã FR | Tên yêu cầu chức năng | User Story (US) | Thành phần triển khai (Code / Route) | Test Case tự động kiểm chứng | Trạng thái nghiệm thu |
 |---|---|---|---|---|:---:|
-| **FR-01** | Xác thực & Quản trị phiên | US-04 | `app/routers/auth.py`: `/auth/login`, `/auth/me`; `app/store.py`: JWT token có `session_epoch`, mã hóa PBKDF2-SHA256 | `test_login_and_token_role`, `test_invalid_login_and_missing_auth_are_rejected`, `tests/test_session_lifecycle.py` | **API Verified (Pytest Automated)** |
+| **FR-01** | Xác thực & Quản trị phiên | US-04 | `app/routers/auth.py`: `/auth/login`, `/auth/me`; `app/store.py`: JWT token có `session_epoch`, mã hóa PBKDF2-SHA256; `app/static/app.js`: `handleSessionExpired`, `isPublicAuthPath`; `app/static/i18n.js` | `test_login_and_token_role`, `test_invalid_login_and_missing_auth_are_rejected`, `tests/test_session_lifecycle.py`, `tests/test_session_expired_ui.js`, `tests/test_e2e_browser.py` (`D2`) | **API & Browser E2E Verified (TD-04 Closed 05/12/2026)** |
 | **FR-02** | Chống dò quét & Timing Attack | US-04 | `app/routers/auth.py`: `_failed_logins` rate limiting (khóa 15m sau 5 lần sai); Dummy PBKDF2 hash chống user enumeration | `test_login_rate_limiting_blocks_after_five_failed_attempts` | **API Verified (Pytest Automated)** |
 | **FR-03** | Đổi & Đặt lại mật khẩu | US-11 | `app/routers/auth.py`: `/auth/change-password`, `/auth/forgot-password`, `/auth/reset-password`; `app/routers/admin.py`: `/admin/users/{u}/reset-password`; `app/email_sender.py` | Toàn bộ `tests/test_password_reset.py` (7 tests: uniform response, rate limit, SHA256 token, session revocation), `test_admin_reset_user_password_and_force_change_flag` | **API Verified (Pytest Automated)** |
 | **FR-04** | Tra cứu sự cố RAG | US-02 | `app/rag.py`: `retrieve_relevant_context`, BM25 retriever trên 30 Runbook; `app/routers/rag.py`: `POST /rag/ask` | `test_rag_finds_vietnamese_printer_and_vpn_sources`, `test_rag_results_do_not_repeat_the_same_runbook`, `tests/test_rag_dataset.py` | **Benchmark Verified (Frozen Holdout Hit@3 100%)** |
@@ -93,7 +96,7 @@
 | **FR-07** | Chuyển tiếp ngữ cảnh (Handoff) | US-08 | `app/static/app.js`: Hàm `buildHandoffDescription`, `addTicketHandoff`, tự động điền tiêu đề/mô tả/danh mục/ưu tiên sang form tạo vé | `tests/test_handoff.js` | **UI Tested (test_handoff.js runner)** |
 | **FR-08** | Quản lý phiên hỏi đáp RAG | US-10 | `app/routers/rag.py`: `GET /rag/sessions`, `POST /rag/feedback`; `app/store.py`: Bảng `chat_sessions`, `chat_messages` | `test_rag_chat_history_and_feedback_are_scoped_to_the_user` | **API Verified (Pytest Automated)** |
 | **FR-09** | Tạo yêu cầu hỗ trợ (Ticket) | US-01 | `app/routers/tickets.py`: `POST /tickets`; tự động tính `sla_deadline` theo độ ưu tiên (2h/8h/24h/48h) và ghi Audit Log | `test_ticket_creation_sets_sla_and_audit_log`, `test_ticket_fields_are_validated` | **API Verified (Pytest Automated)** |
-| **FR-10** | Hàng đợi sự cố thông minh | US-01, US-03 | `app/routers/tickets.py`: `GET /tickets`; `app/static/app.js`: Bộ lọc đa chiều (SLA status, My Tickets, Unassigned) | `test_user_only_sees_own_ticket_and_staff_sees_queue`, `test_analytics_and_ticket_filters`, `tests/test_queue.js` | **API Verified / UI Filter Tested (test_queue.js)** |
+| **FR-10** | Hàng đợi sự cố thông minh | US-01, US-03 | `app/routers/tickets.py`: `GET /tickets`; `app/store.py`: `list_tickets`, `_tickets_with_relations` (batched O(1) SQL); `app/static/app.js`: Bộ lọc đa chiều (SLA status, My Tickets, Unassigned) | `test_user_only_sees_own_ticket_and_staff_sees_queue`, `test_analytics_and_ticket_filters`, `tests/test_issue17_batch_tickets.py`, `tests/test_queue.js`, `tests/test_e2e_browser.py` (`A1`, `A2`) | **API, Batch SQL & Browser E2E Verified** |
 | **FR-11** | Quản lý vòng đời FSM | US-03, US-09 | `app/store.py`: `TRANSITIONS` matrix; `app/routers/tickets.py`: `PATCH /tickets/{id}`; Kiểm soát 6 trạng thái chuẩn ITIL | `test_ticket_lifecycle_and_invalid_transitions`, `test_requester_can_confirm_resolution_or_reopen_ticket`, `test_requester_reply_reopens_waiting_ticket` | **API & Store Verified (ITIL FSM Matrix)** |
 | **FR-12** | Phân công & Chuyển giao | US-03 | `app/routers/tickets.py`: `PUT /tickets/{id}/assignment`, `GET /staff`; Ghi nhận tác nhân và thời gian phân công | `test_agent_assignment_and_comment_are_recorded`, `test_invalid_assignee_is_rejected`, `tests/test_assignment_policy.py`, `tests/test_assignment_policy.js` | **API & Store Verified (Freeze Completed AUD-14)** |
 | **FR-13** | Trao đổi bình luận 2 chiều | US-05 | `app/routers/tickets.py`: `POST /tickets/{id}/comments`; Hiển thị tiến trình thời gian; tự động chuyển vé chờ về `in_progress` | `test_agent_assignment_and_comment_are_recorded`, `test_whitespace_only_ticket_comment_and_rag_input_are_rejected` | **API & Store Verified (Pytest Automated)** |
@@ -107,12 +110,12 @@
 | **FR-21** | Đóng vòng Ticket $
 ightarrow$ Runbook | US-14 | `app/static/app.js`: Nút trích xuất giải pháp từ sự cố đã xử lý thành bản nháp Runbook Markdown mới | `test_knowledge_lifecycle_and_review_workflow` | **UI Smoke Tested (Draft extraction)** |
 | **FR-22** | Thông báo Telegram | US-12 | `app/notifications.py`: `notify_telegram`; `app/notification_outbox.py`; `app/routers/admin.py`: `/admin/notifications/status`, `/admin/notifications/test` | Toàn bộ `tests/test_notifications.py` (5 tests), `tests/test_notification_outbox.py` (16 tests) | **Transactional Outbox Verified (AUD-13)** |
-| **FR-23** | Quản lý người dùng & phân quyền | US-04, US-07 | `app/routers/admin.py`: `GET/POST /admin/users`, `PATCH /admin/users/{u}`; Bảo vệ tài khoản Admin cuối không bị khóa | `test_admin_can_create_user_without_exposing_password`, `test_admin_can_edit_profile_role_and_lock_accounts`, `test_end_user_cannot_change_ticket_or_view_staff_analytics` | **API Verified (Role & Active protection)** |
+| **FR-23** | Quản lý người dùng & phân quyền | US-04, US-07 | `app/routers/admin.py`: `GET/POST /admin/users`, `PATCH /admin/users/{u}`, `GET /admin/account-audit-logs`; `app/store.py`: `account_audit_logs`, `list_account_audit_logs`; `app/static/modules/admin.js`: `loadAccountAuditLogs`; Bảo vệ tài khoản Admin cuối không bị khóa | `test_admin_can_create_user_without_exposing_password`, `test_admin_can_edit_profile_role_and_lock_accounts`, `test_end_user_cannot_change_ticket_or_view_staff_analytics`, `tests/test_td04_account_audit.py`, `tests/test_admin_audit_ui.js`, `tests/test_e2e_browser.py` (`D1`) | **API, UI & Browser E2E Verified (TD-04 Closed 05/12/2026)** |
 | **FR-24** | Báo cáo SLA & Thống kê | US-16 | `app/routers/analytics.py`: `GET /analytics`, `GET /analytics/agents/me`, `GET /analytics/export`; Báo cáo điều hành và hiệu suất cá nhân | `test_analytics_and_ticket_filters`, `test_agent_personal_analytics_are_scoped_to_assigned_tickets`, `test_admin_can_export_ticket_report_only`, `tests/test_aud20_analytics_metrics.py` | **API Verified (Helpful Rate AUD-20)** |
 | **FR-25** | Nhật ký Audit Log bất biến | US-03, US-06 | `app/routers/tickets.py`: `GET /tickets/{id}/audit`; `app/store.py`: Bảng `audit_logs`, lưu vết tác nhân/thời gian/thao tác | `test_ticket_creation_sets_sla_and_audit_log`, `test_admin_archives_ticket_without_removing_audit` | **API & Store Verified (Immutable Audit Log)** |
 | **FR-26** | Giao diện song ngữ (Việt - Anh) | — | `app/static/i18n.js`: Từ điển song ngữ toàn diện; `app/static/app.js`: Cơ chế đổi ngôn ngữ lưu LocalStorage | `tests/test_i18n.js` (kiểm tra 100% key đồng nhất giữa tiếng Việt và tiếng Anh) | **UI Tested (test_i18n.js 100% key parity)** |
 | **FR-27** | Cổng dịch vụ CNTT & Thẻ kịch bản nhanh | US-15 | `app/static/index.html`, `app/static/app.js`: Thanh thẻ kịch bản sự cố (`.scenario-chips-bar`) và 6 ô danh mục dịch vụ JSM | `tests/test_handoff.js`, kiểm thử tải giao diện người dùng | **UI Tested (Scenario Chips & Service Desk UI)** |
-| **FR-28** | Quản lý Hồ sơ & Thông tin cá nhân | US-17 | `app/routers/auth.py`: `GET /auth/me`, `PATCH /auth/profile`; `app/store.py`: `get_user_activity`; `app/static/index.html`: `#userProfileModal` | `test_user_profile_endpoints` | **API Verified / Modal UI Smoke** |
+| **FR-28** | Quản lý Hồ sơ & Thông tin cá nhân | US-17 | `app/routers/auth.py`: `GET /auth/me`, `PATCH /auth/profile`; `app/store.py`: `get_user_activity` (1 SQL query); `app/static/index.html`: `#userProfileModal` | `test_user_profile_endpoints`, `test_get_user_activity_executes_single_sql_query`, `tests/test_e2e_browser.py` (`U6`) | **API & Browser E2E Verified** |
 
 ---
 
@@ -124,16 +127,13 @@ ightarrow$ Runbook | US-14 | `app/static/app.js`: Nút trích xuất giải phá
 # 1. Kiểm tra định dạng và rà soát lỗi bảo mật bằng Ruff (tương đương Bandit)
 py -m ruff check app tests scripts
 
-# 2. Kiểm tra tính hợp lệ của mã JavaScript và từ điển đa ngôn ngữ
+# 2. Kiểm tra tính hợp lệ của mã JavaScript, module frontend và từ điển đa ngôn ngữ
 node --check app/static/app.js
 node --check app/static/i18n.js
-node tests/test_i18n.js
-node tests/test_queue.js
-node tests/test_handoff.js
-node tests/test_frontend_boot.js
-node tests/test_emergency.js
-node tests/test_assignment_policy.js
-node tests/test_logout.js
+node --check app/static/modules/admin.js
+node --check app/static/modules/knowledge.js
+node --check app/static/modules/notifications.js
+node --test tests/test_*.js
 
 # 3. Biên dịch kiểm tra cú pháp Python
 py -m compileall -q app tests scripts
@@ -141,8 +141,12 @@ py -m compileall -q app tests scripts
 # 4. Chạy toàn bộ test suite Python và đo lường Code Coverage
 py -m pytest --cov=app --cov-report=term-missing --cov-report=xml
 
-# 5. Đánh giá tự động độ chính xác của giải thuật RAG
+# 5. Chạy E2E trình duyệt thật cục bộ (TD-03)
+py -m pytest tests/test_e2e_browser.py -v
+
+# 6. Đánh giá tự động độ chính xác của giải thuật RAG & quét bí mật
 py -m scripts.evaluate_rag
+py -m scripts.scan_secrets
 ```
 
 

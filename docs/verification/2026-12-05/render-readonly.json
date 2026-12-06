@@ -1,0 +1,80 @@
+{
+  "generated_at_utc": "2026-12-05T05:12:36.402781+00:00",
+  "base_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "strict_read_only": true,
+  "write_endpoints_blocked": [
+    "POST /tickets",
+    "POST /admin/users",
+    "POST /tickets/*/attachments",
+    "POST /knowledge",
+    "POST /rag/feedback",
+    "POST /rag/ask (calls store.save_chat_exchange -> writes Neon DB)"
+  ],
+  "rag_ask_skipped_for_zero_write": true,
+  "post_fix_render_comparison_pending_user_deploy": true,
+  "public_http_checks": {
+    "cold_or_initial_root": {
+      "method": "GET",
+      "path": "/",
+      "status_code": 200,
+      "latency_ms": 734.91,
+      "payload_bytes": 52525
+    },
+    "static_app_js": {
+      "method": "GET",
+      "path": "/static/app.js",
+      "status_code": 200,
+      "latency_ms": 296.3,
+      "payload_bytes": 108608,
+      "sha256": "704fe01762b1c2928dda172e4c8acb51dd2e13c4e58a1720eb33f8679f532f01",
+      "last_modified": "Thu, 03 Dec 2026 04:31:14 GMT"
+    },
+    "config": {
+      "method": "GET",
+      "path": "/config",
+      "status_code": 200,
+      "latency_ms": 298.38,
+      "payload_bytes": 19,
+      "body": {
+        "demo_mode": false
+      }
+    },
+    "health": {
+      "method": "GET",
+      "path": "/health",
+      "status_code": 200,
+      "latency_ms": 1047.14,
+      "payload_bytes": 40,
+      "body": {
+        "status": "ok",
+        "service": "helpdesk-rag"
+      }
+    },
+    "openapi": {
+      "method": "GET",
+      "path": "/openapi.json",
+      "status_code": 200,
+      "latency_ms": 664.31,
+      "payload_bytes": 45577,
+      "path_count": 51
+    },
+    "root_last_modified": "Thu, 03 Dec 2026 04:31:14 GMT"
+  },
+  "browser_public_load": {
+    "title": "Bàn hỗ trợ CNTT | Helpdesk RAG",
+    "html_lang": "vi",
+    "demo_credentials_visible": false,
+    "console_errors": [],
+    "page_errors": [],
+    "http_5xx": [],
+    "unexpected_dialogs": [],
+    "browser": {
+      "kind": "chrome",
+      "executable_name": "chrome.exe"
+    }
+  },
+  "authenticated_readonly_checks": {
+    "executed": false,
+    "reason": "Render /config reports demo_mode=false and OPSMIND_BENCHMARK_PASSWORD is not set; skipped authenticated Render checks without guessing credentials."
+  }
+}

@@ -92,8 +92,42 @@ async function loadPublicConfig() {
   }
 }
 
+const PUBLIC_AUTH_PATHS = new Set([
+  "/auth/login",
+  "/api/auth/login",
+  "/auth/forgot-password",
+  "/api/auth/forgot-password",
+  "/auth/reset-password",
+  "/api/auth/reset-password",
+  "/auth/logout",
+  "/api/auth/logout",
+]);
+
+function isPublicAuthPath(path) {
+  const cleanPath = String(path || "").split("?")[0];
+  return PUBLIC_AUTH_PATHS.has(cleanPath);
+}
+
+function handleSessionExpired(detailMessage = "") {
+  const savedUser = state.user?.username || byId("username")?.value || "";
+  signOut();
+  if (savedUser && byId("username")) {
+    byId("username").value = savedUser;
+  }
+  if (byId("password")) {
+    byId("password").value = "";
+    byId("password").focus();
+  }
+  setMessage(
+    "loginMessage",
+    "Phiên đăng nhập đã hết hạn hoặc đã bị thu hồi. Vui lòng đăng nhập lại.",
+    true
+  );
+}
+
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
+  const sentAuthToken = Boolean(state.token);
   if (state.token) headers.set("Authorization", `Bearer ${state.token}`);
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -101,18 +135,6 @@ async function api(path, options = {}) {
   const response = await fetch(path, { ...options, headers });
   const data = response.status === 204 ? null : await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401 && state.token) {
-      const savedUser = state.user?.username || byId("username")?.value || "";
-      signOut();
-      if (savedUser && byId("username")) {
-        byId("username").value = savedUser;
-      }
-      if (byId("password")) {
-        byId("password").value = "";
-        byId("password").focus();
-      }
-      setMessage("loginMessage", "Phiên đăng nhập đã hết hạn hoặc mật khẩu đã thay đổi. Vui lòng đăng nhập lại.");
-    }
     let detailMsg = data?.detail;
     if (Array.isArray(detailMsg)) {
       detailMsg = detailMsg
@@ -139,8 +161,15 @@ async function api(path, options = {}) {
     } else if (typeof detailMsg === "object" && detailMsg !== null) {
       detailMsg = detailMsg.message || JSON.stringify(detailMsg);
     }
+    const sessionExpired = response.status === 401 && sentAuthToken && !isPublicAuthPath(path);
+    if (sessionExpired && state.token) {
+      handleSessionExpired(typeof detailMsg === "string" ? detailMsg : "");
+    }
     const error = new Error(detailMsg || `Yêu cầu thất bại (${response.status}).`);
     error.status = response.status;
+    if (sessionExpired) {
+      error.sessionExpired = true;
+    }
     throw error;
   }
   return data;
@@ -148,6 +177,8 @@ async function api(path, options = {}) {
 
 if (typeof window !== "undefined") {
   window.api = api;
+  window.isPublicAuthPath = isPublicAuthPath;
+  window.handleSessionExpired = handleSessionExpired;
 }
 
 function toggleUserDropdown() {
@@ -265,6 +296,7 @@ function setSignedIn(user) {
   setWorkspaceView(user.role === "admin" || user.role === "agent" ? "dashboard" : "dashboard");
   byId("statTotalLabel").textContent = isStaff ? "Tổng ticket" : "Ticket của bạn";
   refreshWorkspace().catch((error) => {
+    if (error?.sessionExpired || state.token === "") return;
     console.error("Không thể tải toàn bộ workspace:", error);
   });
 }
@@ -296,13 +328,14 @@ async function login(event) {
       const me = await api("/auth/me", controller ? { signal: controller.signal } : undefined);
       setSignedIn(me);
     } catch (error) {
-      if (!state.token) throw error;
+      if (error?.sessionExpired || !state.token) throw error;
       setSignedIn({ username: result.username, role: result.role });
     }
     if (result.force_password_change) {
       openChangePasswordModal(true);
     }
   } catch (error) {
+    if (error?.sessionExpired) return;
     setMessage("loginMessage", error.name === "AbortError" ? "Kết nối quá lâu. Vui lòng thử đăng nhập lại." : error.message);
   } finally {
     if (timeout !== null) clearTimeout(timeout);
@@ -354,9 +387,11 @@ async function logout() {
 
 function signOut() {
   state.ticketRequestId = (state.ticketRequestId || 0) + 1;
+  state.focusedTicketId = null;
   document.body.classList.remove("signed-in");
   byId("workspaceSidebar").classList.add("hidden");
   byId("workspacePageLabel").classList.add("hidden");
+  byId("ticketReceipt")?.classList.add("hidden");
   byId("ragResult").replaceChildren();
   byId("ragResult").classList.add("hidden");
   byId("ragQuestion").value = "";
@@ -377,6 +412,10 @@ function signOut() {
   closeChangePasswordModal();
   closeForgotPasswordModal();
   closeResetPasswordModal();
+  closeEmergencyModal();
+  byId("knowledgeReaderModal")?.classList.add("hidden");
+  byId("knowledgeEditorModal")?.classList.add("hidden");
+  byId("knowledgeVersionsModal")?.classList.add("hidden");
   byId("loginView").classList.remove("hidden");
   byId("loginMessage").textContent = "";
   byId("ticketList").replaceChildren();
@@ -393,6 +432,7 @@ async function deleteAccount() {
     const res = await api("/auth/me", { method: "DELETE" });
     alert(res.message || window.helpdeskI18n.t("Tài khoản của bạn đã được xóa vĩnh viễn và thông tin cá nhân đã được ẩn danh."));
   } catch (err) {
+    if (err?.sessionExpired || state.token === "") return;
     alert(err.message || window.helpdeskI18n.t("Không thể xóa tài khoản vào lúc này."));
     return;
   }
@@ -570,6 +610,7 @@ async function handleProfileUpdate(event) {
       closeUserProfileModal();
     }, 1200);
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     setMessage("userProfileMessage", error.message || "Không thể cập nhật thông tin cá nhân.");
   }
 }
@@ -612,6 +653,7 @@ async function handleChangePassword(event) {
     }
     setMessage("loginMessage", result.message || "Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.", false);
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     setMessage("changePasswordMessage", error.message);
   }
 }
@@ -784,10 +826,12 @@ async function handleEmergencyTicket(event) {
     setMessage("emergencyMessage", receipt, false);
     try {
       await refreshWorkspace();
-    } catch {
+    } catch (refreshError) {
+      if (refreshError?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
       setMessage("emergencyMessage", `${receipt} ${translate("Chưa tải lại được danh sách; không cần gửi lại ticket.")}`, false);
     }
   } catch (error) {
+    if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
     setMessage("emergencyMessage", `${translate(error.message || "Không xác nhận được việc tạo ticket.")} ${translate("Kiểm tra danh sách trước khi thử lại.")}`);
   } finally {
     delete form.dataset.submitting;
@@ -869,6 +913,7 @@ function setWorkspaceView(view) {
     try {
       loadNotificationStatus();
     } catch (e) {
+      if (e?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
       console.error("Lỗi khi gọi loadNotificationStatus:", e);
     }
   }
@@ -953,7 +998,7 @@ async function loadTickets() {
     renderTickets(filterQueueTickets(state.tickets,
       state.user.role === "user" ? "" : byId("queueFilter").value, state.user.username));
   } catch (error) {
-    if (requestId !== state.ticketRequestId || !state.user) return;
+    if (error?.sessionExpired || requestId !== state.ticketRequestId || !state.user) return;
     byId("ticketCount").textContent = "—";
     showEmpty("Không thể tải danh sách", error.message);
   }
@@ -1110,6 +1155,7 @@ function createTicketCard(ticket) {
         await api(`/tickets/${ticket.id}`, { method: "DELETE" });
         await refreshWorkspace();
       } catch (error) {
+        if (error?.sessionExpired || state.token === "") return;
         alertUser(error.message);
       }
     });
@@ -1220,6 +1266,7 @@ async function submitTicketEdit(event) {
     });
     await refreshWorkspace();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1253,6 +1300,7 @@ function createStaffActions(ticket) {
       });
       await refreshWorkspace();
     } catch (error) {
+      if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
       alertUser(error.message);
     }
   });
@@ -1289,6 +1337,7 @@ function createStaffActions(ticket) {
       });
       await refreshWorkspace();
     } catch (error) {
+      if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
       alertUser(error.message);
     }
   });
@@ -1326,6 +1375,7 @@ async function loadAudit(ticketId, container) {
     if (previous) previous.remove();
     container.append(history);
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1341,6 +1391,7 @@ async function submitComment(event) {
     });
     await refreshWorkspace();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1359,6 +1410,7 @@ async function changeTicketStatus(ticketId, status, expectedStatus) {
     });
     await refreshWorkspace();
   } catch (error) {
+    if (error?.sessionExpired || state?.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1382,6 +1434,7 @@ async function uploadAttachment(event) {
     });
     await refreshWorkspace();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1389,10 +1442,15 @@ async function uploadAttachment(event) {
 async function downloadAttachment(event) {
   event.preventDefault();
   const link = event.currentTarget;
+  const hadToken = Boolean(state.token);
   try {
     const response = await fetch(link.href, {
       headers: { Authorization: `Bearer ${state.token}` },
     });
+    if (response.status === 401 && hadToken) {
+      if (state.token) handleSessionExpired();
+      return;
+    }
     const data = await response.blob();
     if (!response.ok) {
       const message = await data.text();
@@ -1405,6 +1463,7 @@ async function downloadAttachment(event) {
     download.click();
     URL.revokeObjectURL(url);
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1423,6 +1482,7 @@ async function submitRating(event) {
     });
     await refreshWorkspace();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -1522,6 +1582,7 @@ async function askKnowledge(event, options = {}) {
           });
           feedback.replaceChildren(node("span", "success-message", "Đã ghi nhận phản hồi."));
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
@@ -1533,7 +1594,7 @@ async function askKnowledge(event, options = {}) {
     const chatScroll = byId("assistantChatScroll");
     chatScroll.scrollTop += result.getBoundingClientRect().top - chatScroll.getBoundingClientRect().top;
   } catch (error) {
-    if (state.token === requestToken) {
+    if (!error?.sessionExpired && state.token === requestToken) {
       result.replaceChildren(node("div", "question-bubble", question), node("p", "form-message error", error.message));
       byId("ragQuestion").value = question;
     }
@@ -1716,7 +1777,7 @@ async function createAssistantTicket(actionContainer, submitButton, question, cl
       // The ticket was already created; refreshing the surrounding widgets is non-critical.
     }
   } catch (error) {
-    if (state.token !== requestToken) return;
+    if (error?.sessionExpired || state.token !== requestToken) return;
     const notice = node(
       "div",
       "triage-escalate-banner",
@@ -1896,6 +1957,7 @@ const openKnowledgeVersions = (identifier, title) => (window.openKnowledgeVersio
 const openKnowledgeEditorForTicket = (ticket) => (window.openKnowledgeEditorForTicket ? window.openKnowledgeEditorForTicket(ticket) : undefined);
 const loadAdminUsers = () => (window.loadAdminUsers ? window.loadAdminUsers() : Promise.resolve());
 const createAdminUser = (event) => (window.createAdminUser ? window.createAdminUser(event) : Promise.resolve());
+const loadAccountAuditLogs = () => (window.loadAccountAuditLogs ? window.loadAccountAuditLogs() : Promise.resolve());
 const loadNotificationStatus = () => (window.loadNotificationStatus ? window.loadNotificationStatus() : Promise.resolve());
 const testNotification = (channel) => (window.testNotification ? window.testNotification(channel) : Promise.resolve());
 
@@ -1958,6 +2020,7 @@ async function loadAnalytics() {
       ));
     });
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     byId("statTotal").textContent = "—";
     byId("statActive").textContent = "—";
     byId("statResolved").textContent = "—";
@@ -2017,6 +2080,7 @@ async function loadAgentAnalytics() {
       categories.append(node("div", "agent-report-row", `${categoryLabels[category] || category} · ${count}`));
     });
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     console.error("Không tải được thống kê cá nhân:", error);
   }
 }
@@ -2072,21 +2136,28 @@ async function loadRagSessions() {
           }
           byId("assistantPanel").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {
+          if (error?.sessionExpired || state.token === "") return;
           alertUser(error.message);
         }
       });
       list.append(button);
     });
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     byId("chatHistoryList").replaceChildren(node("span", "muted", error.message));
   }
 }
 
 async function exportReport() {
+  const hadToken = Boolean(state.token);
   try {
     const response = await fetch("/analytics/export", {
       headers: { Authorization: `Bearer ${state.token}` },
     });
+    if (response.status === 401 && hadToken) {
+      if (state.token) handleSessionExpired();
+      return;
+    }
     if (!response.ok) {
       const data = await response.json();
       throw new Error(data.detail || "Không thể xuất báo cáo.");
@@ -2099,6 +2170,7 @@ async function exportReport() {
     link.click();
     URL.revokeObjectURL(url);
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     alertUser(error.message);
   }
 }
@@ -2113,6 +2185,7 @@ window.addEventListener("helpdesk-language-changed", () => {
       year: "numeric",
     }).format(new Date());
     refreshWorkspace().catch((error) => {
+      if (error?.sessionExpired || state.token === "") return;
       console.error("Không thể làm mới workspace sau khi đổi ngôn ngữ:", error);
     });
   }
@@ -2250,6 +2323,7 @@ if (knowledgeVersionsModal) {
 }
 
 byId("refreshNotificationsBtn")?.addEventListener("click", loadNotificationStatus);
+byId("refreshAccountAuditBtn")?.addEventListener("click", loadAccountAuditLogs);
 byId("testTelegramBtn")?.addEventListener("click", () => testNotification("telegram"));
 byId("testEmailBtn")?.addEventListener("click", () => testNotification("email"));
 
@@ -2325,6 +2399,7 @@ byId("approveKnowledgeDocBtn")?.addEventListener("click", async () => {
     byId("knowledgeEditorModal").classList.add("hidden");
     await loadKnowledge();
   } catch (err) {
+    if (err?.sessionExpired || state.token === "") return;
     alertUser(err.message);
   }
 });
@@ -2406,7 +2481,9 @@ if (state.token) {
         openChangePasswordModal(true);
       }
     })
-    .catch(() => signOut());
+    .catch((error) => {
+      if (!error?.sessionExpired) signOut();
+    });
 }
 
 window.addEventListener("storage", (event) => {
@@ -2470,8 +2547,8 @@ async function loadAssistantTickets() {
   const knowledgeTask = api("/knowledge?status=published").then((docs) => {
     if (!current()) return;
     knowledge.replaceChildren(node("strong", "assistant-stat", String(docs.length)), node("p", "", "Tài liệu đã xuất bản dùng để tra cứu"));
-  }).catch(() => {
-    if (current()) knowledge.replaceChildren(node("p", "muted", "Chưa tải được kho tri thức. Mở lại Trợ lý để thử lại."));
+  }).catch((error) => {
+    if (!error?.sessionExpired && current()) knowledge.replaceChildren(node("p", "muted", "Chưa tải được kho tri thức. Mở lại Trợ lý để thử lại."));
   });
   try {
     const tickets = await api("/tickets");
@@ -2502,8 +2579,8 @@ async function loadAssistantTickets() {
       item.append(node("span", "", `#${event.ticketId} · ${auditEventLabels[event.event] || event.event}`),node("small", "", new Date(event.timestamp).toLocaleString(window.helpdeskI18n.locale())));
       activity.append(item);
     });
-  } catch {
-    if (current()) {
+  } catch (error) {
+    if (!error?.sessionExpired && current()) {
       list.replaceChildren(node("p", "muted", "Không tải được ticket. Mở hàng đợi để thử lại."));
       activity.replaceChildren(node("p", "muted", "Không tải được hoạt động. Mở lại Trợ lý để thử lại."));
     }

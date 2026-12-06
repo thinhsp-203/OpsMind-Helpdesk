@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 
 from app import config, email_sender, store
 from app.dependencies import current_user, require_admin
@@ -52,6 +52,7 @@ def add_user(
             payload.phone.strip(),
             force_password_change=1,
             invitation_base_url=(config.PUBLIC_BASE_URL or str(request.base_url).rstrip('/')) if payload.email.strip() else None,
+            actor=user["username"],
         )
         if payload.email.strip():
             from app.email_outbox import wake_email_worker
@@ -94,7 +95,7 @@ def update_admin_user(
             status_code=409, detail="Không thể tự hạ quyền hoặc khóa tài khoản đang đăng nhập."
         )
     try:
-        updated = store.update_user(username, updates)
+        updated = store.update_user(username, updates, actor=actor["username"])
     except ValueError as exc:
         raise HTTPException(
             status_code=409, detail="Không thể khóa hoặc hạ quyền Admin cuối cùng."
@@ -145,6 +146,7 @@ def admin_reset_user_password(
         username,
         payload.new_password,
         force_password_change=1 if payload.force_change else 0,
+        actor=actor["username"],
     )
     return {
         "status": "success",
@@ -238,3 +240,18 @@ def email_deliveries(request: Request, limit: int = 50) -> list[dict]:
         return list_deliveries(limit)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.get("/account-audit-logs")
+def get_account_audit_logs(
+    request: Request,
+    target_user: str | None = None,
+    action: str | None = None,
+    limit: int = Query(default=50, ge=1, le=200),
+) -> list[dict[str, Any]]:
+    require_admin(current_user(request))
+    return store.list_account_audit_logs(
+        target_user=target_user,
+        action=action,
+        limit=limit,
+    )

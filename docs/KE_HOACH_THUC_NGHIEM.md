@@ -1,16 +1,17 @@
 # Kế hoạch kiểm thử và thực nghiệm
 
-## 1. Trạng thái minh chứng (Cập nhật 04/12/2026)
+## 1. Trạng thái minh chứng (Cập nhật 05/12/2026)
 
 | Minh chứng | Trạng thái |
 |---|---|
-| Bộ test tự động Python + JS | **Đã có (`41` tệp: `26` Python + `15` JS)** — chạy mới `04/12/2026`: **`387 passed, 62 skipped`**, **15/15 JS PASS** (CI Run #116 PASS gồm PostgreSQL 16) |
-| Báo cáo độ phủ (Coverage report) | **Đạt `90%` (`3,296` lệnh)** — lưu tại [`docs/verification/2026-12-04/pytest-coverage-2026-12-04.txt`](verification/2026-12-04/pytest-coverage-2026-12-04.txt) |
+| Bộ test tự động Python + JS | **Đã có (`46` tệp: `29` Python + `17` JS)** — chạy cục bộ `05/12/2026`: **`399 passed, 64 skipped`** (gồm `tests/test_e2e_browser.py` Chrome CDP), **24/24 JS subtests (`17/17` tệp) PASS** (CI trên `main` chạy PostgreSQL 16 + `pip-audit` + Docker build) |
+| Báo cáo độ phủ (Coverage report) | **Đạt `90%` (`3,368` lệnh, `351` miss)** — đo lại `05/12/2026` (log đối chiếu trước đó `04/12/2026`: [`docs/verification/2026-12-04/pytest-coverage-2026-12-04.txt`](verification/2026-12-04/pytest-coverage-2026-12-04.txt)) |
+| Kiểm thử E2E trình duyệt thật (`TD-03` & `TD-04`) | **Đã hoàn tất cục bộ `05/12/2026`** ([`docs/verification/2026-12-05/README.md`](verification/2026-12-05/README.md)): 14/14 bước Chrome CDP trên 3 vai trò (`user`, `agent`, `admin`), kiểm chứng `account_audit_logs` + `401` session-expired UX (`0` console/page/5xx/alert) |
 | Tập câu hỏi RAG hồi quy & độc lập | Tập dev 30 câu + holdout 60 câu khóa SHA-256 (`scripts/evaluate_rag.py` PASS); bản nháp 30 ca độc lập `data/evaluation/independent_30_cases.json` đang rà nhãn trước khi khóa ([`AUDIT_SUMMARY.md`](verification/2026-12-04/independent-30-precheck/AUDIT_SUMMARY.md)) |
-| Baseline BM25 hit@3 / từ chối | Đo lại `04/12/2026` ([`rag-evaluation-2026-12-04.txt`](verification/2026-12-04/rag-evaluation-2026-12-04.txt)): Dev Hit@3 `100.0%`, Holdout Hit@3 `96.7%`, OOS `30/30` |
+| Baseline BM25 hit@3 / từ chối | Đo lại `05/12/2026` (`scripts/evaluate_rag.py`): Dev Hit@3 `100.0%` (`28/28`), Holdout Hit@3 `96.7%` (`29/30`), OOS `30/30` (khớp kết quả `04/12/2026` tại [`rag-evaluation-2026-12-04.txt`](verification/2026-12-04/rag-evaluation-2026-12-04.txt)) |
 | Faithfulness / Answer Relevance | Chưa chấm ngữ nghĩa thủ công (đã có `scripts/evaluate_independent_30.py` sinh `SCORING_SHEET.md` chờ Trung/Thịnh chấm sau khi khóa bộ 30 ca) |
 | SUS & thực nghiệm người dùng thực tế | **Chưa thực hiện; tuyệt đối không điền số giả** (đã chuẩn hóa giao thức 5 tác vụ & biểu mẫu ẩn danh ở Mục 4–5 bên dưới) |
-| Triển khai môi trường & đo hiệu năng | **Đã triển khai Live trên Render** (`https://opsmind-helpdesk-a7ke.onrender.com`, Free/Ohio) và đo `158` request đọc ticket có xác thực ngày `04/12/2026` ([`docs/verification/2026-12-04/README.md`](verification/2026-12-04/README.md)) |
+| Triển khai môi trường & đo hiệu năng | **Đã triển khai Live trên Render** (`https://opsmind-helpdesk-a7ke.onrender.com`, Free/Ohio): baseline `GET /tickets` trước sửa Issue #17 đo ngày `04/12/2026` (`158` request, [`docs/verification/2026-12-04/README.md`](verification/2026-12-04/README.md), `p50 = 6,067.62 ms`). Bản sửa N+1 Issue #17 đã hoàn thành cục bộ `05/12/2026` (chờ duyệt push/deploy để đo lại trên Render); kiểm tra Render read-only `05/12/2026` đạt `0` lỗi 5xx ([`render-readonly.json`](verification/2026-12-05/render-readonly.json)) |
 
 ## 2. Bộ dữ liệu đánh giá RAG
 
@@ -83,21 +84,21 @@ Tính SUS: câu lẻ `điểm - 1`, câu chẵn `5 - điểm`, cộng 10 giá tr
 
 ---
 
-## 6. Kết quả Kiểm thử Tự động, Báo cáo Độ phủ & Trạng thái Defect (04/12/2026 — TC2.5)
+## 6. Kết quả Kiểm thử Tự động, Báo cáo Độ phủ & Trạng thái Defect (05/12/2026 — TC2.5)
 
 ### 6.1. Tổng hợp 5 tầng kiểm thử
 
-| Tầng kiểm thử | Bộ test / Công cụ | Kết quả đo thật (`04/12/2026`, `63b90dd`) |
+| Tầng kiểm thử | Bộ test / Công cụ | Kết quả đo thật (`05/12/2026`, bản vá cục bộ trên nền `ec7dfb2`) |
 |---|---|---|
-| 1. Unit, Store, Security, Concurrency | `pytest` (`26` tệp `.py`, `302` hàm `def test_` / `449` ca parametrize) | **`387 passed, 62 skipped, 0 failed`** (`309.60s`), độ phủ **`90%`** |
-| 2. API Integration & RBAC / FSM | `FastAPI TestClient` (`test_api.py` 84 hàm, `test_password_reset.py`, `test_session_lifecycle.py`…) | **100% PASS** (nằm trong 387 ca PASS) |
-| 3. PostgreSQL 16 Integration | GitHub Actions service `postgres:16` (`test_postgres.py`, `test_postgres_pool.py`, `test_system_audit_regressions.py`) | `62` ca skip cục bộ (không chạy PG/Docker local) → **CI Run #116 PASS 100%** |
-| 4. Frontend JavaScript / UI State / i18n | `node tests/test_*.js` (**15** tệp: boot, i18n, queue, handoff, assistant workflow, concurrency, logout, emergency, runbook reader) | **15 / 15 PASS** |
-| 5. RAG Retrieval Gate & Live Render | `scripts/evaluate_rag.py` + `scripts/benchmark_render_tickets.py` (`158` request live) | **Dev Hit@3 `100.0%`**, **Holdout Hit@3 `96.7%`**, **OOS `30/30`**, **Render `0` lỗi 5xx** |
+| 1. Unit, Store, Security, Concurrency | `pytest` (`29` tệp `.py`, `314` hàm `def test_` / `463` ca collected) | **`399 passed, 64 skipped, 0 failed`** (`348.34s`), độ phủ **`90%`** |
+| 2. API Integration, RBAC, Issue #17 & TD-04 | `FastAPI TestClient` (`test_api.py`, `test_issue17_batch_tickets.py`, `test_td04_account_audit.py`, `test_password_reset.py`, `test_session_lifecycle.py`…) | **100% PASS** (nằm trong 399 ca PASS) |
+| 3. PostgreSQL 16 Integration & Browser E2E | PostgreSQL 16 (`test_postgres.py`, `test_postgres_pool.py`, `test_system_audit_regressions.py`) + Chrome CDP (`test_e2e_browser.py`) | `64` ca PG/Docker/symlink skip cục bộ (chạy trên CI PG16); Chrome CDP E2E **`14/14` bước PASS** ([`docs/verification/2026-12-05/`](verification/2026-12-05/README.md)) |
+| 4. Frontend JavaScript / UI State / i18n | `node --test tests/test_*.js` (**17** tệp: boot, i18n, queue, handoff, assistant workflow, concurrency, logout, emergency, runbook reader, `test_session_expired_ui.js`, `test_admin_audit_ui.js`…) | **24 / 24 subtests (17 / 17 tệp) PASS** |
+| 5. RAG Retrieval Gate, Secret Scan & Live Render | `scripts/evaluate_rag.py` + `scripts/scan_secrets.py` + Render read-only (`05/12/2026`) | **Dev Hit@3 `100.0%`**, **Holdout Hit@3 `96.7%`**, **OOS `30/30`**, **Secret `0` real findings**, **Render `0` lỗi 5xx** |
 
-### 6.2. Báo cáo Độ phủ Mã nguồn (`pytest --cov=app`, `04/12/2026`)
+### 6.2. Báo cáo Độ phủ Mã nguồn (`pytest --cov=app`, `05/12/2026`)
 
-Log gốc đầy đủ: [`docs/verification/2026-12-04/pytest-coverage-2026-12-04.txt`](verification/2026-12-04/pytest-coverage-2026-12-04.txt)
+Log đối chiếu nền `04/12/2026`: [`docs/verification/2026-12-04/pytest-coverage-2026-12-04.txt`](verification/2026-12-04/pytest-coverage-2026-12-04.txt); số liệu bên dưới đo trực tiếp sau bản vá `05/12/2026`:
 
 | Mô-đun (`app/...`) | Stmts | Miss | Cover |
 |---|---:|---:|---:|
@@ -107,16 +108,17 @@ Log gốc đầy đủ: [`docs/verification/2026-12-04/pytest-coverage-2026-12-0
 | `app/assistant_policy.py`, `app/routers/tickets.py` | 351 | 24 | **93%** |
 | `app/config.py`, `app/email_outbox.py` | 178 | 14 | **92%** |
 | `app/rag.py` | 327 | 29 | **91%** |
-| `app/store.py`, `app/email_sender.py` | 1,128 | 111 | **90%** |
-| `app/routers/admin.py` | 143 | 16 | **89%** |
+| `app/store.py`, `app/email_sender.py` | 1,196 | 119 | **90%** |
+| `app/routers/admin.py` | 147 | 16 | **89%** |
 | `app/main.py`, `app/routers/auth.py`, `app/routers/knowledge.py` | 421 | 50 | **88%** |
 | `app/dependencies.py` | 125 | 21 | **83%** |
 | `app/postgres.py` *(chạy PG trong CI)*, `app/notifications.py` | 154 | 59 | **62%** |
-| **TỔNG CỘNG (`app/`)** | **3,296** | **343** | **90%** *(vượt ngưỡng ≥ 70% TC2.5 Mức 5)* |
+| **TỔNG CỘNG (`app/`)** | **3,368** | **351** | **90%** *(vượt ngưỡng ≥ 70% TC2.5 Mức 5)* |
 
 ### 6.3. Tổng hợp Trạng thái Defect (đối chiếu [`DEFECT_TECH_DEBT_LOG.md`](DEFECT_TECH_DEBT_LOG.md) & [`TEST_TRACEABILITY.md`](TEST_TRACEABILITY.md))
 
 - **Lỗi phát triển (`HD-01`–`HD-35`):** `35/35` đã sửa kèm kiểm thử hồi quy.
-- **Phát hiện kiểm toán (`SEC-01`–`SEC-09`, `AUD-01`–`AUD-24`):** `33/33` đã khắc phục trong mã & CI.
+- **Phát hiện kiểm toán (`SEC-01`–`SEC-09`, `AUD-01`–`AUD-24`):** `30/33` đã đóng hoàn toàn trên `main`/CI (`AUD-01`–`08`, `10`–`17`, `20`–`24`, `SEC-01`–`09`); `AUD-18` & `AUD-19` đã PASS trong mã & CI (chờ duyệt chuyên gia / chấm mù `TD-05`); `AUD-09` còn mở do yêu cầu gói Render trả phí.
+- **Nợ kỹ thuật mới đóng (`05/12/2026`):** `TD-03` (E2E trình duyệt thật cục bộ 14/14 bước — [`verification/2026-12-05/`](verification/2026-12-05/README.md)) và `TD-04` (`account_audit_logs` + `GET /admin/account-audit-logs` + UX `401`).
 - **Defect Critical / Blocker còn tồn:** **`0`**.
-- **Hạng mục mở theo dõi:** Issue #17 (tối ưu tiếp N+1 query `GET /tickets` trên Render), `TD-02` (SUS người dùng thật), `TD-03` (Browser E2E CI), `TD-05` (khóa & chấm bộ 30 ca độc lập), `TD-09` (tải 50 RPS), `TD-11` (quét malware tệp đính kèm).
+- **Hạng mục mở theo dõi:** **Issue #17** (đã sửa N+1 cục bộ `05/12/2026`; chờ phê duyệt push `main`, Render deploy và đo lại trên Render Live), **`TD-02`** (SUS người dùng thật), **`TD-05`** (khóa & chấm bộ 30 ca độc lập + review chuyên gia 27/30 runbooks), **`TD-06`** (lịch làm việc/ngày lễ SLA), **`TD-09`** (tải 50 RPS mạng thật), **`TD-11` / `AUD-09`** (quét malware tệp đính kèm & persistent disk Render trả phí).

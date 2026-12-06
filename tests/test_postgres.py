@@ -665,3 +665,110 @@ def test_postgres_request_key_and_incident_persistence():
     session = store.save_chat_exchange('user', None, 'Máy in Offline', 'Cần dữ kiện', [], incident_context=context)
     assert store.get_incident_context('user', session) == context
     assert store.get_incident_context('admin', session) is None
+
+
+def test_postgres_list_tickets_batched_constant_queries_and_parity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store.initialize_store()
+    store.reset_store()
+
+    executed: list[str] = []
+    original_execute = store._PostgresConnection.execute
+
+    def counting_execute(self, query: str, parameters=()):
+        executed.append(query.strip())
+        return original_execute(self, query, parameters)
+
+    monkeypatch.setattr(store._PostgresConnection, "execute", counting_execute)
+
+    # N = 0 -> 1 query
+    executed.clear()
+    assert store.list_tickets("admin", "admin") == []
+    assert len(executed) == 1
+
+    # Seed 5 tickets with multiple comments & attachments (plus 1 with 0 relations)
+    monkeypatch.setattr(store._PostgresConnection, "execute", original_execute)
+    ticket_ids: list[int] = []
+    for idx in range(5):
+        ticket = store.create_ticket(
+            f"PG Batched Ticket {idx}",
+            f"Synthetic PG batched query test {idx}",
+            "network",
+            "medium",
+            "user",
+        )
+        tid = ticket["id"]
+        ticket_ids.append(tid)
+        if idx > 0:
+            store.add_comment(tid, "user", f"PG comment 1 ({tid})")
+            store.add_comment(tid, "agent", f"PG comment 2 ({tid})")
+            store.add_attachment(
+                tid,
+                f"pg-att-{tid}-1",
+                f"pg_{tid}_1.txt",
+                f"pg_stored_{tid}_1.txt",
+                "text/plain",
+                64,
+                "user",
+            )
+            store.add_attachment(
+                tid,
+                f"pg-att-{tid}-2",
+                f"pg_{tid}_2.png",
+                f"pg_stored_{tid}_2.png",
+                "image/png",
+                512,
+                "agent",
+            )
+
+    monkeypatch.setattr(store._PostgresConnection, "execute", counting_execute)
+    executed.clear()
+    listed = store.list_tickets("admin", "admin")
+    assert len(listed) == 5
+    assert len(executed) <= 3, f"Expected <= 3 PG queries for N=5, got {len(executed)}: {executed}"
+    assert any("ANY(" in sql and "::int[]" in sql for sql in executed)
+
+    monkeypatch.setattr(store._PostgresConnection, "execute", original_execute)
+    assert [(t["updated_at"], t["id"]) for t in listed] == sorted(
+        [(t["updated_at"], t["id"]) for t in listed],
+        reverse=True,
+    )
+    for item in listed:
+        assert store.get_ticket(item["id"]) == item
+
+
+def test_postgres_account_audit_logs_and_reset_store() -> None:
+    store.initialize_store()
+    store.reset_store()
+
+    store.create_user(
+        "pg_audit_user",
+        "PgAuditPass2026!",
+        "user",
+        email="pg1@opsmind.internal",
+        actor="admin",
+    )
+    store.update_user(
+        "pg_audit_user",
+        {"role": "agent", "is_active": False, "email": "pg2@opsmind.internal"},
+        actor="admin",
+    )
+    store.admin_reset_password("pg_audit_user", "PgAdminReset2026!", actor="admin")
+    store.update_user_password("pg_audit_user", "PgSelfChange2026!", actor="pg_audit_user")
+    store.delete_user_and_anonymize("pg_audit_user", actor="admin")
+
+    logs = store.list_account_audit_logs(target_user="pg_audit_user", limit=50)
+    actions = {entry["action"] for entry in logs}
+    assert {
+        "account_created",
+        "role_changed",
+        "active_status_changed",
+        "email_changed",
+        "admin_password_reset",
+        "password_changed",
+        "account_deleted",
+    }.issubset(actions)
+
+    store.reset_store()
+    assert store.list_account_audit_logs(limit=50) == []

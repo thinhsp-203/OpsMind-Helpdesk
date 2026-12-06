@@ -122,7 +122,12 @@ def change_password(request: Request, payload: ChangePasswordRequest) -> dict[st
         )
 
     _clear_change_password_attempts(user_key)
-    store.update_user_password(actor["username"], payload.new_password, force_password_change=0)
+    store.update_user_password(
+        actor["username"],
+        payload.new_password,
+        force_password_change=0,
+        actor=actor["username"],
+    )
     return {
         "status": "success",
         "message": (
@@ -186,7 +191,7 @@ def update_my_profile(request: Request, payload: ProfileUpdate) -> dict[str, Any
     safe_updates = {
         k: v for k, v in updates.items() if k in {"full_name", "email", "department", "phone"}
     }
-    updated = store.update_user(actor["username"], safe_updates)
+    updated = store.update_user(actor["username"], safe_updates, actor=actor["username"])
     if updated is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản.")
     activity = store.get_user_activity(actor["username"])
@@ -291,7 +296,7 @@ def delete_account_endpoint(request: Request) -> dict[str, str]:
     user = current_user(request)
     username = user["username"]
     try:
-        store.delete_user_and_anonymize(username)
+        store.delete_user_and_anonymize(username, actor=username)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     except LookupError as exc:

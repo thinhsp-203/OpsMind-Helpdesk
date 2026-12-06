@@ -28,7 +28,8 @@ async function loadKnowledge() {
         badge.textContent = pendingCount;
         badge.classList.toggle("hidden", pendingCount === 0);
       }
-    } catch {
+    } catch (error) {
+      if (error?.sessionExpired || state.token === "") return;
       // ignore badge error
     }
 
@@ -108,6 +109,7 @@ async function loadKnowledge() {
             });
             await loadKnowledge();
           } catch (err) {
+            if (err?.sessionExpired || state.token === "") return;
             alertUser(err.message);
           }
         });
@@ -125,6 +127,7 @@ async function loadKnowledge() {
             });
             await loadKnowledge();
           } catch (err) {
+            if (err?.sessionExpired || state.token === "") return;
             alertUser(err.message);
           }
         });
@@ -140,6 +143,7 @@ async function loadKnowledge() {
             });
             await loadKnowledge();
           } catch (err) {
+            if (err?.sessionExpired || state.token === "") return;
             alertUser(err.message);
           }
         });
@@ -155,6 +159,7 @@ async function loadKnowledge() {
             alertUser("Đã cập nhật chỉ mục tìm kiếm BM25.");
             await loadKnowledge();
           } catch (error) {
+            if (error?.sessionExpired || state.token === "") return;
             alertUser(error.message);
           }
         });
@@ -169,6 +174,7 @@ async function loadKnowledge() {
               await api(`/knowledge/${encodeURIComponent(doc.source || doc.slug)}`, { method: "DELETE" });
               await loadKnowledge();
             } catch (error) {
+              if (error?.sessionExpired || state.token === "") return;
               alertUser(error.message);
             }
           });
@@ -179,7 +185,8 @@ async function loadKnowledge() {
       row.append(actions);
       list.append(row);
     });
-  } catch {
+  } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     byId("knowledgeList").replaceChildren(node("span", "muted", "Không tải được danh mục tri thức."));
   }
 }
@@ -205,6 +212,7 @@ async function uploadKnowledge(event) {
     byId("knowledgeUploadForm").classList.add("hidden");
     await loadKnowledge();
   } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
     setMessage("knowledgeMessage", error.message);
   }
 }
@@ -242,7 +250,10 @@ async function openKnowledgeReader(identifier, trigger) {
     };
     modal.classList.remove("hidden");
     byId("knowledgeReaderTitle").focus();
-  } catch (error) { alertUser(error.message); }
+  } catch (error) {
+    if (error?.sessionExpired || state.token === "") return;
+    alertUser(error.message);
+  }
 }
 
 async function openKnowledgeEditor(identifier) {
@@ -278,6 +289,7 @@ async function openKnowledgeEditor(identifier) {
       approveBtn.classList.toggle("hidden", !(state.user.role === "admin" && doc.status === "pending_review"));
       updateLivePreview();
     } catch (err) {
+      if (err?.sessionExpired || state.token === "") return;
       alertUser(err.message);
       return;
     }
@@ -346,6 +358,7 @@ async function saveKnowledgeDocument(event) {
       loadKnowledge();
     }, 600);
   } catch (err) {
+    if (err?.sessionExpired || state.token === "") return;
     setMessage("knowledgeEditorMessage", err.message);
   }
 }
@@ -403,6 +416,7 @@ async function openKnowledgeVersions(identifier, title) {
             modal.classList.add("hidden");
             await loadKnowledge();
           } catch (err) {
+            if (err?.sessionExpired || state.token === "") return;
             alertUser(err.message);
           }
         });
@@ -412,6 +426,7 @@ async function openKnowledgeVersions(identifier, title) {
       list.append(card);
     });
   } catch (err) {
+    if (err?.sessionExpired || state.token === "") return;
     list.replaceChildren(node("span", "muted", err.message));
   }
 }

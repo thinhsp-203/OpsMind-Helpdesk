@@ -1,0 +1,50 @@
+{
+  "e2e-results.json": {
+    "bytes": 4898,
+    "sha256": "efccbfee155a4a023a9f8d3b6e1becca78c92e37321421415aa398d0ce00c1b9"
+  },
+  "README.md": {
+    "bytes": 9229,
+    "sha256": "aba871293eea8fce7cc8e2e7a0cb8d256f4b84fe306d02cff955dc0e56903f42"
+  },
+  "render-readonly.json": {
+    "bytes": 2307,
+    "sha256": "9a577e5b657e5fbec88e4ce08788cabe1ec96a636755b197e243e2ddb3dd34c2"
+  },
+  "screenshots/01_user_dashboard_rag.png": {
+    "bytes": 73815,
+    "sha256": "0afd0a74800066c4c12418f08da463ade0d67621adf84ab6370204abcf348928"
+  },
+  "screenshots/02_user_ticket_handoff_attachment.png": {
+    "bytes": 64824,
+    "sha256": "9489de8cab01633389aef55cfbdcd55e9676c0dad29ae9b32103cd04bf8a16b2"
+  },
+  "screenshots/03_user_emergency_p1_modal.png": {
+    "bytes": 130734,
+    "sha256": "0cb2a0f6447a4f1889df44086478119bdd866fb6c571f38b92af35893a376252"
+  },
+  "screenshots/04_agent_queue_resolved.png": {
+    "bytes": 75091,
+    "sha256": "e85155c6aa36991e04b59738a8bb23bcb696d329e3863207038a7b6e98821f10"
+  },
+  "screenshots/05_user_csat_rating.png": {
+    "bytes": 74362,
+    "sha256": "311891b6c4d9f4be51f7c674e4fd71cc0749641a8522fb9e043c103e9eb5f2f0"
+  },
+  "screenshots/06_admin_users_audit_log.png": {
+    "bytes": 67001,
+    "sha256": "f7176ecc3402da4d7d8554cacc779b1f71dd0f6decaa8a9746ec45538e326ddd"
+  },
+  "screenshots/07_td04_session_expired_401.png": {
+    "bytes": 65067,
+    "sha256": "be6bf77e5d56b973d8ae39c571c674e243c3b09709259cd2451de72001300c34"
+  },
+  "screenshots/08_admin_kb_published.png": {
+    "bytes": 95509,
+    "sha256": "bbd9c46b3cfeebcd85a853ccff307a8eaaa432c57c38bfe82658c8720fc4000d"
+  },
+  "screenshots/09_admin_dashboard_notifications.png": {
+    "bytes": 80309,
+    "sha256": "53616cc1fd6d473b5b5ef058ab4a17d6d1c17d1b494193aac34d0a99b534702c"
+  }
+}

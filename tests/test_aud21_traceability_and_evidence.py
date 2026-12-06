@@ -94,16 +94,47 @@ def test_technical_debt_exit_criteria_integrity() -> None:
     repo = Path(__file__).resolve().parent.parent
     debt_text = (repo / "docs/DEFECT_TECH_DEBT_LOG.md").read_text(encoding="utf-8")
 
+    # TD-02 must remain explicitly open until real human participants & SUS are collected
+    assert re.search(r"^\|\s*TD-02\s*\|.*?Đang mở", debt_text, re.MULTILINE), (
+        "TD-02 must remain explicitly open until real human participant evaluation & SUS are collected"
+    )
+
     # TD-09 must not be closed prematurely via in-memory TestClient RPS
     assert not re.search(r"\|\s*TD-09\s*\|.*?\|\s*\*\*ĐÃ ĐÓNG \(Closed\)\*\*", debt_text), (
         "TD-09 must not be marked closed while RAG BM25 is only 35 RPS and tested in-memory only"
     )
-    assert "Reopened (AUD-21)" in debt_text or "Đang mở" in debt_text
+    assert re.search(r"^\|\s*TD-09\s*\|.*?Đang mở", debt_text, re.MULTILINE), (
+        "TD-09 must remain explicitly open until real-network 50 RPS load testing is completed"
+    )
+    assert "Reopened (AUD-21)" in debt_text and "Đang mở" in debt_text
 
-    # TD-04 must clarify ongoing status
-    assert not re.search(r"\|\s*TD-04\s*\|.*?\|\s*\*\*ĐÃ ĐÓNG \(Closed\)\*\*", debt_text), (
-        "TD-04 must not be marked closed without noting missing centralized user audit log and UX expiry"
+    # TD-04 closure must be backed by real codebase symbols and documented in DEFECT_TECH_DEBT_LOG.md
+    store_text = (repo / "app/store.py").read_text(encoding="utf-8")
+    assert "account_audit_logs" in store_text, "account_audit_logs table must exist in app/store.py"
+    assert "def list_account_audit_logs" in store_text, "list_account_audit_logs must exist in app/store.py"
+
+    admin_router_text = (repo / "app/routers/admin.py").read_text(encoding="utf-8")
+    assert "/account-audit-logs" in admin_router_text, (
+        "GET /admin/account-audit-logs endpoint must exist in app/routers/admin.py"
     )
 
-    # TD-05 must clarify frozen benchmark gate status
-    assert "Frozen Regression Benchmark" in debt_text or "Frozen Benchmark" in debt_text
+    js_text = (repo / "app/static/app.js").read_text(encoding="utf-8")
+    assert "function handleSessionExpired" in js_text, (
+        "handleSessionExpired must exist in app/static/app.js for smooth 401 UX"
+    )
+
+    td04_match = re.search(r"^\|\s*TD-04\s*\|.*$", debt_text, re.MULTILINE)
+    assert td04_match is not None, "TD-04 row must exist in docs/DEFECT_TECH_DEBT_LOG.md"
+    td04_row = td04_match.group(0)
+    assert "Đã đóng" in td04_row and "05/12/2026" in td04_row, (
+        "TD-04 row must reflect closure on 05/12/2026"
+    )
+    assert "account_audit_logs" in td04_row and "401" in td04_row, (
+        "TD-04 row must reference account_audit_logs and 401 session-expired UX"
+    )
+
+    # TD-05 must clarify frozen benchmark gate status and remain open for blinded 30-case & expert review
+    assert "Frozen Regression Benchmark" in debt_text
+    assert re.search(r"^\|\s*TD-05\s*\|.*?Đang mở", debt_text, re.MULTILINE), (
+        "TD-05 must remain open until independent 30-case blinded evaluation and IT expert review complete"
+    )

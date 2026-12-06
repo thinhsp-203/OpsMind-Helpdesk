@@ -1,5 +1,17 @@
 # Sổ lỗi và nợ kỹ thuật
 
+## 0. Đối chiếu trạng thái tổng thể hiện tại (Cập nhật 05/12/2026)
+
+> **Lưu ý đọc tài liệu:** Các mục `AUD-01`–`AUD-24` ở Mục 2 vẫn giữ nguyên nguyên văn nhật ký kiểm toán lịch sử (`21/10/2026`, `22/10/2026`, `29/10/2026`). Bảng đối chiếu dưới đây và nhãn **Trạng thái hiện tại (Cập nhật 05/12/2026)** ở từng mục phản ánh đúng trạng thái thực tế trên nhánh `main` (`.github/workflows/ci.yml` chạy đầy đủ `pip-audit==2.10.1` trên `ubuntu-latest` + `windows-latest`, `ruff`, `node --test`, `pytest`, service `postgres:16`, `scripts.evaluate_rag`, Docker build) và các bản vá cục bộ ngày `05/12/2026` đang chờ người dùng phê duyệt push lên `origin/main`.
+
+### Bảng phân loại trạng thái `AUD-01`–`AUD-24` (05/12/2026)
+
+| Nhóm trạng thái | Danh sách mã | Bằng chứng & Phạm vi xác minh thực tế | Giới hạn / Phần còn mở |
+|---|---|---|---|
+| **Closed in Code & CI (PostgreSQL 16 + Linux/Windows `pip-audit` + Docker build trên `main`)** | `AUD-01`, `AUD-02`, `AUD-03`, `AUD-04`, `AUD-05`, `AUD-06`, `AUD-07`, `AUD-08`, `AUD-10`, `AUD-11`, `AUD-12`, `AUD-13`, `AUD-14`, `AUD-15`, `AUD-16`, `AUD-17`, `AUD-20`, `AUD-21`, `AUD-22`, `AUD-23`, `AUD-24` | Đã merge lên `main`; CI chạy qua `ruff`, `node --test`, `pytest`, PostgreSQL 16 (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`), `pip-audit==2.10.1` (`ubuntu-latest` & `windows-latest`), `scripts.evaluate_rag` và `docker build`. | `AUD-08`: đã xác minh single-worker PG/SQLite, **multi-worker deployment vẫn là caveat được tài liệu hóa**. `AUD-16`: code/outbox/CI PG đã xác minh; **live email provider là tùy chọn ở môi trường demo**. |
+| **Code & CI Verified, Domain/Blinded Review Pending** | `AUD-18`, `AUD-19` | `AUD-18`: 30 runbooks đã chuẩn hóa + `tests/test_aud18_runbook_safety.py` PASS trên CI.<br>`AUD-19`: tập 60 câu holdout khóa SHA-256 làm **Frozen Regression Benchmark** gate PASS trên CI (`tests/test_rag_dataset.py`, `scripts/evaluate_rag.py`). | `AUD-18`: chờ chuyên gia domain CNTT duyệt chính thức (liên kết `TD-05`).<br>`AUD-19`: chờ khóa nhãn và chấm mù bộ 30 ca độc lập (`TD-05`). |
+| **Still Open (Cloud Paid Infrastructure)** | `AUD-09` | Cấu hình `render.yaml` cho Starter 1 GB persistent disk `/app/runtime` đã viết sẵn. | Gói Render Free hiện tại không có persistent disk; triển khai disk bền vững yêu cầu gói trả phí Starter và xác minh cloud sau nâng cấp. |
+
 ## Đính chính sau rà soát 29/10/2026
 
 Trạng thái local bên dưới phản ánh thời điểm kiểm thử trước commit; xem commit chứa mục này để đối chiếu bản sửa. Chưa xác minh triển khai cloud.
@@ -52,7 +64,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-20 — chuẩn hóa chỉ số helpful feedback rate và minh bạch mẫu đánh giá (21/10/2026)
 
-- **FIXED LOCAL / Chờ CI**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_aud20_analytics_metrics.py`, PostgreSQL 16, JS tests).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / Chờ CI**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Finding gốc: Chỉ số `self_service_rate` tính theo công thức `helpful / (helpful + unhelpful) * 100`, nhưng được hiển thị trên Dashboard là "Tự phục vụ qua AI — Giải quyết qua Runbook nội bộ". Thực chất đây chỉ là tỷ lệ đánh giá hữu ích (Helpful Feedback Rate) trong số những người dùng chủ động bấm 👍/👎; hoàn toàn không có bằng chứng người dùng đã tự giải quyết sự cố mà không cần kỹ thuật viên hoặc tránh tạo ticket (ticket avoidance). Việc dùng chỉ số này đại diện cho tỷ lệ tự phục vụ là sai lệch construct và thiên lệch tự chọn mẫu (self-selection bias).
 - Giải pháp:
   1. Chuẩn hóa tên gọi chỉ số: Đổi tên thuộc tính nghiệp vụ thành `helpful_feedback_rate` (Tỷ lệ đánh giá câu trả lời hữu ích). Duy trì `self_service_rate` như một alias tương thích ngược (deprecated backward-compatible alias).
@@ -71,7 +84,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-18 — an toàn runbook, phân định quyền user/IT và sửa cú pháp lệnh (21/10/2026)
 
-- **FIXED LOCAL / Chờ review chuyên gia domain & CI**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Code & CI Verified, Domain Review Pending** — Mã & runbooks đã hợp nhất vào `main`, `tests/test_aud18_runbook_safety.py` PASS trên CI; còn chờ chuyên gia domain CNTT rà duyệt chính thức theo kế hoạch `TD-05`.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / Chờ review chuyên gia domain & CI**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Finding gốc: Một số runbook khuyến nghị thao tác quản trị quá mạnh cho người dùng cuối (High CPU hướng dẫn tắt SysMain/xóa cache update; email_send_receive_error hướng dẫn tắt antivirus; outlook_mailbox_quota hướng dẫn purge máy chủ; outlook_ost_corruption thiếu điều kiện đồng bộ webmail); đồng thời có lỗi cú pháp mất ký tự đầu lệnh (`slookup` thay vì `nslookup` trong `dns_dhcp_conflict.md`, `etsh` thay vì `netsh` trong `proxy_pac_bypass.md`).
 - Giải pháp:
   1. Chuẩn hóa cú pháp lệnh: Sửa triệt để các lệnh bị mất ký tự (`nslookup company.internal`, `nslookup google.com`, `netsh winhttp reset proxy`).
@@ -88,7 +102,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-19 — phân định tập holdout regression, khóa hash và rubric bằng chứng (21/10/2026)
 
-- **FIXED LOCAL / Chờ blinded test set độc lập**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Code & CI Verified, Blinded Review Pending (`TD-05`)** — Tập 60 câu **Frozen Regression Benchmark** gate PASS trên CI (`tests/test_rag_dataset.py`, `scripts/evaluate_rag.py`); bản nháp `data/evaluation/independent_30_cases.json` đang chờ khóa nhãn cuối và chấm mù độc lập (`TD-05`).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / Chờ blinded test set độc lập**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Finding gốc: Holdout 60 câu (`data/evaluation/rag_holdout.csv`) nằm trong repo và được evaluator/pytest chạy trực tiếp; `AI_USAGE_LOG` ghi nhận việc tinh chỉnh từ điển/từ khóa để đạt Hit@3 100%. Cột `required_evidence` hoàn toàn bị bỏ qua, không được evaluator chấm; thiếu provenance, annotator agreement và frozen split hash độc lập.
 - Giải pháp:
   1. Phân định rõ ranh giới kỹ thuật: Ban hành `data/evaluation/DATASET_CARD.md`, xác định tập 60 câu là **Frozen Fixed Regression Benchmark Gate Set** (bảo đảm không suy thoái các luồng xử lý sự cố CNTT đã biết trong 30 runbook), không phải blinded evaluation set đo lường tổng quát hóa độc lập.
@@ -100,7 +115,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-17 — chính sách mật khẩu thống nhất và cờ demo (21/10/2026)
 
-- **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (bao gồm PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Finding gốc: Bootstrap chấp nhận `len(INITIAL_ADMIN_PASSWORD) >= 8` lệch chuẩn với API (`>= 12`); `ALLOW_DEMO_CREDENTIALS` cho phép giữ demo accounts ở chế độ non-demo mà chưa có tài liệu và cảnh báo chặt chẽ.
 - Giải pháp: Khai báo hằng số dùng chung `MIN_PASSWORD_LENGTH = 12` trong `app/store.py`; nâng toàn bộ điều kiện kiểm tra bootstrap từ 8 lên 12 ký tự; cập nhật thông báo lỗi từ chối mật khẩu dưới 12 ký tự; bổ sung tài liệu `DEPLOYMENT.md` và `SDD.md` làm rõ cờ `ALLOW_DEMO_CREDENTIALS` chỉ dành cho môi trường thử nghiệm/staging; nâng cấp cảnh báo bảo mật khi cờ được bật ở chế độ non-demo.
 - Kiểm thử: `test_non_demo_startup_rejects_admin_password_under_twelve_chars` xác nhận từ chối mật khẩu 9 ký tự (`Adm1m@123`); `test_non_demo_startup_accepts_custom_admin_password_min_twelve_chars` xác nhận chấp nhận mật khẩu >= 12 ký tự. Toàn bộ test suite liên quan đến store và auth pass.
@@ -108,7 +124,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-16 — validate enum email provider và loại bỏ silent mock fallback (21/10/2026)
 
-- **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`; outbox email + validation provider + PostgreSQL 16 PASS trên CI (gửi email provider thật là tùy chọn ở môi trường demo).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Finding gốc: Typo `EMAIL_PROVIDER=smpt` báo `enabled=True, is_mock=False`, `dispatch_email` âm thầm append RAM và return `True`.
 - Giải pháp: Khai báo `_VALID_EMAIL_PROVIDERS = frozenset({"smtp", "resend", "brevo", "webhook", "console"})`. `resolve_email_provider()` ném `ValueError` khi tên provider không hợp lệ. `dispatch_email()` bắt lỗi cấu hình, ghi nhận `_last_send_error`, log lỗi và trả về `False`. Loại bỏ silent mock outbox fallback trong nhánh `else`.
 - Kiểm thử: `tests/test_aud16_provider_typo.py` với 9 test case trực tiếp gọi code sản phẩm (bắt typo, dispatch trả về False, outbox trống, startup validate, và non-regression cho toàn bộ 5 provider hợp lệ + fallback console). Cập nhật `tests/test_password_reset.py` kiểm tra cấu hình sai ném `ValueError` và trả về `False`. Nhóm kiểm thử 47/47 passed trong 24.27s.
@@ -116,7 +133,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-08 — cache KB giữa các process (21/10/2026)
 
-- **FIXED LOCAL / chờ PostgreSQL và deployment nhiều worker**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI (Single-worker PG/SQLite Verified)** — Đã hợp nhất vào `main`; `test_postgres_kb_changes_reach_independent_warm_reader` PASS trên PostgreSQL 16 CI. Giới hạn triển khai nhiều worker Uvicorn vẫn được giữ nguyên trong tài liệu vận hành.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chờ PostgreSQL và deployment nhiều worker**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Tái hiện **7 regression FAIL trước sửa**: process đọc độc lập đã warm không thấy edit/archive/reject/restore/delete/publish từ API process cha; cache nóng vẫn trả 200 khi truy vấn KB bị lỗi. Đây là hai process thật trên SQLite, không chỉ mock cache_clear.
 - Bỏ cache lâu dài của danh sách DB; mỗi retrieval đọc tập published hiện hành. Chỉ cache index chunk/tokenize theo tuple immutable đầy đủ title/source/category/tags/content, tối đa một snapshot. Giữ hook cache_clear hiện có để tương thích reindex/reload dictionary; không thêm schema/revision table/TTL/dịch vụ.
 - Sau sửa nhóm RAG/KB **29 passed, 1 skipped**, riêng 7 regression PASS sau khi đưa process fixture vào conftest dùng chung cho PG. Thêm 6 integration cases PostgreSQL cho CI; local chưa có DB.
@@ -126,7 +144,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-07 — reset mật khẩu nguyên tử và consume token đồng thời (21/10/2026)
 
-- **FIXED LOCAL / chờ PostgreSQL runtime**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, giữ các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh concurrency/rollback trên cả SQLite và PostgreSQL 16 trong CI.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chờ PostgreSQL runtime**, chưa commit/push/merge/deploy; cùng nhánh `fix/aud-01-frontend-boot`, giữ các sửa đổi trước.
 - Finding ban đầu là potential race; phiên này cả **8 regression FAIL trước sửa**, quan sát được hai reset/consume cùng thành công với một token, token đã used dù ghi password lỗi và link cấp đồng thời bị vô hiệu hóa ngoài ý muốn.
 - Gộp kiểm token, claim, ghi hash/epoch/force flag và thu hồi link còn lại vào một connection/transaction. SQLite `BEGIN IMMEDIATE` trước đọc; PostgreSQL khóa user `FOR UPDATE`, đọc lại token sau khóa. Claim dùng UPDATE có điều kiện used=0 và kiểm rowcount=1.
 - Cấp link và đổi mật khẩu trực tiếp dùng cùng thứ tự user trước token; thời điểm cấp/hết hạn link tính sau khóa. Lỗi ghi password hoặc thu hồi link còn lại rollback cả trạng thái token và tài khoản; API invalid-token/success không đổi contract.
@@ -136,7 +155,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-06 — thu hồi reset link khi thay đổi bảo mật tài khoản (21/10/2026)
 
-- **FIXED LOCAL / chưa commit/push/merge/deploy**, cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (SQLite + PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chưa commit/push/merge/deploy**, cùng nhánh `fix/aud-01-frontend-boot`, bảo toàn các sửa đổi trước.
 - Tái hiện trước sửa: 9 regression FAIL (self/Admin/store password change, hai đường đổi email, disable-enable, và rollback khi thu hồi lỗi), 3 ca giữ hành vi hợp lệ PASS. Regression token lịch sử bổ sung FAIL trước khi thêm guard mốc thời gian.
 - Thu hồi token chưa dùng trong cùng transaction với cập nhật mật khẩu; dùng chung cho self change, Admin reset và reset qua token. Đổi email thực sự hoặc chuyển trạng thái active/inactive cũng thu hồi trong transaction cập nhật profile. Tên hiển thị, email chỉ khác hoa/thường/khoảng trắng và trạng thái active không đổi không thu hồi nhầm.
 - Verify token đối chiếu `created_at` với `password_changed_at` để từ chối link chưa used có từ trước lần đổi mật khẩu đã lưu, kể cả dữ liệu tồn trước bản vá. Không thêm schema; token tài khoản khác không bị thu hồi, token mới sau thay đổi vẫn hoạt động một lần.
@@ -146,7 +166,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-05 — RAG phục vụ lại filesystem khi published rỗng (21/10/2026)
 
-- **FIXED LOCAL / chưa commit/push/merge/deploy**, nhánh `fix/aud-01-frontend-boot`; bảo toàn AUD-01/AUD-02/AUD-04/AUD-03.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (SQLite + PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chưa commit/push/merge/deploy**, nhánh `fix/aud-01-frontend-boot`; bảo toàn AUD-01/AUD-02/AUD-04/AUD-03.
 - Hai regression FAIL trước sửa: archive qua API tới tài liệu published cuối cùng nhưng RAG vẫn grounded từ file gốc; giả lập lỗi truy vấn kho KB vẫn trả 200 từ filesystem.
 - Loader mặc định chỉ dùng tài liệu published trong DB, kể cả danh sách rỗng; bỏ fallback tự động sang file gốc/runtime. Lỗi đọc kho phát sinh `KnowledgeBaseUnavailableError`; API RAG trả 503 chung trước khi lưu chat. Exception không được cache nên đọc lại được khi DB phục hồi.
 - Regression sau sửa PASS: KB user rỗng, archived detail 404, RAG không matches/sources; publish lại dùng nội dung mới trong DB; lỗi KB không lộ thông tin giả lập, không ghi hội thoại và phục hồi không clear cache thủ công. Nhánh override thư mục phục vụ fixture vẫn hoạt động qua test ingest hiện có.
@@ -156,7 +177,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-03 — dependency advisories (21/10/2026)
 
-- **FIXED LOCAL / chờ CI Linux, PostgreSQL và Docker**, chưa commit/push/merge/deploy; nhánh `fix/aud-01-frontend-boot`, giữ AUD-01/AUD-02/AUD-04.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`; job `dependency-audit` chạy `pip-audit==2.10.1` trên cả `ubuntu-latest` và `windows-latest` trong `.github/workflows/ci.yml`.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chờ CI Linux, PostgreSQL và Docker**, chưa commit/push/merge/deploy; nhánh `fix/aud-01-frontend-boot`, giữ AUD-01/AUD-02/AUD-04.
 - Nâng FastAPI 0.115.0 → 0.156.8, Starlette resolve 0.38.6 → pin 1.9.0, python-multipart 0.0.9 → 0.0.32, PyJWT 2.9.0 → 2.15.1, pytest 8.3.3 → 9.1.1. PyPI/advisory hiện tại cho thấy chỉ dùng các bản vá multipart/Starlette năm 2024 vẫn để lại advisory mới.
 - `requirements.in` quản lý dependency trực tiếp; `requirements.txt` được uv 0.13.4 sinh universal cho Python >=3.11, 39 package/version, gồm marker nền tảng và SHA-256. Docker/CI dùng `--require-hashes`; thêm CI pip-audit 2.10.1 trên Windows/Linux, upload JSON kể cả khi scan thất bại, không ignore advisory.
 - Pip-audit baseline Windows ghi 51 advisory records (có alias) trong 4 package; không diễn giải thành 51 lỗ hổng khai thác được. Bản mới: Windows 37 package và tập gộp mọi version trong lock 39 package đều **0 advisory**, không package skip. SBOM CycloneDX cho Windows được lưu trong outputs. Scan không bao gồm OS/base image hoặc lỗ hổng chưa công bố.
@@ -167,7 +189,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-04 — Docker build context (21/10/2026)
 
-- **IMPLEMENTED LOCAL / chờ xác minh Docker**, chưa commit/push/merge/deploy, cùng nhánh `fix/aud-01-frontend-boot`; bảo toàn AUD-01/AUD-02.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`; CI chạy cả `tests/test_docker_context.py` và bước `docker build -t helpdesk-rag:${{ github.sha }} .` trên `ubuntu-latest`.
+- *(Ghi chú lịch sử 21/10/2026)* **IMPLEMENTED LOCAL / chờ xác minh Docker**, chưa commit/push/merge/deploy, cùng nhánh `fix/aud-01-frontend-boot`; bảo toàn AUD-01/AUD-02.
 - `COPY . .` trước sửa có thể đưa `.env` không track vào image vì `.dockerignore` không loại. Thêm `**/.env` và `**/.env.*`, gồm cả ví dụ và cấu hình ở thư mục con; mở rộng loại SQLite local, runtime và log. Giữ tài nguyên KB mặc định/dictionary cần thiết.
 - Thêm `tests/test_docker_context.py`: Docker BuildKit thực, context tạm chứa sentinel giả, `FROM scratch` + `COPY . /`, xuất filesystem để kiểm tra secret/runtime bị loại và tài nguyên cần thiết còn nguyên. Pytest mặc định trong CI tự thu thập test này; test không đọc secret thật và không cần pull base image.
 - Ruff và `git diff --check` PASS. Local Docker test **1 skipped** vì không có Docker CLI; chưa chứng minh bằng build/image thực, chưa chạy CI patch mới. Issue chưa đạt gate đóng hoàn toàn; cần chạy test trên máy có Docker/CI rồi build Dockerfile ứng dụng hiện có.
@@ -175,7 +198,8 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-02 — Knowledge Base path containment (21/10/2026)
 
-- **FIXED LOCAL / chưa commit, push, merge hoặc deploy**, trên nhánh `fix/aud-01-frontend-boot`; giữ nguyên sửa đổi AUD-01.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh trên Linux/PostgreSQL 16 trong CI.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chưa commit, push, merge hoặc deploy**, trên nhánh `fix/aud-01-frontend-boot`; giữ nguyên sửa đổi AUD-01.
 - Tái hiện trước sửa: User gọi GET knowledge với đường dẫn tuyệt đối Windows mã hóa URL, đọc được marker giả ngoài KB (HTTP 200); regression FAIL.
 - Sửa fallback đọc file: chỉ nhận tên Markdown theo allow-list hiện dùng khi quản lý nguồn KB; resolve đường dẫn và chỉ đọc khi parent trùng thư mục KB đã resolve. Nhánh đọc ID/slug từ DB và phân quyền giữ nguyên.
 - Regression kiểm tra absolute Windows/POSIX, drive-relative, UNC, traversal, encoded separators, double encoding và alternate data stream; tên runbook hợp lệ vẫn trả 200. Có test symlink escape cho môi trường hỗ trợ symlink.
@@ -184,36 +208,51 @@ Xem `docs/REVIEW_FIXES_2026-10-29.md` và output gốc: bảo toàn DB runbook k
 
 ### Theo dõi audit AUD-01 — frontend script boot (21/10/2026)
 
-- **FIXED LOCAL / chưa commit, merge hoặc deploy**, trên nhánh `fix/aud-01-frontend-boot`, baseline `811fe81e6599b25d0e0bd828c7805720c95a627a`.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`; kiểm tra qua `node --test tests/test_*.js` trong CI và real-browser Chrome E2E ngày `05/12/2026` (`docs/verification/2026-12-05/`).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chưa commit, merge hoặc deploy**, trên nhánh `fix/aud-01-frontend-boot`, baseline `811fe81e6599b25d0e0bd828c7805720c95a627a`.
 - Nguyên nhân: classic scripts khai báo function global trùng với const wrapper trong `app.js` (`renderRunbook`, editor/admin/notifications). Hai function wrapper KB còn có thể ghi đè export qua `window` khi đổi thứ tự nạp.
 - Sửa tối thiểu: đóng scope triển khai của bốn module bằng IIFE, giữ public API qua `window`; dùng lexical wrapper cho hai hàm KB trong `app.js`; nạp module trước app và đổi asset version.
 - Regression `node tests/test_frontend_boot.js`: FAIL với baseline (`renderRunbook already declared`), PASS với bản sửa; kiểm nguyên script graph từ HTML, login và session restore ba vai trò, renderer, editor và notifications. Đã thêm vào CI; chưa chạy GitHub Actions trên bản sửa chưa push.
 - Chrome 155 + frontend thật + FastAPI TestClient/SQLite cách ly qua route interception: ba vai trò PASS login, reload/session restore, RAG Markdown; Agent/Admin PASS editor create; Admin PASS users/notifications. Không phải phép thử HTTP socket/proxy/cloud hoặc kiểm thử E2E toàn bộ sản phẩm.
 - Kiểm tra local: bốn runner Node, JS syntax, Ruff, RAG evaluation PASS; pytest **91 passed, 5 PostgreSQL skipped**, 74.79s. PostgreSQL/Docker local NOT RUN. TD-03 về E2E toàn hệ thống vẫn mở.
 
+### Bảng tổng hợp Nợ kỹ thuật (`TD-01`–`TD-11`, Cập nhật 05/12/2026)
+
 | ID | Ưu tiên | Rủi ro / giới hạn | Điều kiện đóng | Trạng thái |
 |---|---|---|---|---|
-| TD-01 | P1 | Chưa có staging/deploy, HTTPS termination, rate limit, backup/restore hoặc giám sát uptime | Triển khai môi trường thử nghiệm an toàn, có runbook khôi phục và minh chứng | **Đã hoàn thành 95%** (Đã deploy Render Cloud HTTPS, cấu hình Neon PostgreSQL, chuyển rate limit sang CSDL lưu vết) |
-| TD-02 | P1 | Chưa có người dùng thật, phỏng vấn, SUS, xác nhận pain point hay ground truth IT | Có đồng ý tham gia, dữ liệu ẩn danh, protocol và kết quả thật được GVHD duyệt | Đang mở (Chuẩn bị theo kế hoạch thực nghiệm) |
-| TD-03 | P1 | Chưa có browser E2E và khả năng tiếp cận UI chỉ được kiểm bằng code/test API | Chọn runner trình duyệt, thêm smoke tests các vai trò và luồng chính | Đang mở |
-| TD-04 | P1 | Chưa có reset mật khẩu, role/account-change audit, token refresh/revocation; khóa hoặc đổi quyền được API áp dụng ở request tiếp theo nhưng chưa có UX phiên hết hạn | Thiết kế vòng đời tài khoản/token, audit thay đổi và kiểm thử UX/session invalidation | **Đang mở / In Progress (AUD-15/21)** (Đã có thu hồi token tức thì qua session_epoch và test_session_lifecycle.py tại AUD-15; mở lại theo AUD-21 do còn thiếu audit log tập trung cho account changes và UX thông báo phiên hết hạn mượt mà) |
-| TD-05 | P2 | RAG là BM25 lexical baseline; bộ synonym/tập 30 câu nhỏ, dễ thiên lệch từ khóa | Chuyên gia duyệt KB/ground truth; đánh giá paraphrase, typo, out-of-scope và câu trả lời có rubric | **Đang mở / In Progress (AUD-19/21)** (Đã khóa tập 60 câu holdout làm Frozen Regression Benchmark Gate Set trong CI tại AUD-19; mở lại theo AUD-21 do chưa phải blinded evaluation set độc lập có chuyên gia ngoài phê duyệt) |
-| TD-06 | P2 | SLA theo giờ lịch; đổi ưu tiên tính lại hạn từ lúc sửa, chưa có lịch làm việc/holiday | Chốt business rule với stakeholder và bổ sung lịch làm việc nếu cần | Đang mở |
-| TD-07 | P2 | PostgreSQL Compose và SQLite local đã hỗ trợ lưu bền vững, nhưng chưa có migration dữ liệu, backup/restore, KB versioning/rollback hay quy trình review nội dung | Định nghĩa quản trị nội dung, migration/backup/version và quyền phê duyệt trước pilot | **Đã hoàn thành 50%** (Đã có KB versioning và luồng review phê duyệt) |
-| TD-08 | P2 | CI chỉ cấu hình lint/test/retrieval/Docker build; chưa có workflow deploy hoặc run thành công được xác nhận | Repository/runner thật có pipeline run, artifact và staging approval | **Đã hoàn thành 80%** (Docker build & Render auto-deploy trên GitHub main) |
-| TD-09 | P3 | Chưa có test tải 50 RPS; con số trong NFR vẫn là mục tiêu chưa đo | Benchmark với cấu hình/phương pháp được duyệt và báo cáo error rate/latency | **Đang mở / Reopened (AUD-21)** (Script `scripts/benchmark_load.py` dùng TestClient in-memory không phản ánh độ trễ/concurrency qua mạng thật; RAG BM25 chỉ đạt 35 RPS < 50 RPS; cần benchmark multi-client qua HTTP server thật) |
-| TD-10 | P2 | CI có static source lint nhóm `S`, chưa có dependency/image vulnerability audit | Bổ sung scanner, xử lý findings và giữ report theo run CI | Đang mở |
-| TD-11 | P1 | Attachment chỉ allow-list và giới hạn dung lượng; chưa quét virus, quota tổng, retention hay sao lưu tệp | Chọn malware scanner, chính sách dữ liệu/retention và kiểm thử khôi phục trước pilot dữ liệu thật | Đang mở |
+| TD-01 | P1 | Chưa có staging/deploy, HTTPS termination, rate limit, backup/restore hoặc giám sát uptime | Triển khai môi trường thử nghiệm an toàn, có runbook khôi phục và minh chứng | **Đã hoàn thành 95%** (Render Cloud HTTPS + Neon PostgreSQL + DB-backed rate limiting + hướng dẫn vận hành `DEPLOYMENT.md` đã chạy thực tế; backup/uptime SLA quản lý phụ thuộc gói hạ tầng trả phí) |
+| TD-02 | P1 | Chưa có người dùng thật, phỏng vấn, SUS, xác nhận pain point hay ground truth IT | Có đồng ý tham gia, dữ liệu ẩn danh, protocol và kết quả thật được GVHD duyệt | **Đang mở (Open)** — Chưa có người tham gia thật, phỏng vấn hay điểm SUS; giao thức 5 tác vụ & biểu mẫu ẩn danh đã sẵn sàng tại [`KE_HOACH_THUC_NGHIEM.md`](KE_HOACH_THUC_NGHIEM.md) Mục 4–5 |
+| TD-03 | P1 | Chưa có browser E2E và khả năng tiếp cận UI chỉ được kiểm bằng code/test API | Chọn runner trình duyệt, thêm smoke tests các vai trò và luồng chính | **Đã đóng cục bộ (Closed locally 05/12/2026)** — Đã hoàn tất kiểm thử trình duyệt thật Chrome CDP trên cả 3 vai trò (`user`, `agent`, `admin`), 14/14 bước PASS (`0` console/page/5xx/dialog) qua [`scripts/e2e_browser_verify.py`](../scripts/e2e_browser_verify.py) và [`tests/test_e2e_browser.py`](../tests/test_e2e_browser.py), lưu bằng chứng tại [`docs/verification/2026-12-05/`](verification/2026-12-05/README.md); Render Live kiểm tra an toàn read-only |
+| TD-04 | P1 | Chưa có reset mật khẩu, role/account-change audit, token refresh/revocation; khóa hoặc đổi quyền được API áp dụng ở request tiếp theo nhưng chưa có UX phiên hết hạn | Thiết kế vòng đời tài khoản/token, audit thay đổi và kiểm thử UX/session invalidation | **Đã đóng (Closed 05/12/2026)** — Đã bổ sung bảng `account_audit_logs` (SQLite + PostgreSQL), API `GET /admin/account-audit-logs` + giao diện Admin (`#accountAuditLogList`), và UX `401` phiên hết hạn mượt mà (`app/static/app.js`, `app/static/i18n.js`, `app/static/modules/*`), xác minh bởi [`tests/test_td04_account_audit.py`](../tests/test_td04_account_audit.py), [`tests/test_session_expired_ui.js`](../tests/test_session_expired_ui.js), [`tests/test_admin_audit_ui.js`](../tests/test_admin_audit_ui.js) và E2E trình duyệt thật |
+| TD-05 | P2 | RAG là BM25 lexical baseline; bộ synonym/tập 30 câu nhỏ, dễ thiên lệch từ khóa | Chuyên gia duyệt KB/ground truth; đánh giá paraphrase, typo, out-of-scope và câu trả lời có rubric | **Đang mở (Open — AUD-19/21)** — Tập 60 câu holdout đã khóa làm **Frozen Regression Benchmark** Gate Set trong CI; bản nháp `data/evaluation/independent_30_cases.json` đã rà soát tại [`AUDIT_SUMMARY.md`](verification/2026-12-04/independent-30-precheck/AUDIT_SUMMARY.md), đang chờ khóa nhãn cuối, chấm mù (`Faithfulness`/`Actionability`/`Safety`) và chuyên gia IT duyệt 27/30 runbook |
+| TD-06 | P2 | SLA theo giờ lịch; đổi ưu tiên tính lại hạn từ lúc sửa, chưa có lịch làm việc/holiday | Chốt business rule với stakeholder và bổ sung lịch làm việc nếu cần | **Đang mở (Open)** — SLA hiện tính theo giờ lịch (calendar hours); chưa có lịch làm việc hành chính hay ngày nghỉ lễ |
+| TD-07 | P2 | PostgreSQL Compose và SQLite local đã hỗ trợ lưu bền vững, nhưng chưa có migration dữ liệu, backup/restore, KB versioning/rollback hay quy trình review nội dung | Định nghĩa quản trị nội dung, migration/backup/version và quyền phê duyệt trước pilot | **Đã hoàn thành phần lớn (75% — Phần hạ tầng còn mở)** — Đã triển khai đầy đủ KB versioning/rollback/review 2 lớp, schema migration idempotent (SQLite/PostgreSQL) và tài liệu vận hành trong [`DEPLOYMENT.md`](DEPLOYMENT.md); phần còn lại là scheduled backup/restore tự động trên gói DB trả phí |
+| TD-08 | P2 | CI chỉ cấu hình lint/test/retrieval/Docker build; chưa có workflow deploy hoặc run thành công được xác nhận | Repository/runner thật có pipeline run, artifact và staging approval | **Đã hoàn thành 95% (CI/CD hoạt động trên `main`)** — [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy tự động đầy đủ `pip-audit`, `ruff`, `node --test`, `pytest` + PostgreSQL 16, RAG gate, `docker build` và Render auto-deploy trên `main`; phần mở rộng tùy chọn là staging approval gate riêng cho production trả phí |
+| TD-09 | P3 | Chưa có test tải 50 RPS; con số trong NFR vẫn là mục tiêu chưa đo | Benchmark với cấu hình/phương pháp được duyệt và báo cáo error rate/latency | **Đang mở / Reopened (AUD-21)** — Chưa có bài kiểm thử tải 50 RPS qua mạng thật (`scripts/benchmark_load.py` dùng `TestClient` in-memory không phản ánh độ trễ/concurrency qua mạng thật; RAG BM25 chỉ đạt 35 RPS < 50 RPS) |
+| TD-10 | P2 | CI có static source lint nhóm `S`, chưa có dependency/image vulnerability audit | Bổ sung scanner, xử lý findings và giữ report theo run CI | **Đã đóng phần dependency audit (`AUD-03`, CI hoạt động)** — `pip-audit==2.10.1` chạy trên `ubuntu-latest` + `windows-latest` kèm [`scripts/scan_secrets.py`](../scripts/scan_secrets.py) trong CI; phần tùy chọn còn mở là quét CVE tầng OS/base image Docker (Trivy/Grype) |
+| TD-11 | P1 | Attachment chỉ allow-list và giới hạn dung lượng; chưa quét virus, quota tổng, retention hay sao lưu tệp | Chọn malware scanner, chính sách dữ liệu/retention và kiểm thử khôi phục trước pilot dữ liệu thật | **Đang mở (Open)** — Đã áp dụng allow-list, kiểm tra magic bytes và giới hạn 10 MiB; chưa có malware/virus scanner (ClamAV), quota dung lượng tổng, chính sách retention hay persistent disk trên Render (`AUD-09`) |
+
+### Theo dõi Issue #17 — Loại bỏ truy vấn N+1 trong `list_tickets()` và tối ưu đường đọc an toàn (Cập nhật 05/12/2026)
+
+- **Trạng thái hiện tại: Fixed locally / Chờ người dùng phê duyệt push lên `main`, Render deploy và đo đối chiếu độ trễ Render Live sau deploy.**
+- **Bối cảnh & Baseline trước sửa:** PR #18 (`psycopg_pool`) đã loại bỏ chi phí handshake TCP/TLS/SCRAM lặp lại (giảm `/health` trên Render ~51% từ `~2,235–2,260 ms` xuống `1,098.45 ms`). Tuy nhiên, phép đo độc lập ngày `04/12/2026` ([`docs/verification/2026-12-04/README.md`](verification/2026-12-04/README.md)) ghi nhận `GET /tickets` với 10 ticket vẫn có `p50 = 6,067.62 ms` (`p95 = 6,450.95 ms`) do `list_tickets()` gọi `_ticket_dict()` phát sinh `1 + 2N` truy vấn SQL tuần tự (24 câu SQL cho 10 ticket).
+- **Bản sửa cục bộ (`05/12/2026`):**
+  1. Bổ sung `_tickets_with_relations()` trong `app/store.py`: tải hàng loạt `comments` và `ticket_attachments` bằng `ANY(?::int[])` trên PostgreSQL và `IN (...)` phân mảnh theo lô trên SQLite, đưa `list_tickets()` về tối đa **`<= 3` câu SQL** (hoặc `1` câu khi rỗng) bất kể `N`, giữ nguyên 100% chữ ký hàm, bộ lọc, thứ tự `ORDER BY updated_at DESC, id DESC` và cấu trúc payload.
+  2. Gộp 3 câu `SELECT COUNT(*)` trong `get_user_activity()` thành **1 câu SQL duy nhất**.
+  3. Kiểm chứng qua bộ hồi quy [`tests/test_issue17_batch_tickets.py`](../tests/test_issue17_batch_tickets.py) và bổ sung test PostgreSQL trong `tests/test_postgres.py`.
+- **Bước tiếp theo sau phê duyệt:** Sau khi người dùng duyệt push lên `origin/main` và Render triển khai bản mới, thực hiện đo đối chiếu `GET /tickets` trên Render Live với cùng kịch bản `benchmark_render_tickets.py` để xác nhận mức cải thiện thực tế trên Neon/Render.
 
 
 ### Theo dõi audit AUD-09 — Render attachment persistence (21/10/2026)
 
-**IMPLEMENTED LOCAL / CLOUD VERIFICATION PENDING**, chưa commit/push/deploy. Blueprint chuyển từ Free sang starter với disk 1 GB `/app/runtime`, storage và SQLite fallback cùng mount, một instance. Metadata vẫn Neon; có runbook sao lưu trước redeploy, migration UUID/checksum, quyền non-root, restart/redeploy, backup/restore và rollback giữ disk. Cấu hình áp dụng sẽ có phí; chưa tạo tài nguyên. Chưa có bằng chứng Render thực, chưa đóng hoàn toàn AUD-09; AUD-11 và TD-11 vẫn mở.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Still Open (Cloud Paid Infrastructure)** — Gói Render Free đang dùng chưa có persistent disk; nâng cấp sang Render Starter 1 GB persistent disk (`/app/runtime`) yêu cầu gói trả phí và xác minh cloud sau nâng cấp.
+- *(Ghi chú lịch sử 21/10/2026)* **IMPLEMENTED LOCAL / CLOUD VERIFICATION PENDING**, chưa commit/push/deploy. Blueprint chuyển từ Free sang starter với disk 1 GB `/app/runtime`, storage và SQLite fallback cùng mount, một instance. Metadata vẫn Neon; có runbook sao lưu trước redeploy, migration UUID/checksum, quyền non-root, restart/redeploy, backup/restore và rollback giữ disk. Cấu hình áp dụng sẽ có phí; chưa tạo tài nguyên. Chưa có bằng chứng Render thực, chưa đóng hoàn toàn AUD-09; AUD-11 và TD-11 vẫn mở.
 
 
 ### Theo dõi audit AUD-10 — I/O trong async handler (21/10/2026)
 
-**FIXED LOCAL / chờ staging**, chưa commit/push/deploy. Chuyển router đồng bộ
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_event_loop.py`).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / chờ staging**, chưa commit/push/deploy. Chuyển router đồng bộ
 sang `def` để FastAPI offload; current_user đồng bộ, async KB upload offload
 DB/file; attachment dùng file handle trong worker; cleanup rate limit offload.
 Tái hiện ca HTTP RAG trước sửa bị health timeout; sau sửa 7 ca concurrency PASS.
@@ -224,7 +263,8 @@ Chi tiết kết quả suite và bằng chứng được lưu trong báo cáo ph
 
 ### Theo dõi audit AUD-11 — KB file/DB consistency (21/10/2026)
 
-**FIXED LOCAL / PostgreSQL và migration thực còn chờ**, chưa commit/push/deploy.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (SQLite + PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / PostgreSQL và migration thực còn chờ**, chưa commit/push/deploy.
 Multipart import chỉ ghi DB, cùng transaction version với editor; không ghi
 image hay file runtime, không nuốt lỗi DB. Author/reviewer lấy Admin thực,
 is_builtin=false; unique slug xử lý duplicate/concurrent upload thành 409.
@@ -237,7 +277,8 @@ chạy local. Không tự sửa provenance lịch sử hay migration dữ liệu
 
 ### Theo dõi audit AUD-12 — emergency UI contract (21/10/2026)
 
-**FIXED LOCAL / CI chưa chạy**, chưa commit/push/deploy. Sửa result.ticket.id;
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`, xác minh qua `node --test tests/test_emergency.js` trên CI và bước `U5` trong Chrome E2E (`docs/verification/2026-12-05/`).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / CI chưa chạy**, chưa commit/push/deploy. Sửa result.ticket.id;
 chỉ xác nhận tạo ticket, ghi delivery/nhân viên tiếp nhận chưa được xác nhận.
 Bỏ lời SOC tự động khỏi payload, nhãn VPN/AD/SOC/live-response chưa chứng minh;
 thay bằng chức năng KB/ticket. Receipt không tự biến mất, submit lặp bị chặn,
@@ -249,7 +290,8 @@ không coi AUD-13/16/18 đã đóng và không kiểm provider/triển khai th�
 
 ### Theo dõi audit AUD-13 — escalation và durable notification (21/10/2026)
 
-**IMPLEMENTED LOCAL / PostgreSQL, CI và provider staging còn chờ**, chưa
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_notification_outbox.py` + PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **IMPLEMENTED LOCAL / PostgreSQL, CI và provider staging còn chờ**, chưa
 commit/push/deploy. Create và escalate enqueue event + hai channel rows cùng
 transaction ticket; serialize status transition tránh hai escalation hợp lệ
 đồng thời. Worker lease/token fence, budget 3, backoff, terminal status và admin
@@ -265,7 +307,8 @@ AUD-16/email và race khác của AUD-23 vẫn mở; không tự backfill lịch
 
 ### Theo dõi audit AUD-14 — phân công sau hoàn tất (21/10/2026)
 
-**FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/deploy. Policy khóa
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_assignment_policy.py`, `tests/test_assignment_policy.js`, PostgreSQL 16).
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/deploy. Policy khóa
 assignment ở resolved/closed để giữ assignee dùng cho KPI; reopen in_progress
 cho phép giao lại, không thêm resolved_by hoặc sửa dữ liệu lịch sử. Invariant
 được kiểm dưới SQLite writer lock/PG ticket row lock, trước UPDATE và audit;
@@ -277,7 +320,8 @@ giữ nguyên; không tuyên bố đã giải quyết các race khác thuộc AU
 
 ### Theo dõi audit AUD-15 — logout và JWT resurrection (21/10/2026)
 
-**FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/deploy. JWT gắn nonce
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_session_lifecycle.py`, `tests/test_logout.js`, PostgreSQL 16); phần UX `401` & audit log tài khoản mở rộng thuộc `TD-04` cũng đã hoàn thành cục bộ ngày `05/12/2026`.
+- *(Ghi chú lịch sử 21/10/2026)* **FIXED LOCAL / PostgreSQL và CI chờ**, chưa commit/push/deploy. JWT gắn nonce
 session_epoch lưu users; logout CAS thu hồi mọi token thuộc epoch xác thực,
 đổi active/role/password rotate cùng transaction, không hồi sinh token khi trả
 giá trị cũ. Migration idempotent, nonce tài khoản mới khác nhau; không nới hỗ
@@ -290,7 +334,8 @@ hoạch key rotation để không làm JWT đã thu hồi hợp lệ lại.
 
 ### AUD-23 — CSAT/FSM/versioning concurrency (22/10/2026)
 
-**FIXED LOCAL; PostgreSQL/CI/staging pending**. Không coi finding đóng production.
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_aud23_concurrency.py`, `tests/test_status_concurrency.js`, PostgreSQL 16).
+- *(Ghi chú lịch sử 22/10/2026)* **FIXED LOCAL; PostgreSQL/CI/staging pending**. Không coi finding đóng production.
 Baseline HEAD 811fe81, nhánh fix/aud-01-frontend-boot đã có AUD01–22 chưa commit.
 Tái hiện 8 failure trên snapshot trước phiên: CSAT double acceptance, comment
 undo resolution, KB lost partial fields/history stale, duplicate version được
@@ -302,7 +347,8 @@ Migration duplicate dừng và yêu cầu owner đối chiếu, không sửa d�
 
 ### AUD-24 — Reset tự trim mật khẩu (22/10/2026)
 
-**FIXED LOCAL; CI/staging pending**. ResetPasswordRequest validator trước sửa
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main` và xác minh qua CI (`tests/test_aud24_password_roundtrip.py`).
+- *(Ghi chú lịch sử 22/10/2026)* **FIXED LOCAL; CI/staging pending**. ResetPasswordRequest validator trước sửa
 áp dụng strip cho cả token và new_password, làm đổi credential và kiểm length
 trên chuỗi đã cắt. Validator nay chỉ trim token; mật khẩu giữ nguyên như các
 luồng create/change/admin-reset/login. Regression baseline 7 FAIL/13 PASS gồm
@@ -312,7 +358,8 @@ sang accessibility/i18n polish hay các gate PostgreSQL/cloud của issue trư�
 
 ### AUD-16 bổ sung sau review 3 tầng (22/10/2026)
 
-Enum-only fix trước chưa đóng đủ finding: 4 acceptance probes còn FAIL. Đã bổ sung
+- **Trạng thái hiện tại (Cập nhật 05/12/2026): Closed in Code & CI** — Đã hợp nhất vào `main`; `tests/test_email_delivery.py` và các ca PostgreSQL 16 tương ứng PASS trên CI (gửi email provider thật là tùy chọn ở môi trường demo).
+- *(Ghi chú lịch sử 22/10/2026)* Enum-only fix trước chưa đóng đủ finding: 4 acceptance probes còn FAIL. Đã bổ sung
 invitation one-use không password, email_deliveries hash-only + worker/lease/retry/
 status bền vững, transaction account/job/token và fail-closed non-demo config.
 **IMPLEMENTED LOCAL; PG/provider staging/CI pending**. Response/mock status không

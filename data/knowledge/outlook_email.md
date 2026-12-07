@@ -19,3 +19,9 @@
 - Toàn bộ hộp thư ngừng đồng bộ nhiều giờ liên tục và hiển thị lỗi kết nối máy chủ Exchange.
 - Chế độ lưu đệm Cached Exchange Mode bị lỗi chỉ mục nặng, cần IT tạo lại profile hoặc cấu hình lại tệp dữ liệu OST.
 - Cần hỗ trợ cập nhật phiên bản Microsoft Office / Outlook lên bản vá mới nhất từ bộ cài chuẩn của công ty.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

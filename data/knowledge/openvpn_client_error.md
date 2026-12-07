@@ -20,3 +20,9 @@
 - **Người dùng không thuộc diện cấp VPN:** Thông báo chính sách VPN chỉ áp dụng cho bộ phận Lễ tân và IT; chuyển ticket yêu cầu phê duyệt từ cấp quản lý.
 - **Chứng chỉ TLS / File cấu hình .ovpn hết hạn:** Cần IT Quản trị cấp lại bộ tệp cấu hình mới kèm client certificate hợp lệ.
 - **Sự cố máy chủ OpenVPN Server nội bộ:** Nếu nhiều nhân sự trong bộ phận IT / Lễ tân cùng mất kết nối đến server nội bộ, chuyển thẳng cho IT Hạ tầng kiểm tra Gateway VPN.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý lỗi kết nối và chứng chỉ OpenVPN Client (Chính sách Lễ tân & IT)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

@@ -19,3 +19,9 @@
 - Toàn bộ nhân viên trong văn phòng đều không thể scan tài liệu về máy tính hoặc scan về ổ đĩa mạng NAS.
 - Máy photocopy đời cũ chỉ hỗ trợ giao thức SMBv1 (đã bị Windows 10/11 tắt mặc định vì lý do an ninh mạng), cần IT thẩm định và cấu hình giải pháp chuyển tiếp an toàn.
 - Cần quản trị viên IT cấp tài khoản chuyên dụng dùng riêng cho chức năng quét tài liệu mạng trên máy chủ NAS.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý lỗi scan từ máy photocopy về thư mục SMB trên máy tính và NAS" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

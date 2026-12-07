@@ -17,3 +17,9 @@
 - Nhân viên bị mất điện thoại, hỏng điện thoại hoặc đổi máy mới và không thể tự đăng nhập để chuyển Authenticator (Recovery through IT).
 - Cần quản trị viên IT đăng nhập cổng Microsoft 365 Admin Center để đặt lại (reset) phương thức xác thực đa yếu tố MFA cho tài khoản.
 - Tài khoản nghi ngờ bị tấn công dò quét mật khẩu từ bên ngoài, cần đội an toàn thông tin khóa tài khoản khẩn cấp để rà soát.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xác thực đa yếu tố (MFA) trên Microsoft Teams và Microsoft 365" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

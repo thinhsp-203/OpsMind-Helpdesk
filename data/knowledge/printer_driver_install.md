@@ -22,3 +22,9 @@
 - Windows yêu cầu mật khẩu Quản trị viên (Admin credentials) để cho phép cài đặt driver vào hệ thống.
 - Các dòng máy in photocopy đa chức năng chuyên dụng (Ricoh, Toshiba, Xerox) yêu cầu bộ cài driver chuẩn PCL6/PostScript và mã xác thực hạch toán in ấn (User Code / Department Code).
 - Cần IT hỗ trợ triển khai kết nối máy in tự động thông qua chính sách Group Policy (GPO) hoặc Print Server của công ty.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

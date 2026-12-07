@@ -19,3 +19,9 @@
 - Lỗi kết nối máy chủ mail xảy ra đồng loạt với nhiều nhân sự trong cùng phòng ban (nghi ngờ sự cố máy chủ Exchange / Mail Server).
 - Cần kỹ thuật viên IT kiểm tra lại thông số cấu hình cổng kết nối SSL/TLS (IMAP/SMTP/Exchange) và cấu hình tài khoản người dùng trên hệ thống.
 - Hộp thư bị khóa gửi do nghi ngờ gửi spam hoặc bị chặn bởi bộ lọc tường lửa công ty.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

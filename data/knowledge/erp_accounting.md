@@ -17,3 +17,9 @@
 - Dịch vụ máy chủ cơ sở dữ liệu (SQL Server Database Service) trên máy chủ trung tâm bị treo hoặc mất nguồn điện.
 - Nhân sự mới chuyển phòng ban hoặc tiếp nhận công việc mới cần cấp quyền truy cập phân hệ ERP/kế toán tương ứng (cần có xác nhận phê duyệt từ Kế toán trưởng).
 - Cần đội ngũ kỹ thuật IT và chuyên viên hỗ trợ phần mềm (Support ERP) can thiệp khôi phục dữ liệu từ bản sao lưu (Backup) gần nhất.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

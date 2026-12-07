@@ -38,3 +38,9 @@
 - Đã chạy lệnh `ipconfig /renew` nhưng vẫn liên tục bị báo lỗi xung đột IP (do có thiết bị trong mạng đang bị đặt IP tĩnh trùng với dải IP động của DHCP).
 - Cần quản trị viên IT đăng nhập vào Router / Switch mạng công ty để kiểm tra bảng ARP và cô lập thiết bị đang gây xung đột IP.
 - Máy chủ DNS nội bộ của công ty gặp sự cố không thể phân giải tên miền nội bộ cho toàn bộ văn phòng.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

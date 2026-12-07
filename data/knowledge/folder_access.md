@@ -26,3 +26,9 @@
     2. Mức quyền cần thiết: Chỉ đọc (Read-only) hay Đọc & Ghi (Read/Write).
     3. Xác nhận phê duyệt từ Quản lý phòng ban hoặc chủ sở hữu dữ liệu (owner approval / quản lý phê duyệt).
 - **Sự cố máy chủ NAS / File Server:** Nếu toàn bộ phòng ban không thể truy cập ổ đĩa mạng chung, IT sẽ kiểm tra dịch vụ lưu trữ mạng NAS và hạ tầng chia sẻ file.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Quy trình cấp quyền và truy cập thư mục dùng chung trên mạng (NAS)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

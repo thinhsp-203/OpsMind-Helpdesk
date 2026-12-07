@@ -17,3 +17,9 @@
 - Toàn bộ các cổng USB trên máy tính đều bị mất nguồn và không nhận bất kỳ thiết bị nào (nghi ngờ hỏng chip cầu nam hoặc lỗi bo mạch chủ).
 - USB token chữ ký số chuyên dụng không nhận driver middleware dù đã cắm đúng cổng (cần IT cài đặt phần mềm ký số bản quyền).
 - Cổng USB bị gãy chân tiếp xúc vật lý hoặc có mùi khét, chạm chập điện.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

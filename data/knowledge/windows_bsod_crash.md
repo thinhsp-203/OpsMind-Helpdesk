@@ -17,3 +17,9 @@
 - Máy tính bị lỗi màn hình xanh liên tục theo vòng lặp, không thể vào được màn hình đăng nhập Windows.
 - Lỗi xuất hiện thường xuyên nhiều lần trong ngày, làm gián đoạn công việc.
 - Cần kỹ thuật viên IT đọc file minidump (`C:\Windows\Minidump`) bằng công cụ chuyên dụng để phân tích chính xác driver hoặc linh kiện phần cứng (RAM, ổ cứng, bo mạch chủ) bị hỏng.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

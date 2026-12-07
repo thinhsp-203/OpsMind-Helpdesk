@@ -29,7 +29,7 @@ Mọi sự thay đổi về nội dung, thứ tự hoặc cấu trúc của các
   - Kết quả này **KHÔNG đại diện cho độ tổng quát hóa độc lập (independent generalization)** trên các câu hỏi hoàn toàn mới ngoài phân phối (out-of-distribution) chưa từng thấy.
 
   ### 2.2 Vai trò của `independent_30_cases.json` (Tập đánh giá độc lập - Tuần 7)
-- **Thông tin định danh:** Phiên bản `1.0.0-draft` (khởi tạo ngày `30/11/2026`, commit `23413ed`), dung lượng `<DUNG_LUONG_BYTES>` bytes, SHA-256: `<CHUOI_SHA256>`.
+- **Thông tin định danh:** Phiên bản `1.0.0-frozen` (khởi tạo ngày `07/12/2026`, commit `23413ed`), dung lượng `24994` bytes, SHA-256: `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`.
 - **Phân công thực hiện:** Biên soạn kịch bản & đáp án chuẩn bởi **Phạm Đức Trung** (`24TX810031`); rà soát & chuẩn hóa kỹ thuật bởi **Nguyễn Tấn Thịnh** (`24TX810029`).
 - **Phạm vi & Phân bổ (30 câu in-scope độc lập `EVAL-01` đến `EVAL-30`):**
   - **Network (10 ca):** Sự cố Wi-Fi, VPN FortiClient, Split Tunneling, xung đột DHCP/DNS, độ trễ mạng, cấu hình Proxy/PAC.
@@ -39,6 +39,10 @@ Mọi sự thay đổi về nội dung, thứ tự hoặc cấu trúc của các
 - **Nguyên tắc độc lập:** Toàn bộ câu hỏi (`user_query`) được diễn đạt theo ngôn ngữ mô tả triệu chứng thực tế của người dùng cuối, không sao chép tiêu đề từ `data/knowledge/` và **tuyệt đối không dùng để tinh chỉnh `rag_dictionary.json` hay trọng số BM25** trước khi chạy đo kiểm baseline trên Render.
 
 ---
+- **Khóa dữ liệu (07/12/2026):** Đã đóng băng phiên bản `1.0.0-frozen` (`24994` bytes, SHA-256: `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`) và làm rõ căn cứ `EVAL-01` thuộc kịch bản dây mạng LAN (`ethernet_cable_disconnect.md`).
+- **Phiên bản đóng băng (Frozen):** `1.0.0-frozen` (Ngày khóa: `07/12/2026`)
+- **Dung lượng & Tính toàn vẹn (SHA-256):** `24994` bytes — `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
+- **Căn cứ chuẩn hóa `EVAL-01`:** Xác định rõ tình huống gốc là sự cố kết nối **dây mạng LAN** (`ethernet_cable_disconnect.md`), đồng bộ thống nhất `user_query`, `expected_keywords` và `ground_truth_steps` trước khi khóa dữ liệu.
 
 ## 3. Cấu trúc trường dữ liệu & Tiêu chí gán nhãn (Annotation Protocol)
 

@@ -19,3 +19,9 @@
 - Đã thay dây mạng mới và cắm các cổng khác nhưng đèn tín hiệu cổng RJ45 trên máy tính vẫn không sáng (nghi ngờ hỏng card mạng onboard).
 - Toàn bộ dãy bàn hoặc toàn phòng làm việc đều bị mất mạng dây cùng lúc (nghi ngờ thiết bị switch mạng trung tâm của tầng bị mất nguồn hoặc lỗi cổng uplink).
 - Đầu hạt mạng RJ45 hoặc ổ cắm âm tường bị gãy vỡ, cần IT mang kìm bấm mạng chuyên dụng bấm lại đầu dây mới.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

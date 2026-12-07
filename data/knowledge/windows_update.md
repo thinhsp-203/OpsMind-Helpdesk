@@ -18,3 +18,9 @@
 - Bản cập nhật liên tục báo lỗi sau khi đã chạy Troubleshooter và giải phóng ổ đĩa.
 - Lỗi vòng lặp khởi động (boot loop) hoặc màn hình xanh sau khi cài đặt bản vá.
 - Cần quyền Quản trị viên (Administrator) để can thiệp xóa thư mục SoftwareDistribution hoặc đặt lại service cập nhật (Update service).
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

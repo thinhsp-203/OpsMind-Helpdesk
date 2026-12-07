@@ -19,3 +19,9 @@
 - Đã dọn dẹp thư mục rác nhưng dung lượng hiển thị trên máy chủ vẫn không giảm sau 2 giờ.
 - Công việc phát sinh dữ liệu lớn thường xuyên và cần làm đề xuất gửi IT nâng hạn ngạch (tăng quota dung lượng hộp thư) theo phê duyệt của Trưởng bộ phận.
 - Cần kỹ thuật viên IT hướng dẫn cấu hình chính sách tự động lưu trữ Online Archive trên hệ thống Office 365.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý hộp thư Outlook bị đầy dung lượng (Mailbox Quota Exceeded)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

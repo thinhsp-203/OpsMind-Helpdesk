@@ -17,3 +17,9 @@
 - Chứng thư số của cá nhân hoặc đơn vị đã thực sự hết hạn sử dụng ghi trên hệ thống, cần liên hệ IT/Security để làm thủ tục gia hạn với nhà cung cấp chứng thực số CA.
 - Máy tính bị hết pin CMOS, cứ mỗi lần tắt máy bật lại là giờ lại bị nhảy về nhiều năm trước (cần IT tháo vỏ máy thay pin CMOS mới).
 - Phần mềm ký số bị lỗi phân quyền hệ điều hành hoặc lỗi xung đột Java, cần kỹ thuật viên IT hỗ trợ cài đặt cấu hình lại.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

@@ -25,3 +25,9 @@
 - Địa chỉ IP của máy in hoặc máy photocopy bị thay đổi do máy chủ DHCP cấp lại địa chỉ mới khác với cổng in đã cấu hình trên máy tính.
 - Card mạng trên máy photocopy bị lỗi phần cứng không nhận tín hiệu mạng nội bộ.
 - Cần IT cấu hình lại địa chỉ IP tĩnh (Static IP) chuẩn cho máy in và chia sẻ lại trên mạng nội bộ.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

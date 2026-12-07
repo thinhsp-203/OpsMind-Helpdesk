@@ -20,3 +20,9 @@
 - **Cấp quyền ghi / phân quyền NTFS trên máy chủ NAS:** Người dùng chỉ có quyền đọc (Read) nhưng công việc yêu cầu quyền ghi (Write/Modify) -> Cần gửi ticket đến IT kèm phê duyệt của Quản lý thư mục để IT Quản trị tiến hành cấp quyền NTFS trên hệ thống lưu trữ mạng NAS.
 - **Xử lý xung đột phân quyền nhóm (Security Group ACL):** Tài khoản người dùng mới chuyển phòng ban hoặc thay đổi vị trí công tác cần được IT thêm vào nhóm quyền tương ứng trên Active Directory / NAS.
 - **Hết hạn ngạch lưu trữ (Storage Quota):** Nếu thư mục chia sẻ trên NAS bị giới hạn dung lượng và đạt ngưỡng 100%, IT Quản trị hạ tầng lưu trữ sẽ kiểm tra và nâng hạn mức dung lượng cho phòng ban.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

@@ -17,3 +17,9 @@
 - Máy tính bên ngoài mạng công ty không thể tự động nhận diện thông số máy chủ qua Autodiscover CNAME công khai.
 - Cần quản trị viên IT cung cấp thông số cấu hình máy chủ Exchange / Office 365 thủ công cho các phiên bản Outlook đời cũ (2016/2019).
 - Cần IT kiểm tra bản ghi DNS Autodiscover hoặc cấu hình chứng thư số SSL trên máy chủ thư điện tử.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

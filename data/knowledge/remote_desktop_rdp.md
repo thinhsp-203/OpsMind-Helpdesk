@@ -19,3 +19,9 @@
 - Máy tính đích chưa được bật tính năng cho phép điều khiển từ xa (Enable Remote Desktop) trong System Properties.
 - Tường lửa Windows Firewall của máy đích hoặc tường lửa mạng đang chặn cổng dịch vụ TCP 3389.
 - Cần quản trị viên IT cấp quyền tài khoản vào nhóm *Remote Desktop Users* trên máy chủ đích.
+
+## Phê duyệt chuyên môn
+- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
+- **Ngày duyệt:** 07/12/2026
+- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
+- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.

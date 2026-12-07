@@ -1,0 +1,12 @@
+ĐO RENDER NGÀY 03/12/2026
+Commit: 90ccb3681b2a872970f27b2241c74d18bc75e079
+Deploy: dep-dc6l6a3rjlhs73a6bo60
+Gói Free, Ohio. Dashboard xác nhận cùng commit trước và sau phép đo.
+66 GET tuần tự: 2 lượt truy cập đầu, 4 warm-up, 60 mẫu chính thức; tất cả HTTP 200.
+Độ trễ đo tại máy người dùng, gồm thiết lập kết nối HTTPS và đọc phản hồi.
+Mỗi endpoint có 30 mẫu sau warm-up; p95 theo nearest rank.
+/health: p50 1246.55 ms; p95 1593.94 ms; 0 lỗi/30 mẫu.
+/config: p50 400.81 ms; p95 510.18 ms; 0 lỗi/30 mẫu.
+Lượt health đầu: 34089.727 ms, lưu riêng; chưa xác định nguyên nhân.
+CHƯA đo ticket/RAG có đăng nhập. Chưa đủ để kết luận bản sửa pool cải thiện ticket trên Render.
+Không so trực tiếp với 623 ms / 16 ms của phép thử cục bộ.

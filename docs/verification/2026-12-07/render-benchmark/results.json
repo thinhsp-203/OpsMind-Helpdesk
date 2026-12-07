@@ -1,0 +1,167 @@
+{
+  "generated_at_utc": "2026-12-07T05:01:43.265000+00:00",
+  "base_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "command": "scripts/benchmark_render_tickets.py --base-url https://opsmind-helpdesk-a7ke.onrender.com --username thinh --live-commit e9a7a85e245404d760840aaf11aefaf3543083f4 --deploy-id dep-dcb2sq49v7es738ecaq0 --output-dir docs/verification/2026-12-07/render-benchmark",
+  "environment": {
+    "python_version": "3.14.7",
+    "httpx_version": "0.27.2",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "git_state": {
+    "branch": "thesis_supporting_documents_archive",
+    "head_sha": "e9a7a85e245404d760840aaf11aefaf3543083f4",
+    "head_short": "e9a7a85",
+    "head_subject": "fix(eval,kb): freeze 30 cases with EVAL-01 LAN basis and complete peer review for all 30 runbooks",
+    "head_committed_at": "2026-12-07T10:56:23+07:00",
+    "origin_main_sha": "e9a7a85e245404d760840aaf11aefaf3543083f4",
+    "matches_origin_main": true,
+    "working_tree_status_lines": []
+  },
+  "deployment_rechecked_after_measurement": true,
+  "deployment_stable_during_run": true,
+  "protocol": {
+    "read_only": true,
+    "ticket_id": 10,
+    "visible_ticket_count": 10,
+    "warmup_rounds": 2,
+    "sequential_iterations": 30,
+    "concurrency": 4,
+    "concurrent_requests": 20,
+    "timeout_sec": 60.0,
+    "total_logged_requests": 158,
+    "transport": "httpx.Client with HTTP keep-alive connection pooling; no automatic retries",
+    "scope": "Client end-to-end HTTP latency including TLS/RTT and response body; not server-only DB latency"
+  },
+  "cold_start_probe": {
+    "path": "/",
+    "status_code": 200,
+    "latency_ms": 1632.69,
+    "threshold_ms": 3000.0,
+    "cold_start_detected": false
+  },
+  "warmup_summary": {
+    "count": 9,
+    "ok_count": 9,
+    "excluded_from_warm_stats": true
+  },
+  "sequential": {
+    "/config": {
+      "count": 30,
+      "ok_count": 30,
+      "error_count": 0,
+      "status_breakdown": {
+        "200": 30
+      },
+      "min_ms": 299.47,
+      "median_ms": 535.93,
+      "mean_ms": 557.8,
+      "p95_ms": 740.03,
+      "max_ms": 1014.55,
+      "payload_bytes": {
+        "min": 19,
+        "median": 19.0,
+        "max": 19
+      },
+      "server_db_excess_ms": 0.0
+    },
+    "/health": {
+      "count": 30,
+      "ok_count": 30,
+      "error_count": 0,
+      "status_breakdown": {
+        "200": 30
+      },
+      "min_ms": 1176.88,
+      "median_ms": 1369.18,
+      "mean_ms": 1368.05,
+      "p95_ms": 1447.32,
+      "max_ms": 1536.38,
+      "payload_bytes": {
+        "min": 40,
+        "median": 40.0,
+        "max": 40
+      },
+      "server_db_excess_ms": 833.25
+    },
+    "/tickets/10": {
+      "count": 30,
+      "ok_count": 30,
+      "error_count": 0,
+      "status_breakdown": {
+        "200": 30
+      },
+      "min_ms": 2319.13,
+      "median_ms": 2598.56,
+      "mean_ms": 2566.29,
+      "p95_ms": 2765.11,
+      "max_ms": 2786.58,
+      "payload_bytes": {
+        "min": 805,
+        "median": 805.0,
+        "max": 805
+      },
+      "server_db_excess_ms": 2062.63
+    },
+    "/tickets": {
+      "count": 30,
+      "ok_count": 30,
+      "error_count": 0,
+      "status_breakdown": {
+        "200": 30
+      },
+      "min_ms": 2395.92,
+      "median_ms": 2493.53,
+      "mean_ms": 2483.24,
+      "p95_ms": 2559.37,
+      "max_ms": 2593.63,
+      "payload_bytes": {
+        "min": 8929,
+        "median": 8929.0,
+        "max": 8929
+      },
+      "server_db_excess_ms": 1957.6
+    }
+  },
+  "concurrent4": {
+    "/tickets/10": {
+      "count": 20,
+      "ok_count": 20,
+      "error_count": 0,
+      "status_breakdown": {
+        "200": 20
+      },
+      "min_ms": 2411.38,
+      "median_ms": 2692.34,
+      "mean_ms": 2843.58,
+      "p95_ms": 3919.4,
+      "max_ms": 4257.17,
+      "payload_bytes": {
+        "min": 805,
+        "median": 805.0,
+        "max": 805
+      },
+      "server_db_excess_ms": 2156.41
+    }
+  },
+  "references": {
+    "local_synthetic_profile_api": {
+      "source": "docs/DIAGNOSE_DB_LATENCY_2026-11-14.md",
+      "endpoint": "GET /tickets/1",
+      "before_pool_ms": 623.13,
+      "after_pool_ms": 15.58,
+      "conditions": "In-process TestClient + local PG 16.9 + simulated 120 ms connect delay"
+    },
+    "render_pre_pool_2026_11_12": {
+      "source": "docs/DIAGNOSE_DB_LATENCY_2026-11-14.md & docs/verification/2026-11-12/",
+      "commit": "a128aa71883531930b403fef92edf171908e7caa",
+      "config_median_ms": [
+        277,
+        319
+      ],
+      "health_median_ms": [
+        2235,
+        2260
+      ]
+    }
+  }
+}

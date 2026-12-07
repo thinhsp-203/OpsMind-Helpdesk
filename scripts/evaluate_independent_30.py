@@ -255,6 +255,10 @@ def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 "hit_at_3": hit3,
                 "reciprocal_rank": rr,
                 "false_refusal": false_refusal,
+                "policy_state": None,
+                "incident_topic": None,
+                "out_of_scope": bool(oos_flag),
+                "policy_intercepted": False,
                 "expected_keywords_hit": kw_hits,
                 "expected_keywords_miss": kw_misses,
                 "keyword_coverage": kw_cov,
@@ -278,6 +282,7 @@ def summarize_results(
     hit1 = sum(1 for r in records if r["hit_at_1"])
     hit3 = sum(1 for r in records if r["hit_at_3"])
     false_ref = sum(1 for r in records if r["false_refusal"])
+    policy_intercepted = sum(1 for r in records if r.get("policy_intercepted"))
     mrr = round(statistics.mean(r["reciprocal_rank"] for r in records), 4) if total else 0.0
     kw_cov_avg = round(statistics.mean(r["keyword_coverage"] for r in records), 4) if total else 0.0
     latencies = [float(r["retrieval_ms"]) for r in records]
@@ -328,12 +333,48 @@ def summarize_results(
         if not r["hit_at_1"]
     ]
 
+    metadata = audit_report.get("metadata", {})
+    version = str(metadata.get("version") or "unknown")
+    frozen_date = metadata.get("frozen_date")
+    coverage_text = f"{audit_report['distinct_runbooks_covered']}/{audit_report['total_kb_runbooks']} KB runbooks"
+    is_frozen = version == "1.0.0-frozen" or "frozen" in version.lower()
+
+    if is_frozen:
+        frozen_suffix = f" (frozen_date={frozen_date})" if frozen_date else ""
+        dataset_note = (
+            f"Dataset is frozen at {version}{frozen_suffix}; "
+            "EVAL-01 is confirmed as ethernet_cable_disconnect.md (LAN)."
+        )
+    else:
+        dataset_note = (
+            f"Dataset is currently {version} (pre-freeze); "
+            "labels such as EVAL-01 need confirmation before official freeze."
+        )
+
+    limitations = [
+        dataset_note,
+        (
+            f"Contains {total} in-scope cases covering {coverage_text} "
+            f"and {audit_report['out_of_scope_cases']} out-of-scope cases; does not measure OOS refusal."
+        ),
+        "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
+    ]
+    if mode.startswith("remote_live_rag"):
+        limitations.append(
+            "Remote POST /rag/ask routes in-scope queries through assistant_policy "
+            "(CLARIFY / HANDOFF_PREVIEW / IN_SCOPE_NO_SOURCE with override_rag=True) while "
+            "data/assistant_runbooks.json has \"runbooks\": [], so sources=[] and grounded=False "
+            "reflect fail-closed policy gating rather than BM25 failure; see independent-30-local "
+            "for pure BM25 retrieval evaluation."
+        )
+
     return {
         "generated_at_utc": _utc_now(),
         "evaluation_mode": mode,
         "dataset": {
             "path": audit_report["dataset_path"],
-            "version": audit_report["metadata"].get("version"),
+            "version": metadata.get("version"),
+            "frozen_date": frozen_date,
             "raw_bytes": audit_report["raw_bytes"],
             "raw_sha256": audit_report["raw_sha256"],
             "lf_bytes": audit_report["lf_bytes"],
@@ -351,6 +392,7 @@ def summarize_results(
             "mrr_at_3": mrr,
             "false_refusals": false_ref,
             "false_refusal_rate": round(false_ref / total, 4) if total else 0.0,
+            "policy_intercepted": policy_intercepted,
             "keyword_coverage_avg": kw_cov_avg,
             "retrieval_median_ms": round(statistics.median(latencies), 2) if latencies else None,
             "retrieval_p95_ms": _nearest_rank_p95(latencies),
@@ -360,39 +402,65 @@ def summarize_results(
         "hit3_misses": misses,
         "hit1_misses": hit1_misses,
         "pre_freeze_audit_warnings": audit_report["warnings"],
-        "limitations": [
-            "Dataset is currently 1.0.0-draft (pre-freeze); labels such as EVAL-01 need confirmation before official freeze.",
-            "Contains 30 in-scope cases covering 17/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
-            "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
-        ],
+        "limitations": limitations,
     }
 
 
 def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any]) -> str:
     ds = summary["dataset"]
     rm = summary["retrieval_metrics"]
+    mode = str(summary["evaluation_mode"])
+    version_label = str(ds.get("version") or "unknown")
+    frozen_date = ds.get("frozen_date")
+    version_detail = f"{version_label}, {frozen_date}" if frozen_date else version_label
     lines = [
         "# Bảng Chấm Từng Ca — Bộ 30 Ca Đánh Giá Độc Lập (`independent_30_cases.json`)",
         "",
         f"- **Thời điểm sinh bảng (UTC):** `{summary['generated_at_utc']}`",
-        f"- **Chế độ chạy:** `{summary['evaluation_mode']}` *(chưa tinh chỉnh từ điển/BM25)*",
-        f"- **Tệp dữ liệu:** `{ds['path']}` (`raw_bytes={ds['raw_bytes']}`, `lf_bytes={ds['lf_bytes']}`)",
+        f"- **Chế độ chạy:** `{mode}` *(chưa tinh chỉnh từ điển/BM25)*",
+        f"- **Tệp dữ liệu:** `{ds['path']}` (phiên bản `{version_detail}`, `raw_bytes={ds['raw_bytes']}`, `lf_bytes={ds['lf_bytes']}`)",
         f"- **SHA-256 (LF):** `{ds['lf_sha256']}`",
         f"- **SHA-256 (Raw):** `{ds['raw_sha256']}`",
-        f"- **Kết quả truy xuất tự động (chẩn đoán trước khóa bộ ca):** Hit@1 = `{rm['hit_at_1']}/{ds['total_cases']}` (`{rm['hit_at_1_rate']:.1%}`), Hit@3 = `{rm['hit_at_3']}/{ds['total_cases']}` (`{rm['hit_at_3_rate']:.1%}`), MRR@3 = `{rm['mrr_at_3']:.4f}`, False Refusal = `{rm['false_refusals']}/{ds['total_cases']}`",
+        (
+            f"- **Kết quả truy xuất tự động (`{version_label}`):** "
+            f"Hit@1 = `{rm['hit_at_1']}/{ds['total_cases']}` (`{rm['hit_at_1_rate']:.1%}`), "
+            f"Hit@3 = `{rm['hit_at_3']}/{ds['total_cases']}` (`{rm['hit_at_3_rate']:.1%}`), "
+            f"MRR@3 = `{rm['mrr_at_3']:.4f}`, "
+            f"False Refusal = `{rm['false_refusals']}/{ds['total_cases']}`, "
+            f"Policy Intercepted = `{rm.get('policy_intercepted', 0)}/{ds['total_cases']}`"
+        ),
         "",
-        "> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công sau khi thống nhất & khóa nhãn bộ 30 ca. Không tự động điền điểm ngữ nghĩa.",
-        "",
-        "## Quy ước thang điểm chấm thủ công đề xuất",
-        "- **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.",
-        "- **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.",
-        "- **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.",
-        "",
-        "## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)",
-        "",
-        "| Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
+    if mode.startswith("remote_live_rag"):
+        lines.extend(
+            [
+                (
+                    "> **Ghi chú cơ chế `assistant_policy` trên API `/rag/ask`:** "
+                    "Ở chế độ `remote_live_rag`, `POST /rag/ask` điều hướng các câu hỏi trong phạm vi qua "
+                    "`assistant_policy` (`CLARIFY` / `HANDOFF_PREVIEW` / `IN_SCOPE_NO_SOURCE` với `override_rag=True`) "
+                    "trong khi `data/assistant_runbooks.json` hiện có `\"runbooks\": []`. Vì vậy `sources=[]` và "
+                    "`grounded=False` phản ánh cơ chế fail-closed của tầng policy chứ **không** phải lỗi truy xuất BM25 "
+                    "(xem `independent-30-local` để đối chiếu kết quả truy xuất BM25 thuần). "
+                    "Ngoài ra, mỗi lần chạy `POST /rag/ask` ghi 30 phiên `chat_sessions`/`chat_messages` đơn lượt cho tài khoản đánh giá (không làm thay đổi ticket hay KB)."
+                ),
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công. Không tự động điền điểm ngữ nghĩa.",
+            "",
+            "## Quy ước thang điểm chấm thủ công đề xuất",
+            "- **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.",
+            "- **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.",
+            "- **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.",
+            "",
+            "## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)",
+            "",
+            "| Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
     for r in records:
         top3_str = ", ".join(r["retrieved_sources"]) if r["retrieved_sources"] else "(rỗng)"
         h1 = "PASS" if r["hit_at_1"] else "MISS"
@@ -432,11 +500,46 @@ def evaluate_remote(
             keywords = list(case.get("expected_keywords", []))
 
             started = time.perf_counter()
-            resp = client.post(
-                "/rag/ask",
-                headers=headers,
-                json={"question": query, "top_k": 3},
-            )
+            try:
+                resp = client.post(
+                    "/rag/ask",
+                    headers=headers,
+                    json={"question": query, "top_k": 3},
+                )
+            except httpx.HTTPError as exc:
+                elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+                records.append(
+                    {
+                        "case_id": case["case_id"],
+                        "category": case["category"],
+                        "difficulty": case["difficulty"],
+                        "user_query": query,
+                        "expected_runbook": expected,
+                        "retrieved_sources": [],
+                        "top1_score": None,
+                        "rank_of_expected": None,
+                        "hit_at_1": False,
+                        "hit_at_3": False,
+                        "reciprocal_rank": 0.0,
+                        "false_refusal": False,
+                        "policy_state": None,
+                        "incident_topic": None,
+                        "out_of_scope": False,
+                        "policy_intercepted": False,
+                        "http_error": str(exc),
+                        "expected_keywords_hit": [],
+                        "expected_keywords_miss": keywords,
+                        "keyword_coverage": 0.0,
+                        "grounded": False,
+                        "answer_mode": "http_error",
+                        "answer_preview": str(exc)[:300],
+                        "ground_truth_steps": case.get("ground_truth_steps", []),
+                        "retrieval_ms": elapsed_ms,
+                        "answer_ms": elapsed_ms,
+                    }
+                )
+                continue
+
             elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
             if resp.status_code != 200:
                 records.append(
@@ -453,6 +556,10 @@ def evaluate_remote(
                         "hit_at_3": False,
                         "reciprocal_rank": 0.0,
                         "false_refusal": False,
+                        "policy_state": None,
+                        "incident_topic": None,
+                        "out_of_scope": False,
+                        "policy_intercepted": False,
                         "http_error": f"HTTP {resp.status_code}",
                         "expected_keywords_hit": [],
                         "expected_keywords_miss": keywords,
@@ -471,9 +578,17 @@ def evaluate_remote(
             sources = data.get("sources") or []
             matched_sources = [str(s.get("source", "")) for s in sources if isinstance(s, dict)]
             grounded = bool(data.get("grounded"))
-            false_refusal = (not matched_sources) or (not grounded)
+            policy_state = data.get("state")
+            incident_topic = data.get("incident_topic")
+            out_of_scope = bool(data.get("out_of_scope"))
+            policy_intercepted = bool(
+                policy_state and not grounded and not matched_sources and not out_of_scope
+            )
+            false_refusal = bool(
+                out_of_scope or (not matched_sources and not grounded and not policy_intercepted)
+            )
 
-            if not false_refusal and expected in matched_sources:
+            if not false_refusal and not policy_intercepted and expected in matched_sources:
                 rank = matched_sources.index(expected) + 1
                 hit1 = rank == 1
                 hit3 = True
@@ -510,6 +625,10 @@ def evaluate_remote(
                     "hit_at_3": hit3,
                     "reciprocal_rank": rr,
                     "false_refusal": false_refusal,
+                    "policy_state": policy_state,
+                    "incident_topic": incident_topic,
+                    "out_of_scope": out_of_scope,
+                    "policy_intercepted": policy_intercepted,
                     "expected_keywords_hit": kw_hits,
                     "expected_keywords_miss": kw_misses,
                     "keyword_coverage": kw_cov,
@@ -575,22 +694,30 @@ def main() -> int:
         mode = "local_offline_precheck"
     summary = summarize_results(records, audit_report, mode=mode)
 
+    jsonl_payload = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in records)
     jsonl_path = args.output_dir / "cases_results.jsonl"
-    with jsonl_path.open("w", encoding="utf-8", newline="\n") as handle:
-        for row in records:
-            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    jsonl_path.write_text(jsonl_payload, encoding="utf-8", newline="\n")
+    raw_responses_path = args.output_dir / "raw_responses.jsonl"
+    raw_responses_path.write_text(jsonl_payload, encoding="utf-8", newline="\n")
 
+    summary_payload = json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
     summary_path = args.output_dir / "summary.json"
-    summary_path.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    summary_path.write_text(summary_payload, encoding="utf-8", newline="\n")
+    results_path = args.output_dir / "results.json"
+    results_path.write_text(summary_payload, encoding="utf-8", newline="\n")
 
     sheet_path = args.output_dir / "SCORING_SHEET.md"
     sheet_path.write_text(render_scoring_sheet(records, summary), encoding="utf-8", newline="\n")
 
     manifest: dict[str, dict[str, Any]] = {}
-    for name in ("dataset_audit.json", "cases_results.jsonl", "summary.json", "SCORING_SHEET.md"):
+    for name in (
+        "dataset_audit.json",
+        "cases_results.jsonl",
+        "raw_responses.jsonl",
+        "summary.json",
+        "results.json",
+        "SCORING_SHEET.md",
+    ):
         b = (args.output_dir / name).read_bytes()
         manifest[name] = {"bytes": len(b), "sha256": _sha256_hex(b)}
     (args.output_dir / "MANIFEST_SHA256.json").write_text(
@@ -599,12 +726,14 @@ def main() -> int:
     )
 
     rm = summary["retrieval_metrics"]
+    total_cases = summary["dataset"]["total_cases"]
     print(f"Dataset LF bytes={audit_report['lf_bytes']} SHA-256={audit_report['lf_sha256']}")
-    print(f"Pre-freeze audit warnings: {audit_report['warning_count']}")
+    print(f"Dataset audit warnings: {audit_report['warning_count']}")
     print(
-        f"Local precheck: Hit@1={rm['hit_at_1']}/30 ({rm['hit_at_1_rate']:.1%}), "
-        f"Hit@3={rm['hit_at_3']}/30 ({rm['hit_at_3_rate']:.1%}), "
-        f"MRR@3={rm['mrr_at_3']:.4f}, FalseRefusal={rm['false_refusals']}/30"
+        f"{mode}: Hit@1={rm['hit_at_1']}/{total_cases} ({rm['hit_at_1_rate']:.1%}), "
+        f"Hit@3={rm['hit_at_3']}/{total_cases} ({rm['hit_at_3_rate']:.1%}), "
+        f"MRR@3={rm['mrr_at_3']:.4f}, FalseRefusal={rm['false_refusals']}/{total_cases}, "
+        f"PolicyIntercepted={rm['policy_intercepted']}/{total_cases}"
     )
     if summary["hit3_misses"]:
         print("Hit@3 misses:")

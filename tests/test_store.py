@@ -361,3 +361,93 @@ def test_delete_user_and_anonymize_preserves_ticket_and_comment_history(isolated
     with pytest.raises(ValueError, match="Admin"):
         store.delete_user_and_anonymize("admin")
 
+
+def test_seed_builtin_knowledge_leaves_unreviewed_runbook_reviewer_none(
+    isolated_database: Path,
+    tmp_path: Path,
+) -> None:
+    store.initialize_store()
+    kb_dir = tmp_path / "custom_kb"
+    kb_dir.mkdir()
+    (kb_dir / "unreviewed_missing_section.md").write_text(
+        "# Missing Approval Section\n\n## Triệu chứng\n- Lỗi thử nghiệm.\n",
+        encoding="utf-8",
+    )
+    (kb_dir / "unreviewed_placeholder.md").write_text(
+        "# Placeholder Approval\n\n## Phê duyệt chuyên môn\n"
+        "- **Người duyệt chuyên môn:** [Để trống — chờ người duyệt chuyên môn thật điền]\n",
+        encoding="utf-8",
+    )
+
+    with store._connect() as conn:
+        store.seed_builtin_knowledge(conn, knowledge_dir=kb_dir)
+
+    for slug in ("unreviewed_missing_section.md", "unreviewed_placeholder.md"):
+        doc = store.get_knowledge_document(slug)
+        assert doc is not None
+        assert doc["is_builtin"] == 1
+        assert doc["reviewer"] is None
+        assert doc["approved_at"] is None
+
+
+def test_seed_builtin_knowledge_does_not_overwrite_existing_builtin_reviewer(
+    isolated_database: Path,
+) -> None:
+    store.initialize_store()
+
+    with store._connect() as conn:
+        conn.execute(
+            "UPDATE knowledge_documents SET reviewer = 'admin' WHERE slug = ?",
+            ("wifi_network.md",),
+        )
+        conn.execute(
+            "UPDATE knowledge_documents SET reviewer = NULL, approved_at = NULL WHERE slug = ?",
+            ("vpn_forticlient.md",),
+        )
+
+    with store._connect() as conn:
+        store.seed_builtin_knowledge(conn)
+
+    wifi_doc = store.get_knowledge_document("wifi_network.md")
+    vpn_doc = store.get_knowledge_document("vpn_forticlient.md")
+    assert wifi_doc is not None and wifi_doc["reviewer"] == "admin"
+    assert vpn_doc is not None and vpn_doc["reviewer"] is None
+
+
+def test_all_packaged_runbooks_extract_and_seed_reviewer_trung(
+    isolated_database: Path,
+) -> None:
+    knowledge_dir = Path(__file__).resolve().parent.parent / "data" / "knowledge"
+    runbook_paths = sorted(knowledge_dir.glob("*.md"))
+    assert len(runbook_paths) == 30
+
+    for path in runbook_paths:
+        content = path.read_text(encoding="utf-8")
+        assert store._extract_builtin_reviewer(content) == "trung", path.name
+
+    store.initialize_store()
+    builtin_docs = [doc for doc in store.list_knowledge_documents() if doc["is_builtin"] == 1]
+    assert len(builtin_docs) == 30
+    assert all(doc["reviewer"] == "trung" for doc in builtin_docs)
+    assert all(doc["approved_at"] is not None for doc in builtin_docs)
+
+
+def test_extract_builtin_reviewer_handles_unicode_nfd_inputs() -> None:
+    import unicodedata
+
+    nfd_full = unicodedata.normalize(
+        "NFD",
+        "## Phê duyệt chuyên môn\n- **Người duyệt chuyên môn:** Phạm Đức Trung (MSSV: 24TX810031)\n",
+    )
+    assert store._extract_builtin_reviewer(nfd_full) == "trung"
+
+    nfd_placeholder = (
+        "## Phê duyệt chuyên môn\n"
+        "- **Người duyệt chuyên môn:** "
+        + unicodedata.normalize("NFD", "Chưa duyệt")
+        + "\n"
+    )
+    assert store._extract_builtin_reviewer(nfd_placeholder) is None
+
+
+

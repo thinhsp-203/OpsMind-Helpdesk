@@ -137,21 +137,64 @@ def _escape_like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def seed_builtin_knowledge(connection: sqlite3.Connection | _PostgresConnection) -> None:
+_BUILTIN_REVIEWER_SECTION_RE = re.compile(
+    r"(?im)^##\s+Phê duyệt chuyên môn\b(.*?)(?=^##\s+|\Z)",
+    re.S | re.M,
+)
+_BUILTIN_REVIEWER_LINE_RE = re.compile(
+    r"(?im)^[-*]?\s*(?:\*\*)?Người duyệt(?:\s+chuyên\s+môn)?\s*:?(?:\*\*)?\s*:?\s*(.+?)\s*$"
+)
+_BUILTIN_REVIEWER_PLACEHOLDERS = {
+    "null",
+    "none",
+    "chưa duyệt",
+    "chua duyet",
+    "-",
+    "n/a",
+    "tbd",
+}
+
+
+def _extract_builtin_reviewer(content: str) -> str | None:
+    """Extract reviewer identity from a built-in Markdown runbook's approval section."""
+    content = unicodedata.normalize("NFC", content)
+    section_match = _BUILTIN_REVIEWER_SECTION_RE.search(content)
+    if not section_match:
+        return None
+    line_match = _BUILTIN_REVIEWER_LINE_RE.search(section_match.group(1))
+    if not line_match:
+        return None
+    cleaned = line_match.group(1).strip(" \t\r\n*")
+    cleaned = re.sub(r"\s*\([^)]*\)\s*", " ", cleaned).strip(" \t\r\n*")
+    if not cleaned or cleaned.startswith("[") or cleaned.lower() in _BUILTIN_REVIEWER_PLACEHOLDERS:
+        return None
+    normalized = unicodedata.normalize("NFKD", cleaned.lower())
+    normalized = "".join(char for char in normalized if unicodedata.category(char) != "Mn")
+    normalized = " ".join(normalized.replace("đ", "d").split())
+    if normalized == "pham duc trung":
+        return "trung"
+    return cleaned
+
+
+def seed_builtin_knowledge(
+    connection: sqlite3.Connection | _PostgresConnection,
+    *,
+    knowledge_dir: Path | None = None,
+) -> None:
     """Insert missing defaults; the publication database owns existing content.
 
     Packaged updates must be reviewed and saved through the versioned KB workflow,
     never silently applied during startup (including to pending or archived rows).
     """
-    knowledge_dir = Path(__file__).resolve().parent.parent / "data" / "knowledge"
-    if not knowledge_dir.is_dir():
+    target_dir = knowledge_dir if knowledge_dir is not None else Path(__file__).resolve().parent.parent / "data" / "knowledge"
+    if not target_dir.is_dir():
         return
 
     from app.rag import CATEGORY_BY_SOURCE
 
     category_map = CATEGORY_BY_SOURCE
     now = _now()
-    for path in sorted(knowledge_dir.glob("*.md")):
+    for path in sorted(target_dir.glob("*.md")):
         content = path.read_text(encoding="utf-8")
         heading = re.search(r"(?m)^#\s+(.+?)\s*$", content)
         title = heading.group(1).strip() if heading else path.stem.replace("_", " ").title()
@@ -163,13 +206,15 @@ def seed_builtin_knowledge(connection: sqlite3.Connection | _PostgresConnection)
         ).fetchone()
         if existing:
             continue
+        reviewer = _extract_builtin_reviewer(content)
+        approved_at = now if reviewer is not None else None
         connection.execute(
             """
             INSERT INTO knowledge_documents
                 (slug, title, category, tags, content, status, author, reviewer, approved_at, created_at, updated_at, is_builtin)
-            VALUES (?, ?, ?, ?, ?, 'published', 'admin', 'trung', ?, ?, ?, 1)
+            VALUES (?, ?, ?, ?, ?, 'published', 'admin', ?, ?, ?, ?, 1)
             """,
-            (path.name, title, category, tags, content, now, now, now),
+            (path.name, title, category, tags, content, reviewer, approved_at, now, now),
         )
         doc_row = connection.execute(
             "SELECT id FROM knowledge_documents WHERE slug = ?",
@@ -184,8 +229,6 @@ def seed_builtin_knowledge(connection: sqlite3.Connection | _PostgresConnection)
                 """,
                 (doc_row["id"], title, category, tags, content, now),
             )
-
-    connection.execute("UPDATE knowledge_documents SET reviewer = 'trung' WHERE is_builtin = 1 AND reviewer = 'admin'")
 
 ANONYMIZED_USER = "Người dùng đã xóa"
 

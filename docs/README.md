@@ -7,8 +7,8 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 | STT | Hồ sơ minh chứng Mục 8 | Tiêu chí | Tệp / Bằng chứng trong Repo |
 |---:|---|---|---|
 | 1–3 | Phiếu đăng ký, sổ tiến độ tuần, cam kết sản phẩm & metric | Bước 1–3; TC1, TC2.2 | [Báo cáo tuần 30/11](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md), [Tuần 6](reports/WEEK6_RESUBMISSION_2026-11-20.md), [SRS](SRS.md), [Bối cảnh](BAO_CAO_BOI_CANH.md) *(kèm bản ký GVHD)* |
-| 4 | Link Git repository có lịch sử commit suốt kỳ | TC2.2, TC2.4 | `https://github.com/thinhsp-203/OpsMind-Helpdesk` (`148+` commit `05/10`–`04/12`) |
-| 5 | Nhật ký sử dụng AI (AI Usage Log) | **TC2.3** | [AI_USAGE_LOG.md](AI_USAGE_LOG.md), [Hồ sơ Thịnh chuẩn TC2.3](verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md), [TRUNG_PROMPT_LOG.txt](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt), Huy (nhánh từ xa `origin/docs/week7-render-prompt-evidence` / PR #24, chưa gộp vào `main`) |
+| 4 | Link Git repository có lịch sử commit suốt kỳ | TC2.2, TC2.4 | `https://github.com/thinhsp-203/OpsMind-Helpdesk` (`155+` commit `05/10`–`07/12`) |
+| 5 | Nhật ký sử dụng AI (AI Usage Log) | **TC2.3** | [AI_USAGE_LOG.md](AI_USAGE_LOG.md), [Hồ sơ Thịnh chuẩn TC2.3](verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md), [Thịnh Antigravity `04/12 chiều–07/12`](verification/2026-12-07/thinh-prompt-log/README.md), [HUY_PROMPT_LOG.txt](verification/2026-12-03/huy-prompt-log/HUY_PROMPT_LOG.txt) *(đã gộp PR #24 tại `1a3bfd0`)*, [TRUNG_PROMPT_LOG.txt](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt) |
 | 6 | SRS/SDD kèm các sơ đồ thiết kế | **TC2.1** | [SRS.md](SRS.md), [SDD.md](SDD.md) *(gồm 6 sơ đồ + Từ điển 16 bảng ở Mục 12)*, [ASSISTANT_SPEC_V1.md](ASSISTANT_SPEC_V1.md) |
 | 7 | Phân tích tĩnh, quét secret, coding convention | **TC2.4** | [CODING_CONVENTION.md](CODING_CONVENTION.md), [Phân tích tĩnh](verification/2026-12-04/static-analysis-report.md), [Quét secret](verification/2026-12-04/secret-scan-report.md), [`scripts/scan_secrets.py`](../scripts/scan_secrets.py) |
 | 8 | Kế hoạch kiểm thử, bộ test, độ phủ, defect | **TC2.5** | [KE_HOACH_THUC_NGHIEM.md](KE_HOACH_THUC_NGHIEM.md) *(Mục 6: coverage cập nhật 05/12, 46 tệp test: 29 Python + 17 JS)*, [TEST_TRACEABILITY.md](TEST_TRACEABILITY.md), [DEFECT_TECH_DEBT_LOG.md](DEFECT_TECH_DEBT_LOG.md), [`tests/`](../tests/), [Log coverage `04/12`](verification/2026-12-04/pytest-coverage-2026-12-04.txt), [E2E trình duyệt thật `05/12`](verification/2026-12-05/README.md) |
@@ -30,16 +30,17 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 - [Hướng dẫn triển khai & Hồ sơ CI/CD](DEPLOYMENT.md): Môi trường, cấu hình, vận hành, 6+ chặng CI, lịch sử 108 lần chạy GitHub Actions & 7 mốc deploy Render.
 - [Quy chuẩn viết mã — Coding Convention](CODING_CONVENTION.md): Quy tắc Python/JS, Ruff/Bandit, chống XSS, khóa phụ thuộc và quy trình Git.
 - [Luồng demo](DEMO-WORKFLOW.md): Kịch bản trình diễn hệ thống.
-- [Runbook duyệt chuyên môn](RUNBOOK_DUYET_CHUYEN_MON.md): Cấu trúc trường người duyệt chuyên môn thật, ngày duyệt và bảng theo dõi phê duyệt cho kho tri thức.
+- [Runbook duyệt chuyên môn](RUNBOOK_DUYET_CHUYEN_MON.md): Cấu trúc 18+7 trường phê duyệt chuyên môn thật, trạng thái `30/30` KB Markdown đã được Phạm Đức Trung rà soát (`5039473` & `e9a7a85`), bản sửa R5 trong `app/store.py` và 2 phiếu chờ `NET-*`/`PRINT-*` cho `data/assistant_runbooks.json`.
 - [Hướng dẫn đóng góp](../CONTRIBUTING.md): Quy chuẩn repository và lệnh kiểm tra.
 - [Quy ước domain cho agent](agents/domain.md) và [quy trình GitHub Issues](agents/issue-tracker.md).
 
 ## 3. Báo cáo và theo dõi công việc
 
+- [Báo cáo bổ sung Tuần 7 — 07/12/2026](reports/BAO_CAO_BO_SUNG_TUAN_7_2026-12-07.md): Tổng hợp đối chiếu 4 hạng mục góp ý Tuần 7 trên `main` (`e9a7a85`+ & PR #24 `1a3bfd0`), tách rõ phần đã hoàn tất và danh mục chờ xác nhận thủ công từ Trung/Huy.
 - [Kế hoạch tuần tới trước nghiệm thu — 30/11/2026](reports/KE_HOACH_TUAN_TOI_2026-11-30.md): Kiểm kê hiện trạng kho mã nguồn tại `e7869e3`, các nhánh chưa gộp và danh mục đầu việc tiền nghiệm thu.
 - [Báo cáo tiến độ tuần — 30/11/2026](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md): Kết quả kiểm chứng Render R2, tiến độ R4/R3 và lịch thực hiện kèm người phụ trách cho Nhật ký prompt và Bộ 30 ca độc lập.
 - [Tiếp thu góp ý báo cáo tuần 6 — 20/11/2026](reports/WEEK6_RESUBMISSION_2026-11-20.md): Phụ lục nộp lại; các trạng thái trong bản đối chiếu cần đọc cùng ngày cập nhật.
-- [Nhật ký sử dụng AI](AI_USAGE_LOG.md): Công việc, nguồn hỗ trợ, lịch sử commit `05/10`–`04/12` và tồn đọng thu thập prompt.
+- [Nhật ký sử dụng AI](AI_USAGE_LOG.md): Công việc, nguồn hỗ trợ, lịch sử commit `05/10`–`07/12` (`155` commit tới `1a3bfd0`) và tồn đọng thu thập prompt.
 - [Nhật ký lỗi và nợ kỹ thuật](DEFECT_TECH_DEBT_LOG.md): Đọc cùng trạng thái Issues hiện tại (cập nhật đối chiếu `AUD-01`–`AUD-24`, `TD-01`–`TD-11`, `TD-03`, `TD-04` và Issue #17 ngày `05/12/2026`).
 - [Các vấn đề UI trợ lý](UI_ASSISTANT_ISSUES.md): Hồ sơ rà soát giao diện.
 - [Chẩn đoán trợ lý](ASSISTANT_DIAGNOSTICS.md): Nguyên nhân và bằng chứng kiểm tra trong các lượt được ghi nhận.
@@ -47,11 +48,15 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 
 ## 4. Kiểm thử, thực nghiệm, tài liệu tham khảo và minh chứng
 
+- [Hồ sơ bổ sung Tuần 7 — 07/12/2026](verification/2026-12-07/README.md):
+  - [Benchmark Render có xác thực trên `e9a7a85` (`dep-dcb2sq49v7es738ecaq0`)](verification/2026-12-07/render-benchmark/) — đo lại đọc ticket sau bản sửa N+1 Issue #17 (`results.json`, `requests.jsonl`, `deployment.json`, `MANIFEST_SHA256.json`).
+  - [Nhật ký prompt Antigravity bổ sung của Thịnh (`04/12 chiều–07/12/2026`)](verification/2026-12-07/thinh-prompt-log/README.md) — `15` lượt `A009`–`A023` nối tiếp từ `A008` kèm `MANIFEST_SHA256.json`.
+  - [Đánh giá bộ 30 ca độc lập `1.0.0-frozen` — Local Offline](verification/2026-12-07/independent-30-local/) và [Render Live](verification/2026-12-07/independent-30-render/) — kết quả chạy tự động & `SCORING_SHEET.md` giữ trống cột chấm người thật.
 - [Minh chứng E2E trình duyệt thật (Local) & Kiểm tra Read-Only Render Live — 05/12/2026 (`TD-03` & `TD-04`)](verification/2026-12-05/README.md): Kết quả 14/14 bước Chrome CDP trên cả 3 vai trò (`user`, `agent`, `admin`), kiểm chứng `account_audit_logs` & `401` UX (`0` lỗi console/page/5xx/alert), 9 ảnh chụp màn hình (`screenshots/`), [`e2e-results.json`](verification/2026-12-05/e2e-results.json), kiểm tra Render Live read-only [`render-readonly.json`](verification/2026-12-05/render-readonly.json), bài test tự động [`tests/test_e2e_browser.py`](../tests/test_e2e_browser.py) và [`MANIFEST_SHA256.json`](verification/2026-12-05/MANIFEST_SHA256.json).
 - [Kế hoạch kiểm thử, độ phủ & Giao thức thực nghiệm người dùng](KE_HOACH_THUC_NGHIEM.md): Chiến lược 5 tầng test, bảng độ phủ cập nhật `05/12/2026`, tổng hợp defect, 5 kịch bản tác vụ T1–T5 & biểu mẫu SUS (chờ đo người dùng thật).
 - [Danh mục Tài liệu Tham khảo (có đánh dấu Ngoại ngữ) & Phiếu kiểm tra trùng lặp](REFERENCES.md): 14 TLTK (12 `[Ngoại ngữ]`) và phiếu chờ PDF Turnitin.
 - [Minh chứng Render, phân tích tĩnh, quét secret, độ phủ, RAG gate, rà soát bộ 30 ca & nhật ký prompt Thịnh — 04/12/2026](verification/2026-12-04/README.md): Đo đọc ticket có xác thực trên Render (`158` request), [Phân tích tĩnh](verification/2026-12-04/static-analysis-report.md), [Quét secret](verification/2026-12-04/secret-scan-report.md), [Log coverage](verification/2026-12-04/pytest-coverage-2026-12-04.txt), [Log RAG evaluation](verification/2026-12-04/rag-evaluation-2026-12-04.txt), [Rà soát bộ 30 ca](verification/2026-12-04/independent-30-precheck/AUDIT_SUMMARY.md), [Hồ sơ Prompt Thịnh chuẩn TC2.3](verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md) và [Bảng băm toàn vẹn SHA-256](verification/2026-12-04/MANIFEST_SHA256.json).
-- [Nhật ký prompt tóm tắt của Trung — 03/12/2026](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt): 5 mục tóm tắt prompt của Phạm Đức Trung trên `main` (`166c569`).
+- [Minh chứng Tuần 7 — 03/12/2026 (PR #24 đã gộp vào `main` tại `1a3bfd0`) & Nhật ký prompt Trung](verification/2026-12-03/README.md): Đo Render công khai `90ccb36`, 2 ảnh Dashboard (`render-public/`), [nhật ký prompt hồi cứu của Huy (`HUY_PROMPT_LOG.txt`, `200/238` lượt)](verification/2026-12-03/huy-prompt-log/HUY_PROMPT_LOG.txt), [nhật ký prompt tóm tắt của Trung (`TRUNG_PROMPT_LOG.txt`, `166c569`)](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt) và [`MANIFEST_SHA256.json`](verification/2026-12-03/MANIFEST_SHA256.json).
 - [Minh chứng hiệu năng Render — 30/11/2026](verification/2026-11-30/README.md): Đo thực nghiệm đọc ticket sau tối ưu pool trên `e7869e3` (112 request, 0 lỗi 5xx; xem [SUMMARY.md](verification/2026-11-30/SUMMARY.md)).
 - [Hồ sơ đổi mật khẩu & thu hồi phiên — 27/11/2026](verification/2026-11-27/README.md): Hai ảnh xác nhận đổi mật khẩu `huy` và `user` kèm SHA-256 (PR #23 `c5c0c64`).
 - [Ma trận truy vết kiểm thử](TEST_TRACEABILITY.md): Liên hệ yêu cầu với kiểm thử và giới hạn bằng chứng.

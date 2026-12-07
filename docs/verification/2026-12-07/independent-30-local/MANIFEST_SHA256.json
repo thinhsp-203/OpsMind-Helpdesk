@@ -1,0 +1,26 @@
+{
+  "dataset_audit.json": {
+    "bytes": 14729,
+    "sha256": "fc16053cae75224df0ca6129af09379f3cc5abc9e19706edd6c5ce4b334aa800"
+  },
+  "cases_results.jsonl": {
+    "bytes": 41544,
+    "sha256": "8999219f0773a96e779779f06e3950d32de685c58700c5afd39e551a5ebaf0a1"
+  },
+  "raw_responses.jsonl": {
+    "bytes": 41544,
+    "sha256": "8999219f0773a96e779779f06e3950d32de685c58700c5afd39e551a5ebaf0a1"
+  },
+  "summary.json": {
+    "bytes": 6139,
+    "sha256": "c6e12f0266505d164d31a172bfb6f56a4a9f7697099cdeae542ae0db561ab415"
+  },
+  "results.json": {
+    "bytes": 6139,
+    "sha256": "c6e12f0266505d164d31a172bfb6f56a4a9f7697099cdeae542ae0db561ab415"
+  },
+  "SCORING_SHEET.md": {
+    "bytes": 8654,
+    "sha256": "a65f99d24acb22573580d607a5dd3d75fa3137a9328a7277f9ce0efb06a4e77b"
+  }
+}

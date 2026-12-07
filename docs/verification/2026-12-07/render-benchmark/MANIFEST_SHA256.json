@@ -1,0 +1,18 @@
+{
+  "deployment.json": {
+    "bytes": 6252,
+    "sha256": "23713d58f691a2ebf1a7cc6352bd40f4518f5d54bab6a7b40f15106b1393e614"
+  },
+  "README.md": {
+    "bytes": 14025,
+    "sha256": "bd080d9ada80acb8b883c7edb29e6a157cf0728e7961bf1a3ff41a4d6fbe192a"
+  },
+  "requests.jsonl": {
+    "bytes": 30679,
+    "sha256": "09c02bb88b8c9e3959f90ec058745121c5e71db40e1b2062f4718f91f9b905d7"
+  },
+  "results.json": {
+    "bytes": 4698,
+    "sha256": "18d8f4f5b9ec4381f33313c749175b9d9aa7c7c2b9a81d80eb46757ebb399f1b"
+  }
+}

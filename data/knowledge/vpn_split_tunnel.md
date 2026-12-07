@@ -20,7 +20,8 @@
 - **Cấu hình Split Tunneling:** Khi nhân sự Lễ tân / IT cần làm việc đồng thời giữa tài nguyên mạng công ty và thiết bị cục bộ, chuyển IT Network để cấu hình phân luồng Split Tunnel (chỉ định tuyến dải IP công ty qua VPN, lưu lượng internet và dịch vụ cục bộ đi trực tiếp qua mạng ngoài).
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã rà soát cách kiểm tra bảng định tuyến bằng lệnh route print, xác định nguyên nhân mất Internet do Default Gateway bị đẩy toàn bộ qua tunnel VPN và kiểm tra thứ tự ưu tiên DNS giữa card mạng vật lý và card ảo.

@@ -28,7 +28,8 @@
 - Máy chủ Proxy trung gian của công ty gặp sự cố ngắt quãng dịch vụ.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra cấu hình Automatic configuration script (.pac) trong Internet Options, xác minh danh sách ngoại lệ (Bypass proxy server for local addresses) cho các hệ thống nội bộ và kiểm tra xung đột biến môi trường.

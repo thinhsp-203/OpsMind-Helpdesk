@@ -19,7 +19,8 @@
 - Cần kỹ thuật viên IT cấp phát khóa bản quyền riêng (MAK / Digital License) hoặc xử lý lệnh kích hoạt nâng cao qua dòng lệnh máy chủ KMS.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn kích hoạt bản quyền Windows và Microsoft Office qua máy chủ KMS nội bộ" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra các lệnh xác minh trạng thái bản quyền (slmgr /xpr, slmgr /dlv), kiểm tra kết nối tới máy chủ kích hoạt KMS nội bộ (cổng TCP 1688) và đồng bộ thời gian hệ thống.

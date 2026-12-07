@@ -28,7 +28,8 @@
 - **Sự cố máy chủ NAS / File Server:** Nếu toàn bộ phòng ban không thể truy cập ổ đĩa mạng chung, IT sẽ kiểm tra dịch vụ lưu trữ mạng NAS và hạ tầng chia sẻ file.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Quy trình cấp quyền và truy cập thư mục dùng chung trên mạng (NAS)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã đối chiếu quy trình kiểm tra quyền truy cập đường dẫn UNC (\\NAS\...), xác minh nhóm quyền bảo mật (Security Group) của người dùng và làm mới phiên xác thực Kerberos/SMB mà không cấp quyền thừa.

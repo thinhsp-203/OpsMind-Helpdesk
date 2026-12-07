@@ -19,7 +19,8 @@
 - Cần quản trị viên IT truy cập cổng quản trị Active Directory / Azure AD để tra cứu mã BitLocker Recovery Key chính chủ cho thiết bị.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý màn hình yêu cầu mã khóa khôi phục BitLocker Recovery Key" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã rà soát quy trình đối chiếu Recovery Key ID 8 ký tự đầu trên cổng quản trị AD/Entra ID, yêu cầu xác thực chéo người sở hữu thiết bị và cấm lưu khóa khôi phục dạng plain-text trên máy trạm.

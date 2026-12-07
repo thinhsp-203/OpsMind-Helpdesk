@@ -1,0 +1,527 @@
+{
+  "generated_at_utc": "2026-12-07T04:32:15.448473+00:00",
+  "evaluation_mode": "remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com",
+  "dataset": {
+    "path": "data/evaluation/independent_30_cases.json",
+    "version": "1.0.0-frozen",
+    "raw_bytes": 24994,
+    "raw_sha256": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
+    "lf_bytes": 24994,
+    "lf_sha256": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
+    "total_cases": 30,
+    "distinct_runbooks_covered": 18,
+    "total_kb_runbooks": 30,
+    "out_of_scope_cases": 0
+  },
+  "retrieval_metrics": {
+    "hit_at_1": 0,
+    "hit_at_1_rate": 0.0,
+    "hit_at_3": 0,
+    "hit_at_3_rate": 0.0,
+    "mrr_at_3": 0.0,
+    "false_refusals": 30,
+    "false_refusal_rate": 1.0,
+    "keyword_coverage_avg": 0.0,
+    "retrieval_median_ms": 5216.66,
+    "retrieval_p95_ms": 5340.03
+  },
+  "by_category": {
+    "Application": {
+      "count": 7,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    },
+    "Network": {
+      "count": 10,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    },
+    "Security": {
+      "count": 5,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    },
+    "System": {
+      "count": 8,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    }
+  },
+  "by_difficulty": {
+    "Easy": {
+      "count": 11,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    },
+    "Medium": {
+      "count": 12,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    },
+    "Hard": {
+      "count": 7,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    }
+  },
+  "hit3_misses": [
+    {
+      "case_id": "EVAL-01",
+      "expected_runbook": "ethernet_cable_disconnect.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-02",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-03",
+      "expected_runbook": "vpn_forticlient.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-04",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-05",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-06",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-07",
+      "expected_runbook": "proxy_pac_bypass.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-08",
+      "expected_runbook": "wifi_network.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-11",
+      "expected_runbook": "vpn_forticlient.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-12",
+      "expected_runbook": "windows_bsod_crash.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-13",
+      "expected_runbook": "windows_update.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-14",
+      "expected_runbook": "windows_license_activation.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-15",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-16",
+      "expected_runbook": "windows_bsod_crash.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-17",
+      "expected_runbook": "windows_update.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-19",
+      "expected_runbook": "windows_license_activation.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-20",
+      "expected_runbook": "printer_offline_status.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-21",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-22",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-23",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-24",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-25",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-26",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-27",
+      "expected_runbook": "scanner_smb_folder.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-28",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    },
+    {
+      "case_id": "EVAL-30",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "retrieved_sources": [],
+      "false_refusal": true
+    }
+  ],
+  "hit1_misses": [
+    {
+      "case_id": "EVAL-01",
+      "expected_runbook": "ethernet_cable_disconnect.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-02",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-03",
+      "expected_runbook": "vpn_forticlient.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-04",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-05",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-06",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-07",
+      "expected_runbook": "proxy_pac_bypass.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-08",
+      "expected_runbook": "wifi_network.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-11",
+      "expected_runbook": "vpn_forticlient.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-12",
+      "expected_runbook": "windows_bsod_crash.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-13",
+      "expected_runbook": "windows_update.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-14",
+      "expected_runbook": "windows_license_activation.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-15",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-16",
+      "expected_runbook": "windows_bsod_crash.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-17",
+      "expected_runbook": "windows_update.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-19",
+      "expected_runbook": "windows_license_activation.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-20",
+      "expected_runbook": "printer_offline_status.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-21",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-22",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-23",
+      "expected_runbook": "outlook_ost_corruption.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-24",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-25",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-26",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-27",
+      "expected_runbook": "scanner_smb_folder.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-28",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-30",
+      "expected_runbook": "remote_desktop_rdp.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    }
+  ],
+  "pre_freeze_audit_warnings": [
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "created_by",
+      "value": "Pham Duc Trung "
+    },
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "reviewed_by",
+      "value": "Nguyen Tan Thinh "
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "matched_keywords": [
+        "DHCP"
+      ],
+      "missing_keywords": [
+        "169.254",
+        "APIPA",
+        "VLAN",
+        "port"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "matched_keywords": [],
+      "missing_keywords": [
+        "100Mbps",
+        "1Gbps",
+        "Duplex",
+        "cáp mạng",
+        "adapter"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "matched_keywords": [
+        "driver"
+      ],
+      "missing_keywords": [
+        "USB selective suspend",
+        "Power Management",
+        "dock",
+        "Sleep"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "matched_keywords": [
+        "ổ đĩa mạng"
+      ],
+      "missing_keywords": [
+        "Map network drive",
+        "Credential Manager",
+        "Reconnect at sign-in"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    }
+  ],
+  "limitations": [
+    "Dataset is currently 1.0.0-draft (pre-freeze); labels such as EVAL-01 need confirmation before official freeze.",
+    "Contains 30 in-scope cases covering 17/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
+    "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md."
+  ]
+}

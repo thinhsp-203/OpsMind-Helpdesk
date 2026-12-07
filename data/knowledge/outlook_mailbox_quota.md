@@ -21,7 +21,8 @@
 - Cần kỹ thuật viên IT hướng dẫn cấu hình chính sách tự động lưu trữ Online Archive trên hệ thống Office 365.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Hướng dẫn xử lý hộp thư Outlook bị đầy dung lượng (Mailbox Quota Exceeded)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã rà soát hướng dẫn kiểm tra dung lượng từng thư mục trong Mailbox Cleanup, dọn dẹp thư mục Deleted Items/Sent Items, kích hoạt Online Archive hoặc xuất lưu trữ tệp PST cục bộ an toàn.

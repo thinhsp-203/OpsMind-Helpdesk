@@ -22,7 +22,8 @@
 - Cần kỹ thuật viên IT can thiệp xóa các tệp đệm in hỏng trong thư mục hệ thống `C:\Windows\System32\spool\PRINTERS`.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã rà soát trình tự dừng dịch vụ Print Spooler (net stop spooler), xóa sạch các tệp kẹt trong thư mục C:\Windows\System32\spool\PRINTERS và khởi động lại dịch vụ (net start spooler).

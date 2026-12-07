@@ -142,7 +142,7 @@ _BUILTIN_REVIEWER_SECTION_RE = re.compile(
     re.S | re.M,
 )
 _BUILTIN_REVIEWER_LINE_RE = re.compile(
-    r"(?im)^[-*]?\s*(?:\*\*)?Người duyệt(?:\s+chuyên\s+môn)?\s*:?(?:\*\*)?\s*:?\s*(.+?)\s*$"
+    r"(?im)^[-*]?\s*(?:\*\*)?Người duyệt(?:\s+chuyên\s+môn)?(?:\s*\([^)]*\))?\s*:?(?:\*\*)?\s*:?\s*(.+?)\s*$"
 )
 _BUILTIN_REVIEWER_PLACEHOLDERS = {
     "null",

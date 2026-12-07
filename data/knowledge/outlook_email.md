@@ -21,7 +21,8 @@
 - Cần hỗ trợ cập nhật phiên bản Microsoft Office / Outlook lên bản vá mới nhất từ bộ cài chuẩn của công ty.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra các bước khởi động Outlook ở chế độ Safe Mode (outlook.exe /safe) để loại trừ Add-in lỗi, kiểm tra kết nối Exchange/Microsoft 365 và tạo mới Mail Profile qua Control Panel.

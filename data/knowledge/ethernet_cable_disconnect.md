@@ -21,7 +21,8 @@
 - Đầu hạt mạng RJ45 hoặc ổ cắm âm tường bị gãy vỡ, cần IT mang kìm bấm mạng chuyên dụng bấm lại đầu dây mới.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra trình tự chẩn đoán lớp vật lý: quan sát đèn tín hiệu cổng RJ45 trên NIC và Switch, thử thay dây patch cord chuẩn Cat5e/Cat6, kiểm tra trạng thái adapter trong ncpa.cpl và cấu hình Speed & Duplex.

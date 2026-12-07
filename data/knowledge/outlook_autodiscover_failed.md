@@ -19,7 +19,8 @@
 - Cần IT kiểm tra bản ghi DNS Autodiscover hoặc cấu hình chứng thư số SSL trên máy chủ thư điện tử.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã đối chiếu quy trình kiểm tra bản ghi DNS Autodiscover, xóa cache cấu hình cũ trong Registry/AppData và kiểm thử kết nối bằng công cụ Test E-mail AutoConfiguration trên Outlook.

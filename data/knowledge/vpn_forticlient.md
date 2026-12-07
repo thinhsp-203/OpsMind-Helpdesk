@@ -25,7 +25,8 @@
 - **Tài khoản VPN bị khóa hoặc lỗi xác thực xác minh 2 bước:** Chuyển ticket cho IT Service Desk để kiểm tra chính sách tài khoản và phân quyền truy cập.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt chuyên môn:** Phạm Đức Trung 
-- **Vai trò:** Kỹ thuật viên CNTT 
-- **Ngày duyệt:** 30/11/2026
-- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 30/11/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra quy trình xử lý lỗi FortiClient dừng ở mức 40% hoặc 98%, kiểm tra cổng SSL-VPN, phiên bản TLS 1.2/1.3, cảnh báo chứng chỉ máy chủ và xung đột phần mềm tường lửa/diệt virus.

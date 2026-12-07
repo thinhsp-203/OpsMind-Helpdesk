@@ -26,8 +26,10 @@
 - Nhiều thiết bị trong cùng một phòng ban hoặc cả tầng văn phòng đồng loạt bị mất sóng Wi-Fi hoặc không được cấp IP (nghi ngờ lỗi thiết bị phát Access Point hoặc lỗi máy chủ DHCP của công ty).
 - Card Wi-Fi trên laptop bị lỗi phần cứng hoặc mất driver điều khiển sau khi cài lại Windows.
 - Chuyển yêu cầu cho nhóm kỹ thuật mạng (Network Team) để kiểm tra bộ điều khiển Controller và băng thông mạng tổng.
+
 ## Phê duyệt chuyên môn
-- **Người duyệt chuyên môn:** Phạm Đức Trung 
-- **Vai trò:** Kỹ thuật viên CNTT 
-- **Ngày duyệt:** 30/11/2026
-- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 30/11/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra quy trình quên và kết nối lại đúng SSID nội bộ, xác minh cấp phát IP động từ DHCP, kiểm tra kết nối tới Default Gateway và xóa bộ nhớ đệm DNS để khắc phục tình trạng báo No Internet.

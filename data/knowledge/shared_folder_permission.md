@@ -22,7 +22,8 @@
 - **Hết hạn ngạch lưu trữ (Storage Quota):** Nếu thư mục chia sẻ trên NAS bị giới hạn dung lượng và đạt ngưỡng 100%, IT Quản trị hạ tầng lưu trữ sẽ kiểm tra và nâng hạn mức dung lượng cho phòng ban.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước người dùng tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã rà soát nguyên tắc kết hợp quyền Share Permissions và NTFS Permissions (lấy mức hạn chế nhất), kiểm tra kế thừa quyền (Inheritance) và cách xử lý lỗi Access Denied khi truy cập thư mục dùng chung.

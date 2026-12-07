@@ -21,7 +21,8 @@
 - Hộp thư bị khóa gửi do nghi ngờ gửi spam hoặc bị chặn bởi bộ lọc tường lửa công ty.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra các bước xác minh trạng thái Work Offline, kiểm tra dung lượng tệp đính kèm, đối chiếu thông số cổng SMTP/IMAP/Exchange và kiểm tra hàng đợi Outbox khi gửi email nội bộ/bên ngoài.

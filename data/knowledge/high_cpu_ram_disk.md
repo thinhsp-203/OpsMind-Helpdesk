@@ -22,7 +22,8 @@
 - Cần quyền Administrator để cấu hình phân tích hiệu năng chuyên sâu; người dùng tuyệt đối không tự can thiệp vô hiệu hóa các dịch vụ bảo mật hay tắt service hệ thống.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt:** Phạm Đức Trung (MSSV: 24TX810031)
-- **Ngày duyệt:** 07/12/2026
-- **Trạng thái:** Đã rà soát chuyên môn và phê duyệt áp dụng
-- **Nhận xét chuyên môn:** Đã kiểm tra thực tế quy trình xử lý trong tài liệu "Khắc phục sự cố máy tính chạy chậm, CPU, RAM và Disk 100% trên Windows" (bao gồm Triệu chứng / Dấu hiệu nhận biết, Các bước tự khắc phục nhanh (Self-service), Khi nào cần chuyển thẳng cho IT (Escalation)); các câu lệnh, tham số cấu hình và lưu ý an toàn hệ thống đảm bảo chính xác, phù hợp vận hành Helpdesk.
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 07/12/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã kiểm tra các bước khoanh vùng tiến trình chiếm dụng tài nguyên qua Task Manager / Resource Monitor, kiểm tra dung lượng trống ổ hệ thống C:, tệp tạm và cảnh báo trước khi kết thúc tiến trình hệ thống quan trọng.

@@ -23,7 +23,8 @@
 - Cần IT kiểm tra và điều chỉnh phân bổ băng thông (QoS) trên tường lửa trung tâm.
 
 ## Phê duyệt chuyên môn
-- **Người duyệt chuyên môn:** Phạm Đức Trung 
-- **Vai trò:** Kỹ thuật viên CNTT 
-- **Ngày duyệt:** 30/11/2026
-- **Trạng thái:** Đã rà soát và phê duyệt nội dung kỹ thuật
+- **Người duyệt (`technical_reviewer`):** Phạm Đức Trung
+- **Vai trò (`reviewer_role`):** Kỹ thuật viên CNTT (CRTC) - MSSV: 24TX810031
+- **Ngày duyệt (`reviewed_at`):** 30/11/2026
+- **Trạng thái (`approval_status`):** `approved`
+- **Nhận xét chuyên môn:** Đã đối chiếu quy trình đo độ trễ và mất gói tin qua ping -t, truy vết đường đi gói tin bằng tracert/pathping, kiểm tra tiến trình chiếm băng thông nền và phân biệt lỗi cục bộ với sự cố đường truyền ISP.

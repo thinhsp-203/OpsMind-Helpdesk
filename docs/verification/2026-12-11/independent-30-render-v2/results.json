@@ -1,0 +1,306 @@
+{
+  "generated_at_utc": "2026-12-11T15:14:07.426851+00:00",
+  "evaluation_mode": "remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com",
+  "dataset": {
+    "path": "data/evaluation/independent_30_cases.json",
+    "version": "1.0.0-frozen",
+    "frozen_date": "07/12/2026",
+    "raw_bytes": 24994,
+    "raw_sha256": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
+    "lf_bytes": 24994,
+    "lf_sha256": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
+    "total_cases": 30,
+    "distinct_runbooks_covered": 18,
+    "total_kb_runbooks": 30,
+    "out_of_scope_cases": 0
+  },
+  "retrieval_metrics": {
+    "hit_at_1": 17,
+    "hit_at_1_rate": 0.5667,
+    "hit_at_3": 22,
+    "hit_at_3_rate": 0.7333,
+    "mrr_at_3": 0.6444,
+    "false_refusals": 0,
+    "false_refusal_rate": 0.0,
+    "out_of_scope_refusals": 0,
+    "policy_intercepted": 8,
+    "policy_state_counts": {
+      "CLARIFY": 8,
+      "KB_GROUNDED": 22
+    },
+    "keyword_coverage_avg": 0.3167,
+    "retrieval_median_ms": 4702.82,
+    "retrieval_p95_ms": 5364.7
+  },
+  "by_category": {
+    "Application": {
+      "count": 7,
+      "hit_at_1": 3,
+      "hit_at_3": 3,
+      "hit_at_1_rate": 0.4286,
+      "hit_at_3_rate": 0.4286,
+      "mrr_at_3": 0.4286
+    },
+    "Network": {
+      "count": 10,
+      "hit_at_1": 5,
+      "hit_at_3": 7,
+      "hit_at_1_rate": 0.5,
+      "hit_at_3_rate": 0.7,
+      "mrr_at_3": 0.6
+    },
+    "Security": {
+      "count": 5,
+      "hit_at_1": 3,
+      "hit_at_3": 4,
+      "hit_at_1_rate": 0.6,
+      "hit_at_3_rate": 0.8,
+      "mrr_at_3": 0.7
+    },
+    "System": {
+      "count": 8,
+      "hit_at_1": 6,
+      "hit_at_3": 8,
+      "hit_at_1_rate": 0.75,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.8542
+    }
+  },
+  "by_difficulty": {
+    "Easy": {
+      "count": 11,
+      "hit_at_1": 6,
+      "hit_at_3": 7,
+      "hit_at_1_rate": 0.5455,
+      "hit_at_3_rate": 0.6364,
+      "mrr_at_3": 0.5909
+    },
+    "Medium": {
+      "count": 12,
+      "hit_at_1": 7,
+      "hit_at_3": 10,
+      "hit_at_1_rate": 0.5833,
+      "hit_at_3_rate": 0.8333,
+      "mrr_at_3": 0.6944
+    },
+    "Hard": {
+      "count": 7,
+      "hit_at_1": 4,
+      "hit_at_3": 5,
+      "hit_at_1_rate": 0.5714,
+      "hit_at_3_rate": 0.7143,
+      "mrr_at_3": 0.6429
+    }
+  },
+  "hit3_misses": [
+    {
+      "case_id": "EVAL-01",
+      "expected_runbook": "ethernet_cable_disconnect.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-04",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-20",
+      "expected_runbook": "printer_offline_status.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-22",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-24",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-25",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    },
+    {
+      "case_id": "EVAL-27",
+      "expected_runbook": "scanner_smb_folder.md",
+      "retrieved_sources": [],
+      "false_refusal": false
+    }
+  ],
+  "hit1_misses": [
+    {
+      "case_id": "EVAL-01",
+      "expected_runbook": "ethernet_cable_disconnect.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-04",
+      "expected_runbook": "vpn_split_tunnel.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-08",
+      "expected_runbook": "wifi_network.md",
+      "retrieved_sources": [
+        "ad_account_lockout.md",
+        "wifi_network.md",
+        "vpn_split_tunnel.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [
+        "wifi_network.md",
+        "dns_dhcp_conflict.md",
+        "vpn_split_tunnel.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-16",
+      "expected_runbook": "windows_bsod_crash.md",
+      "retrieved_sources": [
+        "erp_accounting.md",
+        "windows_bsod_crash.md",
+        "outlook_mailbox_quota.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [
+        "printer_offline_status.md",
+        "windows_bsod_crash.md",
+        "usb_peripheral_not_recognized.md"
+      ],
+      "rank_of_expected": 3
+    },
+    {
+      "case_id": "EVAL-20",
+      "expected_runbook": "printer_offline_status.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-22",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-24",
+      "expected_runbook": "printer_queue.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-25",
+      "expected_runbook": "printer_driver_install.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    },
+    {
+      "case_id": "EVAL-26",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [
+        "folder_access.md",
+        "shared_folder_permission.md",
+        "ethernet_cable_disconnect.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-27",
+      "expected_runbook": "scanner_smb_folder.md",
+      "retrieved_sources": [],
+      "rank_of_expected": null
+    }
+  ],
+  "pre_freeze_audit_warnings": [
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "created_by",
+      "value": "Pham Duc Trung "
+    },
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "reviewed_by",
+      "value": "Nguyen Tan Thinh "
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "matched_keywords": [
+        "DHCP"
+      ],
+      "missing_keywords": [
+        "169.254",
+        "APIPA",
+        "VLAN",
+        "port"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "matched_keywords": [],
+      "missing_keywords": [
+        "100Mbps",
+        "1Gbps",
+        "Duplex",
+        "cáp mạng",
+        "adapter"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "matched_keywords": [
+        "ổ đĩa mạng"
+      ],
+      "missing_keywords": [
+        "Map network drive",
+        "Credential Manager",
+        "Reconnect at sign-in"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    }
+  ],
+  "limitations": [
+    "Dataset is frozen at 1.0.0-frozen (frozen_date=07/12/2026); EVAL-01 is confirmed as ethernet_cable_disconnect.md (LAN).",
+    "Contains 30 in-scope cases covering 18/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
+    "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
+    "Remote POST /rag/ask separates assistant_policy clarification/handoff (policy_intercepted=8/30, states={'CLARIFY': 8, 'KB_GROUNDED': 22}) from out-of-scope refusals (out_of_scope_refusals=0/30); in-scope queries outside active diagnostic clarification retrieve directly from published KB runbooks (see independent-30-local for pure offline BM25 retrieval)."
+  ]
+}

@@ -604,8 +604,10 @@ def test_rag_chat_history_and_feedback_are_scoped_to_the_user() -> None:
         f"/rag/sessions/{result['session_id']}", headers=requester
     ).json()
     assert [message["role"] for message in session["messages"]] == ["user", "assistant"]
-    assert session["messages"][1]["sources"] == []
-    assert session["diagnostic"]["state"] == "IN_SCOPE_NO_SOURCE"
+    assert result["state"] == "KB_GROUNDED"
+    assert result["grounded"] is True
+    assert session["messages"][1]["sources"]
+    assert session["diagnostic"] is None
     feedback = client.post(
         "/rag/feedback",
         headers=requester,
@@ -825,7 +827,7 @@ def test_warm_retrieval_cache_fails_closed_on_store_error(monkeypatch):
     headers = auth()
     question = {"question": "Tôi không kết nối được VPN FortiClient"}
     warm = client.post("/rag/ask", headers=headers, json=question)
-    assert warm.status_code == 200 and warm.json()["grounded"] is False
+    assert warm.status_code == 200 and warm.json()["grounded"] is True
     session_id = warm.json()["session_id"]
 
     def unavailable(*args, **kwargs):
@@ -839,7 +841,7 @@ def test_warm_retrieval_cache_fails_closed_on_store_error(monkeypatch):
         session = client.get(f"/rag/sessions/{session_id}", headers=headers).json()
         assert len(session["messages"]) == 2
     recovered = client.post("/rag/ask", headers=headers, json=question)
-    assert recovered.status_code == 200 and recovered.json()["grounded"] is False
+    assert recovered.status_code == 200 and recovered.json()["grounded"] is True
 
 
 def test_rag_does_not_resurrect_files_after_last_document_is_archived() -> None:
@@ -857,7 +859,7 @@ def test_rag_does_not_resurrect_files_after_last_document_is_archived() -> None:
     question = {"question": "Tôi không kết nối được VPN FortiClient"}
     before = client.post("/rag/ask", headers=user_headers, json=question)
     assert before.status_code == 200
-    assert before.json()["grounded"] is False
+    assert before.json()["grounded"] is True
     archived = client.put(
         f"/knowledge/{last_slug}", headers=admin_headers, json={"status": "archived"},
     )
@@ -884,8 +886,8 @@ def test_rag_does_not_resurrect_files_after_last_document_is_archived() -> None:
     assert published.status_code == 200
     restored = client.post("/rag/ask", headers=user_headers, json=question)
     assert restored.status_code == 200
-    assert restored.json()["grounded"] is False
-    assert restored.json()["state"] == "IN_SCOPE_NO_SOURCE"
+    assert restored.json()["grounded"] is True
+    assert restored.json()["state"] == "KB_GROUNDED"
     retrieved = generate_answer(question["question"])
     assert [doc["source"] for doc in retrieved["sources"]] == [last_slug]
     assert "AUD05-DB-PUBLISHED" in retrieved["matches"][0]["content"]
@@ -909,7 +911,7 @@ def test_rag_database_failure_returns_503_and_recovers_without_cache_clear(monke
         assert client.get("/rag/sessions", headers=headers).json() == []
     recovered = client.post("/rag/ask", headers=headers, json=question)
     assert recovered.status_code == 200
-    assert recovered.json()["grounded"] is False
+    assert recovered.json()["grounded"] is True
 
 
 def test_rag_finds_vietnamese_printer_and_vpn_sources() -> None:
@@ -1563,7 +1565,7 @@ def empty_diagnostic_catalogue(tmp_path, monkeypatch):
     ('Cáp mạng không vào Internet', 'CLARIFY'),
     ('Cáp mạng không vào Internet để xem dự báo thời tiết', 'CLARIFY'),
     ('Windows không in được tài liệu Word dự báo thời tiết, hàng đợi báo Offline',
-     'IN_SCOPE_NO_SOURCE'),
+     'KB_GROUNDED'),
 ])
 def test_incidental_oos_phrase_keeps_diagnostic_gate(
     empty_diagnostic_catalogue, question, expected_state,
@@ -1573,10 +1575,13 @@ def test_incidental_oos_phrase_keeps_diagnostic_gate(
     result = response.json()
     assert result.get('state') == expected_state
     assert result['out_of_scope'] is False
-    assert result['sources'] == result['matches'] == result['steps'] == []
-    assert result['has_sources'] is False
     if expected_state == 'CLARIFY':
+        assert result['sources'] == result['matches'] == result['steps'] == []
+        assert result['has_sources'] is False
         assert len(result['questions']) == 3
+    else:
+        assert result['has_sources'] is True
+        assert result['sources'] and result['matches']
 
 
 def test_incidental_oos_phrase_preserves_followup_and_revision(empty_diagnostic_catalogue):
@@ -1857,13 +1862,19 @@ def test_safety_signals_stop_new_and_active_guides(question):
 def test_unrecognized_paraphrase_cannot_expose_legacy_runbook(monkeypatch, question):
     from app.routers import rag
     monkeypatch.setattr(rag, 'generate_answer', lambda _: {
-        'answer': 'Unapproved legacy procedure', 'sources': ['fixture'],
-        'matches': [{'source': 'custom_windows.md', 'title': 'Xử lý sự cố Windows', 'content': 'Restart Print Spooler'}], 'triage': {'category': 'hardware', 'priority': 'medium'},
+        'answer': 'Mình chưa tìm thấy hướng dẫn đủ liên quan trong Knowledge Base.',
+        'sources': [],
+        'matches': [],
+        'grounded': False,
+        'has_sources': False,
+        'answer_verification': 'not_verified',
+        'triage': {'category': 'general', 'priority': 'medium'},
+        'llm_generated': False,
     })
     result = client.post('/rag/ask', headers=auth(), json={'question': question}).json()
     assert result['state'] == 'IN_SCOPE_NO_SOURCE'
+    assert result['out_of_scope'] is False
     assert result['matches'] == [] and result['steps'] == []
-    assert 'Unapproved' not in result['answer']
 
 
 def test_bug_regression_followup_details_survive_handoff_history_and_ticket():

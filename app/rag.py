@@ -548,6 +548,15 @@ build_retrieval_index.cache_clear = clear_retrieval_cache
 def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]]:
     if is_out_of_scope(query):
         return []
+    folded_query = _fold_text(query)
+    if (
+        re.search(r"man hinh.{0,25}\b(bi soc|soc ngang|soc doc|vo|nut|hong)\b", folded_query)
+        or any(
+            phrase in folded_query
+            for phrase in ("soc man hinh", "vo man hinh", "nut man hinh", "hong man hinh")
+        )
+    ):
+        return []
     passages = build_retrieval_index()
     query_terms = set(_tokens(query))
     if not passages or not query_terms:
@@ -740,7 +749,8 @@ def suggest_ticket_triage(
             "dut cap", "đứt cáp", "ket giay nang", "kẹt giấy nặng",
             "hong photo", "hỏng photo", "vuot quyen", "vượt quyền",
             "chuyen thang it", "chuyển thẳng it", "can it", "cần it",
-            "cap vpn", "cấp vpn", "xin vpn", "cai vpn", "cài vpn"
+            "cap vpn", "cấp vpn", "xin vpn", "cai vpn", "cài vpn",
+            "xin cap", "cap phan mem", "cap tai khoan",
         ]
         if "vpn" in normalized and any(w in normalized for w in ["cap", "xin", "yeu cau", "cai dat", "dang ky"]):
             is_escalate = True

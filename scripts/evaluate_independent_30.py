@@ -283,6 +283,11 @@ def summarize_results(
     hit3 = sum(1 for r in records if r["hit_at_3"])
     false_ref = sum(1 for r in records if r["false_refusal"])
     policy_intercepted = sum(1 for r in records if r.get("policy_intercepted"))
+    out_of_scope_refusals = sum(1 for r in records if r.get("out_of_scope"))
+    policy_state_counts: dict[str, int] = {}
+    for r in records:
+        st = str(r.get("policy_state") or ("OUT_OF_SCOPE" if r.get("out_of_scope") else "UNSPECIFIED"))
+        policy_state_counts[st] = policy_state_counts.get(st, 0) + 1
     mrr = round(statistics.mean(r["reciprocal_rank"] for r in records), 4) if total else 0.0
     kw_cov_avg = round(statistics.mean(r["keyword_coverage"] for r in records), 4) if total else 0.0
     latencies = [float(r["retrieval_ms"]) for r in records]
@@ -361,11 +366,11 @@ def summarize_results(
     ]
     if mode.startswith("remote_live_rag"):
         limitations.append(
-            "Remote POST /rag/ask routes in-scope queries through assistant_policy "
-            "(CLARIFY / HANDOFF_PREVIEW / IN_SCOPE_NO_SOURCE with override_rag=True) while "
-            "data/assistant_runbooks.json has \"runbooks\": [], so sources=[] and grounded=False "
-            "reflect fail-closed policy gating rather than BM25 failure; see independent-30-local "
-            "for pure BM25 retrieval evaluation."
+            f"Remote POST /rag/ask separates assistant_policy clarification/handoff "
+            f"(policy_intercepted={policy_intercepted}/{total}, states={policy_state_counts}) "
+            f"from out-of-scope refusals (out_of_scope_refusals={out_of_scope_refusals}/{total}); "
+            "in-scope queries outside active diagnostic clarification retrieve directly from published KB runbooks "
+            "(see independent-30-local for pure offline BM25 retrieval)."
         )
 
     return {
@@ -392,7 +397,9 @@ def summarize_results(
             "mrr_at_3": mrr,
             "false_refusals": false_ref,
             "false_refusal_rate": round(false_ref / total, 4) if total else 0.0,
+            "out_of_scope_refusals": out_of_scope_refusals,
             "policy_intercepted": policy_intercepted,
+            "policy_state_counts": policy_state_counts,
             "keyword_coverage_avg": kw_cov_avg,
             "retrieval_median_ms": round(statistics.median(latencies), 2) if latencies else None,
             "retrieval_p95_ms": _nearest_rank_p95(latencies),
@@ -432,15 +439,17 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
         "",
     ]
     if mode.startswith("remote_live_rag"):
+        state_summary = ", ".join(
+            f"`{k}`={v}" for k, v in sorted((rm.get("policy_state_counts") or {}).items())
+        ) or "`(không có)`"
         lines.extend(
             [
                 (
                     "> **Ghi chú cơ chế `assistant_policy` trên API `/rag/ask`:** "
-                    "Ở chế độ `remote_live_rag`, `POST /rag/ask` điều hướng các câu hỏi trong phạm vi qua "
-                    "`assistant_policy` (`CLARIFY` / `HANDOFF_PREVIEW` / `IN_SCOPE_NO_SOURCE` với `override_rag=True`) "
-                    "trong khi `data/assistant_runbooks.json` hiện có `\"runbooks\": []`. Vì vậy `sources=[]` và "
-                    "`grounded=False` phản ánh cơ chế fail-closed của tầng policy chứ **không** phải lỗi truy xuất BM25 "
-                    "(xem `independent-30-local` để đối chiếu kết quả truy xuất BM25 thuần). "
+                    f"Ở chế độ `remote_live_rag`, phân bổ trạng thái phản hồi gồm {state_summary} "
+                    f"(tách biệt `policy_intercepted={rm.get('policy_intercepted', 0)}/{ds['total_cases']}` hỏi thêm/chuyển tiếp "
+                    f"với `out_of_scope_refusals={rm.get('out_of_scope_refusals', 0)}/{ds['total_cases']}` từ chối ngoài phạm vi; "
+                    "xem `independent-30-local` để đối chiếu truy xuất BM25 thuần). "
                     "Ngoài ra, mỗi lần chạy `POST /rag/ask` ghi 30 phiên `chat_sessions`/`chat_messages` đơn lượt cho tài khoản đánh giá (không làm thay đổi ticket hay KB)."
                 ),
                 "",
@@ -599,9 +608,11 @@ def evaluate_remote(
                 hit3 = False
                 rr = 0.0
 
+            matches = data.get("matches") or []
             combined_text = "\n".join(
                 [str(data.get("answer", ""))]
                 + [str(s.get("snippet", "") or s.get("content", "")) for s in sources if isinstance(s, dict)]
+                + [str(m.get("content", "")) for m in matches if isinstance(m, dict)]
             )
             kw_hits = [kw for kw in keywords if _keyword_in_text(kw, combined_text)]
             kw_misses = [kw for kw in keywords if kw not in kw_hits]

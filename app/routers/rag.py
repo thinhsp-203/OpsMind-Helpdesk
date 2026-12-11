@@ -112,18 +112,22 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
             detail="Kho tri thức tạm thời không khả dụng. Vui lòng thử lại sau.",
         ) from exc
 
-    if policy is None and result.get("matches") and not is_explicit_oos:
-        policy = diagnose(
-            question,
-            {
-                "topic": "other_it",
-                "initial_question": question,
-                "facts": {},
-                "state": "CLARIFY",
-                "steps": [],
-                "sources": [],
-            },
-        )
+    if policy is None and not is_explicit_oos and not result.get("out_of_scope"):
+        if result.get("matches"):
+            result["out_of_scope"] = False
+            result.setdefault("state", "KB_GROUNDED")
+        else:
+            policy = diagnose(
+                question,
+                {
+                    "topic": "other_it",
+                    "initial_question": question,
+                    "facts": {},
+                    "state": "CLARIFY",
+                    "steps": [],
+                    "sources": [],
+                },
+            )
 
     if is_explicit_oos:
         result.setdefault("triage", {})["resolution_scope"] = "OUT_OF_SCOPE"

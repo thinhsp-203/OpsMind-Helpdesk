@@ -8,11 +8,11 @@
     "sha256": "df47031d4f9f7b62793336aec94dfce6e71a1f9a38db3e8c220d06bac26aa9ad"
   },
   "summary.json": {
-    "bytes": 14246,
-    "sha256": "074752cbd284a069ee9f4d3832a3f662298f1115555626f7d8268dad73f001a5"
+    "bytes": 13760,
+    "sha256": "929cf81290c865700dc28e8b9ff7aeee079add76663da9cc86c0cc3ac02196f4"
   },
   "SCORING_SHEET.md": {
-    "bytes": 6858,
-    "sha256": "52af8867d7419e200f4fb5e1472703a9f279c031698c89063f614d92501fa3b7"
+    "bytes": 14023,
+    "sha256": "e74813ef68ee0384c993b51825820ce4d8016148890ee3637f7fab654c83c0d4"
   }
 }

@@ -2,12 +2,12 @@
 
 - **Thời điểm sinh bảng (UTC):** `2026-12-07T04:32:15.448473+00:00`
 - **Chế độ chạy:** `remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com` *(chưa tinh chỉnh từ điển/BM25)*
-- **Tệp dữ liệu:** `data/evaluation/independent_30_cases.json` (`raw_bytes=24994`, `lf_bytes=24994`)
+- **Tệp dữ liệu:** `data/evaluation/independent_30_cases.json` (phiên bản `1.0.0-frozen, 07/12/2026`, `raw_bytes=24994`, `lf_bytes=24994`)
 - **SHA-256 (LF):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
 - **SHA-256 (Raw):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
-- **Kết quả truy xuất tự động (chẩn đoán trước khóa bộ ca):** Hit@1 = `0/30` (`0.0%`), Hit@3 = `0/30` (`0.0%`), MRR@3 = `0.0000`, False Refusal = `30/30`
+- **Kết quả truy xuất tự động (`1.0.0-frozen`):** Hit@1 = `0/30` (`0.0%`), Hit@3 = `0/30` (`0.0%`), MRR@3 = `0.0000`, False Refusal = `30/30`
 
-> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công sau khi thống nhất & khóa nhãn bộ 30 ca. Không tự động điền điểm ngữ nghĩa.
+> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) đã được **Phạm Đức Trung** chấm thủ công đầy đủ 30/30 ca theo kết quả quan sát thực tế trên bộ dữ liệu khóa `1.0.0-frozen` (`07/12/2026`).
 
 ## Quy ước thang điểm chấm thủ công đề xuất
 - **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.

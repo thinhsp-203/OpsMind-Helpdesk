@@ -11,6 +11,15 @@
 
 > **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) đã được **Phạm Đức Trung** chấm thủ công đầy đủ 30/30 ca theo kết quả chẩn đoán tầng policy thực tế (`8` ca `CLARIFY`, `22` ca `IN_SCOPE_NO_SOURCE`) trên bộ dữ liệu khóa `1.0.0-frozen` (`07/12/2026`).
 
+## Ngày chấm và mốc công bố
+
+- **Người chấm ghi trong bảng:** Phạm Đức Trung (theo hồ sơ hiện có).
+- **Ngày hoàn tất chấm thực tế:** **Chưa xác nhận**.
+- **Trạng thái xác nhận ngày chấm:** Đang chờ người chấm xác nhận; cập nhật trạng thái ngày 14/12/2026 theo thông tin Huy cung cấp.
+- **Mốc Git đối chiếu bảng có điểm và lý do:** 11/12/2026 21:47:12 GMT+7, commit [`b664a10`](https://github.com/thinhsp-203/OpsMind-Helpdesk/commit/b664a100ae007516e3e72be8e6067eeca201edf5). Đây là mốc commit ghi nhận nội dung, không phải xác nhận ngày chấm thực tế.
+- **Phân biệt các ngày:** `07/12/2026` trong thông tin bộ dữ liệu là ngày khóa phiên bản. `generated_at_utc`/thời điểm sinh bảng là mốc công cụ tạo kết quả. Cả hai không thay thế ngày người chấm hoàn tất chấm.
+- **Phần còn thiếu:** Người chấm cần xác nhận ngày hoàn tất chấm của chính bảng này và căn cứ xác nhận. Không suy ra ngày chấm từ tên thư mục, ngày khóa dữ liệu hoặc ngày commit.
+
 ## Quy ước thang điểm chấm thủ công đề xuất
 - **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.
 - **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.

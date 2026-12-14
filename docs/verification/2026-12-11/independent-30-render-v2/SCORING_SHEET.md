@@ -14,11 +14,11 @@
 ## Ngày chấm và mốc công bố
 
 - **Người chấm ghi trong bảng:** Phạm Đức Trung (theo hồ sơ hiện có).
-- **Ngày hoàn tất chấm thực tế:** **Chưa xác nhận**.
-- **Trạng thái xác nhận ngày chấm:** Đang chờ người chấm xác nhận; cập nhật trạng thái ngày 14/12/2026 theo thông tin Huy cung cấp.
+- **Ngày hoàn tất chấm do Huy cung cấp:** **11/12/2026**.
+- **Nguồn xác nhận ngày chấm:** Huy cung cấp ngày 11/12/2026 trong phiên cập nhật hồ sơ ngày 14/12/2026. Đây là thông tin thành viên nhóm cung cấp, không phải ngày suy ra từ Git hoặc xác nhận trực tiếp của người chấm qua công cụ.
 - **Mốc Git đối chiếu bảng có điểm và lý do:** 11/12/2026 22:15:32 GMT+7, commit [`a6e84fd`](https://github.com/thinhsp-203/OpsMind-Helpdesk/commit/a6e84fd8520fb3d4042067003445061fac90c969). Đây là mốc commit ghi nhận nội dung, không phải xác nhận ngày chấm thực tế.
 - **Phân biệt các ngày:** `07/12/2026` trong thông tin bộ dữ liệu là ngày khóa phiên bản. `generated_at_utc`/thời điểm sinh bảng là mốc công cụ tạo kết quả. Cả hai không thay thế ngày người chấm hoàn tất chấm.
-- **Phần còn thiếu:** Người chấm cần xác nhận ngày hoàn tất chấm của chính bảng này và căn cứ xác nhận. Không suy ra ngày chấm từ tên thư mục, ngày khóa dữ liệu hoặc ngày commit.
+- **Phạm vi xác nhận:** Giữ riêng thông tin ngày do Huy cung cấp với các mốc máy ghi nhận. Chưa có giờ chấm cụ thể; không suy ra giờ chấm từ thời điểm sinh kết quả hoặc commit.
 
 ## Quy ước thang điểm chấm thủ công đề xuất
 - **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.

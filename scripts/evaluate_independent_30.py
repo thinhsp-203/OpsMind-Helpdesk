@@ -654,6 +654,51 @@ def evaluate_remote(
     return records
 
 
+
+def build_full_http_response_payload(
+    *,
+    http_status=None,
+    response_headers=None,
+    raw_body=None,
+    fallback_data=None,
+    error=None,
+):
+    import json as _json
+
+    if isinstance(raw_body, bytes):
+        body_text = raw_body.decode("utf-8", errors="replace")
+    elif raw_body is not None:
+        body_text = str(raw_body)
+    elif fallback_data is not None:
+        body_text = _json.dumps(fallback_data, ensure_ascii=False, indent=2)
+    else:
+        body_text = ""
+
+    parsed_json = None
+    if body_text.strip():
+        try:
+            parsed_json = _json.loads(body_text)
+        except Exception:
+            parsed_json = None
+    elif isinstance(fallback_data, (dict, list)):
+        parsed_json = fallback_data
+
+    headers_dict = {}
+    if response_headers is not None:
+        try:
+            headers_dict = {str(k): str(v) for k, v in dict(response_headers).items()}
+        except Exception:
+            headers_dict = {"raw": str(response_headers)}
+
+    return {
+        "http_status": http_status,
+        "response_headers": headers_dict,
+        "raw_http_body": body_text,
+        "http_response_json": parsed_json,
+        "http_error": error,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)

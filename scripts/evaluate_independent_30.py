@@ -185,7 +185,7 @@ def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
     uncovered_runbooks = sorted(set(kb_files.keys()) - set(runbook_counts.keys()))
     audit_report = {
-        "dataset_path": str(dataset_path.relative_to(ROOT)).replace("\\", "/"),
+        "dataset_path": str(dataset_path.resolve().relative_to(ROOT.resolve())).replace("\\", "/"),
         "raw_bytes": len(raw_bytes),
         "raw_sha256": _sha256_hex(raw_bytes),
         "lf_bytes": len(lf_bytes),

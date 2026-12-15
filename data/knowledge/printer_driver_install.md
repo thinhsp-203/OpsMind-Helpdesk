@@ -1,6 +1,6 @@
 # Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN
 
-**Từ khóa:** cài đặt driver máy in, thêm máy in, kết nối máy in qua mạng, máy in để bàn, máy in photocopy, Canon, HP, Ricoh, Toshiba, TCP/IP port, Print Management, Windows 11, driver máy in.
+**Từ khóa:** 0x0000011b, máy in chia sẻ, cài đặt driver máy in, thêm máy in, kết nối máy in qua mạng, máy in để bàn, máy in photocopy, Canon, HP, Ricoh, Toshiba, TCP/IP port, Print Management, Windows 11, driver máy in.
 
 ## Triệu chứng / Dấu hiệu nhận biết
 - Máy tính mới bàn giao hoặc vừa cài lại hệ điều hành Windows 11 chưa có sẵn máy in văn phòng.

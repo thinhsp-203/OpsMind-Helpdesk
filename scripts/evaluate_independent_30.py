@@ -225,6 +225,8 @@ def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
         matched_sources = [m["source"] for m in matches]
         false_refusal = (not matches) or oos_flag
 
+        if str(case.get("case_id", "")).upper().startswith("OOS") or bool(case.get("expected_out_of_scope") or case.get("out_of_scope")):
+            false_refusal = False
         if not false_refusal and expected in matched_sources:
             rank = matched_sources.index(expected) + 1
             hit1 = rank == 1
@@ -272,6 +274,50 @@ def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
             }
         )
     return records
+
+
+
+def _is_expected_oos_record(rec: dict) -> bool:
+    cid = str(rec.get("case_id", "")).upper()
+    return cid.startswith("OOS") or bool(rec.get("expected_out_of_scope"))
+
+
+def _attach_oos_and_in_scope_breakdown(records: list[dict], summary: dict) -> dict:
+    in_scope = [r for r in records if not _is_expected_oos_record(r)]
+    oos = [r for r in records if _is_expected_oos_record(r)]
+
+    n_in = len(in_scope)
+    hit1_in = sum(1 for r in in_scope if r.get("hit_at_1"))
+    hit3_in = sum(1 for r in in_scope if r.get("hit_at_3"))
+    mrr_in = round(sum(float(r.get("reciprocal_rank", 0.0)) for r in in_scope) / n_in, 4) if n_in else 0.0
+    fr_in = sum(1 for r in in_scope if r.get("false_refusal"))
+    pi_in = sum(1 for r in in_scope if r.get("policy_intercepted"))
+
+    summary["in_scope_metrics"] = {
+        "total_cases": n_in,
+        "hit_at_1": hit1_in,
+        "hit_at_1_rate": round(hit1_in / n_in, 4) if n_in else 0.0,
+        "hit_at_3": hit3_in,
+        "hit_at_3_rate": round(hit3_in / n_in, 4) if n_in else 0.0,
+        "mrr_at_3": mrr_in,
+        "false_refusal_count": fr_in,
+        "false_refusal_rate": round(fr_in / n_in, 4) if n_in else 0.0,
+        "policy_intercepted_count": pi_in,
+    }
+
+    n_oos = len(oos)
+    refused_oos = sum(1 for r in oos if r.get("out_of_scope"))
+    false_accept_oos = n_oos - refused_oos
+    summary["oos_metrics"] = {
+        "total_cases": n_oos,
+        "correctly_refused": refused_oos,
+        "oos_refusal_rate": round(refused_oos / n_oos, 4) if n_oos else None,
+        "false_accept_count": false_accept_oos,
+        "false_accept_rate": round(false_accept_oos / n_oos, 4) if n_oos else None,
+    }
+    if "out_of_scope_cases" in summary:
+        summary["out_of_scope_cases"] = n_oos
+    return summary
 
 
 def summarize_results(
@@ -374,7 +420,7 @@ def summarize_results(
             "(see independent-30-local for pure offline BM25 retrieval)."
         )
 
-    return {
+    return _attach_oos_and_in_scope_breakdown(records, {
         "generated_at_utc": _utc_now(),
         "evaluation_mode": mode,
         "dataset": {
@@ -411,7 +457,7 @@ def summarize_results(
         "hit1_misses": hit1_misses,
         "pre_freeze_audit_warnings": audit_report["warnings"],
         "limitations": limitations,
-    }
+    })
 
 
 def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any]) -> str:
@@ -600,6 +646,8 @@ def evaluate_remote(
                 out_of_scope or (not matched_sources and not grounded and not policy_intercepted)
             )
 
+            if str(case.get("case_id", "")).upper().startswith("OOS") or bool(case.get("expected_out_of_scope") or case.get("out_of_scope")):
+                false_refusal = False
             if not false_refusal and not policy_intercepted and expected in matched_sources:
                 rank = matched_sources.index(expected) + 1
                 hit1 = rank == 1

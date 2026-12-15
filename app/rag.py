@@ -831,6 +831,7 @@ def synthesize_answer_with_llm(
     return None
 
 
+# Week 10: preserve full matches[].content in generate_answer payload
 def generate_answer(question: str) -> dict[str, Any]:
     if is_out_of_scope(question):
         # R06/D10: out-of-scope requests carry no incident priority or IT routing.

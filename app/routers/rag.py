@@ -179,6 +179,7 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
             detail="Không tìm thấy phiên hội thoại.",
         ) from exc
 
+    result.setdefault("matches", [])
     saved_session = store.get_chat_session(user["username"], result["session_id"])
     result["assistant_message_id"] = saved_session["messages"][-1]["id"]
     return result

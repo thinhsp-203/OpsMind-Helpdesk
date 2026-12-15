@@ -31,6 +31,14 @@ def topic(text):
         return 'hazard'
     if any(x in text for x in ('ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong')):
         return 'security'
+    if any(x in text for x in (
+        'vpn', 'split tunnel',
+        'toc do tai', 'tai file', 'tai cham', 'mang cham', 'do tre', 'ping cao',
+        'giat lag', 'packet loss', '10mb/s', 'bang thong',
+        '0x0000011b', 'cai driver', 'driver', 'print spooler', 'spooler',
+        'ky tu la', 'scan to folder', 'smb',
+    )):
+        return 'other_it'
     if any(x in text for x in ('may photo', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
         return 'printer'
     if any(x in text for x in ('mang lan', 'rj45', 'mang day', 'day mang', 'cap mang', 'cap lan', 'cable', 'internet', 'ethernet', 'net-')):

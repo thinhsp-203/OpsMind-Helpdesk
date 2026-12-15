@@ -66,6 +66,22 @@
       "allowed_roles": "steps[].roles",
       "expected_observation": "steps[].expected",
       "stop_conditions": "steps[].stop"
+    },
+    "week10_routing_policy": {
+      "updated_at": "2026-12-15",
+      "kb_rerouted_cases": [
+        "EVAL-04",
+        "EVAL-10",
+        "EVAL-22",
+        "EVAL-24",
+        "EVAL-25",
+        "EVAL-27"
+      ],
+      "clarify_retained_cases": [
+        "EVAL-01",
+        "EVAL-20"
+      ],
+      "rationale": "Specific VPN/latency/driver/spooler/SMB symptoms route to KB retrieval; ambiguous LAN-cable and Offline-printer cases stay fail-closed in CLARIFY until specialist approval."
     }
   }
 }

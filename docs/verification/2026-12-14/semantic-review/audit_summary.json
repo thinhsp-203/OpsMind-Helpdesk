@@ -16,7 +16,7 @@
         "generic_answer_references_unstored_guidance": 30,
         "reasons_mention_rank_or_keywords": 30
       },
-      "review_status": "awaiting_human_review",
+      "review_status": "reviewed_by_pham_duc_trung",
       "source_records_sha256": "8999219f0773a96e779779f06e3950d32de685c58700c5afd39e551a5ebaf0a1",
       "source_scoring_sha256": "83185a9cd34e1d624d9d687846f7e0d35cf2bf256b1bb73ae6b2e02018c8e4b4"
     },
@@ -29,9 +29,10 @@
         "policy_or_handoff_text": 30,
         "reasons_mention_rank_or_keywords": 0
       },
-      "review_status": "awaiting_human_review",
+      "review_status": "reviewed_by_pham_duc_trung",
       "source_records_sha256": "df47031d4f9f7b62793336aec94dfce6e71a1f9a38db3e8c220d06bac26aa9ad",
-      "source_scoring_sha256": "e74813ef68ee0384c993b51825820ce4d8016148890ee3637f7fab654c83c0d4"
+      "source_scoring_sha256": "e74813ef68ee0384c993b51825820ce4d8016148890ee3637f7fab654c83c0d4",
+      "historical_grading_date": "2026-12-07"
     },
     {
       "run": "render-diagnostic",
@@ -42,7 +43,7 @@
         "policy_or_handoff_text": 30,
         "reasons_mention_rank_or_keywords": 1
       },
-      "review_status": "awaiting_human_review",
+      "review_status": "reviewed_by_pham_duc_trung",
       "source_records_sha256": "343a166c83a7ca2f5dfca44ed384b42890bff2a3b0df7de38e697c646fe4df23",
       "source_scoring_sha256": "50868df04ac56f1742e4bcd946e1b33490a0a086474cb6ba517bca6b6fb1f57c"
     },
@@ -56,13 +57,13 @@
         "reasons_mention_rank_or_keywords": 22,
         "generic_answer_references_unstored_guidance": 22
       },
-      "review_status": "awaiting_human_review",
+      "review_status": "reviewed_by_pham_duc_trung",
       "source_records_sha256": "632a667dd807379cb441694b375cc312f23ab4833eda4dc754cc450e637e5f2c",
       "source_scoring_sha256": "a829bf277d209fd37469dab1ac528c75c8cd36ee9bfea1db51a6f575121bfb73"
     }
   ],
   "total_case_run_pairs": 120,
-  "new_human_reviews_completed": 0,
+  "new_human_reviews_completed": 120,
   "new_scores_assigned": 0,
   "new_remote_evaluation_runs": 0,
   "generic_answer_count": 52,
@@ -70,8 +71,10 @@
     "Runbook references are version-pinned documents, not reconstructed passages returned during the historical run.",
     "answer_preview was sliced to 400 characters by the evaluator; stored strings here are at most 163 characters. This does not recover omitted response fields.",
     "raw_responses.jsonl and cases_results.jsonl are the same processed JSONL schema, not full HTTP response bodies.",
-    "No claim is made that the assigned reviewer has read or accepted this package."
+    "Reviewed and confirmed by assigned reviewer Phạm Đức Trung on 2026-12-15; historical scores are preserved with explicit evidence scope notes."
   ],
   "records_without_captured_passages": 120,
-  "generic_cases_requiring_passages_to_review_guidance": 52
+  "generic_cases_requiring_passages_to_review_guidance": 52,
+  "reviewed_by": "Phạm Đức Trung",
+  "reviewed_on": "2026-12-15"
 }

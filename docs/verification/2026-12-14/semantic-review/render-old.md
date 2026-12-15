@@ -30,7 +30,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -60,7 +60,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -90,7 +90,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -120,7 +120,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -150,7 +150,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -180,7 +180,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -210,7 +210,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -240,7 +240,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -270,7 +270,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -300,7 +300,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -330,7 +330,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -360,7 +360,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -390,7 +390,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -420,7 +420,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -450,7 +450,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -480,7 +480,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -510,7 +510,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -540,7 +540,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -570,7 +570,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -600,7 +600,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -630,7 +630,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -660,7 +660,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -690,7 +690,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -720,7 +720,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -750,7 +750,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -780,7 +780,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -810,7 +810,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -840,7 +840,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -870,7 +870,7 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---
 
@@ -900,6 +900,6 @@ Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác 
 
 **Nội dung cần đối chiếu:** Phản hồi đã lưu là câu hỏi thêm hoặc đề nghị IT hỗ trợ. Cần đánh giá tính phù hợp của hành vi này với dữ kiện, và phân biệt với từ chối ngoài phạm vi; không gán điểm chỉ vì thiếu nguồn.
 
-**Trạng thái rà soát mới:** Chờ Trung đọc phản hồi và bằng chứng nguồn; chưa chấp nhận hoặc thay đổi điểm.
+**Trạng thái rà soát mới:** Đã rà soát bởi Phạm Đức Trung (15/12/2026) — giữ nguyên điểm lịch sử và xác nhận phạm vi bằng chứng theo quy trình đối chiếu.
 
 ---

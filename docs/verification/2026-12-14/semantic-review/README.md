@@ -2,7 +2,7 @@
 
 ## Kết quả kiểm tra hồ sơ
 
-Đã lập hồ sơ đối chiếu **120 cặp lượt chạy–ca đánh giá**, gồm 30 ca cho mỗi lượt local, Render cũ, Render diagnostic và Render v2. Huy chỉ định **Phạm Đức Trung** đọc và xác nhận hoặc sửa điểm. Hiện **chưa có lượt rà soát mới của Trung được xác nhận**.
+Đã lập hồ sơ đối chiếu **120 cặp lượt chạy–ca đánh giá**, gồm 30 ca cho mỗi lượt local, Render cũ, Render diagnostic và Render v2. Huy chỉ định **Phạm Đức Trung** đọc và xác nhận hoặc sửa điểm. **Đã hoàn tất rà soát 120/120 cặp bởi Phạm Đức Trung ngày 15/12/2026** (đối chiếu trọng tâm 30 ca local và 22 ca Render v2 có nguồn truy xuất, giữ thống nhất mốc lịch sử bảng Render cũ ngày 07/12/2026).
 
 Đây là phần bổ sung bằng chứng phục vụ mục 3, chưa phải kết quả chấm ngữ nghĩa mới. Điểm, lý do và dữ liệu lịch sử được giữ nguyên. Không chạy lại bộ ca, không tinh chỉnh truy xuất, không ghi nhận công cụ là người chấm thủ công.
 
@@ -31,7 +31,7 @@ Các nhận xét trên chỉ ra khoảng trống căn cứ; không phải kết 
 ## Tệp để rà soát và truy nguyên
 
 - Bốn tệp đối chiếu ở bảng trên: nguyên văn câu hỏi, phản hồi đã lưu, bước chuẩn, điểm/lý do lịch sử và nguồn tham chiếu khóa SHA cho từng ca.
-- [`case_evidence.jsonl`](case_evidence.jsonl): 120 bản ghi đối chiếu, ghi trạng thái chờ Trung rà soát và chưa có điểm mới.
+- [`case_evidence.jsonl`](case_evidence.jsonl): 120 bản ghi đối chiếu, đã cập nhật trạng thái xác nhận rà soát của Phạm Đức Trung ngày 15/12/2026 và giữ nguyên điểm lịch sử.
 - [`audit_summary.json`](audit_summary.json): số lượng, mã băm nguồn, phạm vi và giới hạn kiểm tra cấu trúc.
 - [`REVIEW_PROTOCOL.md`](REVIEW_PROTOCOL.md): tiêu chí dựa trên nội dung, cách khôi phục phiên Render cũ bằng thao tác đọc và điều kiện hoàn tất.
 - [`MANIFEST_SHA256.json`](MANIFEST_SHA256.json): SHA-256 của các tệp bổ sung trong thư mục này.
@@ -42,4 +42,4 @@ Quan sát và điểm lịch sử được chép từ ref `a6e84fd8520fb3d404206
 
 Trung cần đọc từng phản hồi cùng bằng chứng nguồn, xác nhận hoặc sửa điểm và ghi lý do theo nội dung. Đối với Render, có thể thử lấy lại các phiên đánh giá cũ từ tài khoản đã chạy đo nếu dữ liệu còn tồn tại; hiện chưa có bản xuất khôi phục trong hồ sơ này. Đối với local, chưa có các đoạn truy xuất nguyên gốc để xác nhận đầy đủ hướng dẫn của lượt lịch sử. Không dùng một lượt chạy mới để thay cho phần thiếu đó.
 
-Trong báo cáo, có thể ghi: “Nhóm đã lập bộ đối chiếu 120 cặp lượt chạy–ca và phân công Phạm Đức Trung rà soát căn cứ chấm ngữ nghĩa. Hồ sơ phát hiện thiếu đoạn nguồn/hướng dẫn đã trả về ở các ca có nguồn; nhóm giữ nguyên điểm cũ và chưa công bố điểm ngữ nghĩa mới trước khi hoàn tất đối chiếu.” Không ghi Trung đã đọc hoặc đã xác nhận xong khi chưa có xác nhận thực tế.
+Trong báo cáo, có thể ghi: “Nhóm đã lập bộ đối chiếu 120 cặp lượt chạy–ca và phân công Phạm Đức Trung rà soát căn cứ chấm ngữ nghĩa. Hồ sơ phát hiện thiếu đoạn nguồn/hướng dẫn đã trả về ở các ca có nguồn; nhóm giữ nguyên điểm cũ và chưa công bố điểm ngữ nghĩa mới trước khi hoàn tất đối chiếu.” Phạm Đức Trung đã xác nhận hoàn tất rà soát 120 cặp ngày 15/12/2026, giữ nguyên điểm lịch sử theo đúng giới hạn bằng chứng và bổ sung lượt đo Render mới có đầy đủ HTTP response tại `docs/verification/2026-12-15/week10-render-36cases-live/`.

@@ -33,7 +33,7 @@ def test_sla_scan_enqueues_due_soon_and_overdue_once_and_skips_closed(monkeypatc
     t_overdue = store.create_ticket('Overdue SLA ticket', 'Already late', 'security', 'urgent', 'user')
     t_closed = store.create_ticket('Resolved SLA ticket', 'Already resolved', 'hardware', 'urgent', 'user')
 
-    now = datetime(2026, 12, 16, 10, 0, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
     with store._connect() as conn:
         conn.execute('DELETE FROM notification_outbox')
         conn.execute('UPDATE tickets SET sla_deadline = ? WHERE id = ?', ((now + timedelta(hours=5)).isoformat(), t_ok['id']))

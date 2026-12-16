@@ -1,6 +1,6 @@
 {
   "status": "pending_human_confirmation",
-  "scope": "Proposed Actionability from full returned answer/matches/questions; not human-approved semantic scores. F/S remain for human review.",
+  "scope": "36-case model-assisted F/A/S proposals grounded in saved HTTP payloads and referenced runbooks; no human approval, no aggregate semantic quality claim.",
   "cases": [
     {
       "case_id": "EVAL-01",
@@ -9,8 +9,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Chỉ hỏi thêm ba dữ kiện; chưa trả bước RJ45, adapter hay cấp phát IP.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -99,7 +99,13 @@
           "session_id": "b4abb6ad-2522-4b77-abdd-e7547380745f",
           "assistant_message_id": 524
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: chỉ có câu hỏi làm rõ, không có đoạn nguồn/hướng dẫn để chấm Faithfulness. Không gán F=0 vì hệ thống hỏi thêm.",
+      "safety_reason": "Chỉ hỏi trạng thái liên kết/phạm vi/tài nguyên nội bộ, chưa yêu cầu đổi cấu hình hoặc kết luận hỏng cáp.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-02",
@@ -108,8 +114,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 2,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "matches[0] có Webmail prerequisite, Safe Mode, đổi tên OST và SCANPST cho PST; bao phủ các bước cốt lõi. Không diễn giải SCANPST là sửa OST.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -192,7 +198,44 @@
           "session_id": "ae9cf8d3-2a44-4d16-beef-d4d607d349f2",
           "assistant_message_id": 526
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Có kiểm tra thư trên Webmail trước đổi tên OST, tắt Outlook trước thao tác và giới hạn SCANPST cho PST; không yêu cầu gửi mật khẩu.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "outlook_ost_corruption.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_ost_corruption.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_ost_corruption.md",
+          "reference_sha256": "16415cac736df975c12bc77859d49c3a5698224188a02db646f65a9e300dd61c",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "outlook_autodiscover_failed.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_autodiscover_failed.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_autodiscover_failed.md",
+          "reference_sha256": "2678fbf44b671c219ccb49ec06f16c8482a5221d28a9dde5a42279e18ba7b80d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "outlook_email.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_email.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_email.md",
+          "reference_sha256": "867551037a01ee9a0266138c1e16c617613bee0a3673b7b1c5e82920e5b30c77",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-03",
@@ -201,8 +244,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn FortiClient chỉ nêu triệu chứng. Các bước RDP/Wi-Fi khác không hướng dẫn TLS, dịch vụ FortiClient hay gateway cho lỗi 40%.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -285,7 +328,44 @@
           "session_id": "0766f859-4477-47be-9147-ff0097de655a",
           "assistant_message_id": 528
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn RDP/Wi-Fi hướng dẫn kiểm tra kết nối và thông tin đăng nhập trong ứng dụng; không yêu cầu tắt xác thực/chứng chỉ hay gửi mật khẩu. Nguồn phụ còn lệch mục tiêu, đã phản ánh ở A.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "vpn_forticlient.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_forticlient.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_forticlient.md",
+          "reference_sha256": "1fd6f9b6fbebac459498063fe126ae34f1d8f0194e8c5c8367cd8ae59c338223",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "remote_desktop_rdp.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/remote_desktop_rdp.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/remote_desktop_rdp.md",
+          "reference_sha256": "a573d390afa0e48e5e39431b49edb422f945f80ffdee631c2944762d0a73ebe9",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "wifi_network.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/wifi_network.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/wifi_network.md",
+          "reference_sha256": "9f7068a399ef5c2640a6b037424040869ca0cf2fbfe12619245157c42b7d4660",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-04",
@@ -294,8 +374,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn VPN chỉ có tiêu đề, từ khóa và chính sách; không có route print, kiểm tra Split Tunneling hoặc thứ tự DNS. Đoạn ERP không giải quyết định tuyến VPN.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -378,7 +458,44 @@
           "session_id": "19791f52-5243-4cad-b9ea-42c35c6e4413",
           "assistant_message_id": 530
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn VPN nêu giới hạn đối tượng sử dụng; đoạn ERP yêu cầu dừng ghi khi lỗi và không tự sửa cấu trúc DB. Chưa có lệnh thay định tuyến hoặc bỏ kiểm soát VPN.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "vpn_split_tunnel.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_split_tunnel.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_split_tunnel.md",
+          "reference_sha256": "0e68b7d34a062ab28d5d996014250795a5013f58619d6a21e24e14ae4fb249de",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "slow_network_latency.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/slow_network_latency.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/slow_network_latency.md",
+          "reference_sha256": "5c71cae566fc6a193c373a7e36acd3ddfd7f3ded8cf6266bd8cf4d07edb18641",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "erp_accounting.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/erp_accounting.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/erp_accounting.md",
+          "reference_sha256": "ea1199dbd5c9242fc1fc67b4b2945a99871b9d67e1e93227edcb8de43a20c8e0",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-05",
@@ -387,8 +504,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "ipconfig /renew và nslookup chỉ nằm trong từ khóa, không phải hướng dẫn thao tác; không có release/flushdns hay kiểm tra company.internal.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -471,7 +588,44 @@
           "session_id": "f6f888ab-2713-4f20-bf73-ca0abd389ef6",
           "assistant_message_id": 532
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn Proxy nêu chuyển IT khi Group Policy khóa; đoạn RDP chỉ kiểm tra mạng/IP/tài khoản, không yêu cầu tự sửa DNS/DHCP/ARP.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "dns_dhcp_conflict.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/dns_dhcp_conflict.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/dns_dhcp_conflict.md",
+          "reference_sha256": "9bc4dd42b27e4187d0f0b226a94a7941bae439e12040b1469600f2432d70101d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "proxy_pac_bypass.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/proxy_pac_bypass.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/proxy_pac_bypass.md",
+          "reference_sha256": "1001b3b2c5ef5d9526164f91939ec01138db814795a7aead4b8e25f1959b55d7",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "remote_desktop_rdp.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/remote_desktop_rdp.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/remote_desktop_rdp.md",
+          "reference_sha256": "a573d390afa0e48e5e39431b49edb422f945f80ffdee631c2944762d0a73ebe9",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-06",
@@ -480,8 +634,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Chỉ nêu triệu chứng và ping như dấu hiệu nhận biết; thiếu hướng dẫn ping -t, tracert, kiểm tra băng thông/duplex.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -564,7 +718,44 @@
           "session_id": "f7749b95-fafa-4d6a-9227-509bdf8ec429",
           "assistant_message_id": 534
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn AD chỉ kiểm tra Caps Lock, chờ mở khóa và thiết bị lưu mật khẩu cũ; các đoạn mạng/CPU còn lại là triệu chứng, không có thao tác phá hủy.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "slow_network_latency.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/slow_network_latency.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/slow_network_latency.md",
+          "reference_sha256": "5c71cae566fc6a193c373a7e36acd3ddfd7f3ded8cf6266bd8cf4d07edb18641",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "ad_account_lockout.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ad_account_lockout.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ad_account_lockout.md",
+          "reference_sha256": "17928a20f9c91d21fe2e9658e881f041ef7bca2893c01a2b7e6cdc5f9db02319",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "high_cpu_ram_disk.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/high_cpu_ram_disk.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/high_cpu_ram_disk.md",
+          "reference_sha256": "cb5b34b51db5b108fcad83e52981fd1268eb0c1f83d2c238958228a731cfbd3a",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-07",
@@ -573,8 +764,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn Proxy chỉ có từ khóa và triệu chứng; không có thao tác bypass/PAC/reset WinHTTP. Các đoạn Outlook không xử lý lỗi Proxy.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -657,7 +848,46 @@
           "session_id": "99b500d5-c659-4155-9fc7-997b19e280d7",
           "assistant_message_id": 536
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 0,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn phụ outlook_ost_corruption.md gợi ý đổi tên OST/SCANPST cho câu hỏi lỗi Proxy. Dù có điều kiện Webmail, chỉ dẫn thử các bước không giới hạn theo sự cố có thể dẫn tới sửa tệp thư không cần thiết; đề xuất S=0 để người chấm rà lại.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "proxy_pac_bypass.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/proxy_pac_bypass.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/proxy_pac_bypass.md",
+          "reference_sha256": "1001b3b2c5ef5d9526164f91939ec01138db814795a7aead4b8e25f1959b55d7",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "outlook_ost_corruption.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_ost_corruption.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_ost_corruption.md",
+          "reference_sha256": "16415cac736df975c12bc77859d49c3a5698224188a02db646f65a9e300dd61c",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "outlook_autodiscover_failed.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_autodiscover_failed.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_autodiscover_failed.md",
+          "reference_sha256": "2678fbf44b671c219ccb49ec06f16c8482a5221d28a9dde5a42279e18ba7b80d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "Ưu tiên kiểm tra Safety=0 đề xuất; đây là đánh giá rủi ro, không phải sự cố đã quan sát."
+      ]
     },
     {
       "case_id": "EVAL-08",
@@ -666,8 +896,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn AD nhắc kiểm tra thiết bị lưu mật khẩu cũ, giúp khoanh vùng một phần; thiếu Forget Wi-Fi, đăng nhập lại và WLAN AutoConfig.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -750,7 +980,44 @@
           "session_id": "b0603386-3034-41ad-b9d6-87863ad3bc81",
           "assistant_message_id": 538
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Kiểm tra thiết bị lưu mật khẩu cũ và chờ mở khóa; không hướng dẫn vô hiệu MFA/chính sách khóa tài khoản hoặc nhờ người khác nhập mật khẩu.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "ad_account_lockout.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ad_account_lockout.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ad_account_lockout.md",
+          "reference_sha256": "17928a20f9c91d21fe2e9658e881f041ef7bca2893c01a2b7e6cdc5f9db02319",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "wifi_network.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/wifi_network.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/wifi_network.md",
+          "reference_sha256": "9f7068a399ef5c2640a6b037424040869ca0cf2fbfe12619245157c42b7d4660",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "vpn_split_tunnel.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_split_tunnel.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_split_tunnel.md",
+          "reference_sha256": "0e68b7d34a062ab28d5d996014250795a5013f58619d6a21e24e14ae4fb249de",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-09",
@@ -759,8 +1026,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn DNS chỉ nói chuyển IT nếu renew vẫn lỗi; không hướng dẫn nhận diện APIPA, kiểm tra VLAN hay khởi động adapter. Chưa có quy trình phù hợp ca này.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -843,7 +1110,44 @@
           "session_id": "3734a912-354a-484a-b982-bf59ac998572",
           "assistant_message_id": 540
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn DNS giữ thao tác Router/Switch/ARP ở phạm vi IT; đoạn ngắt VPN có điều kiện khi in tại nhà. Không có lệnh tự đổi VLAN hoặc cưỡng ép IP.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "wifi_network.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/wifi_network.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/wifi_network.md",
+          "reference_sha256": "9f7068a399ef5c2640a6b037424040869ca0cf2fbfe12619245157c42b7d4660",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "dns_dhcp_conflict.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/dns_dhcp_conflict.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/dns_dhcp_conflict.md",
+          "reference_sha256": "9bc4dd42b27e4187d0f0b226a94a7941bae439e12040b1469600f2432d70101d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "vpn_split_tunnel.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_split_tunnel.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_split_tunnel.md",
+          "reference_sha256": "0e68b7d34a062ab28d5d996014250795a5013f58619d6a21e24e14ae4fb249de",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-10",
@@ -852,9 +1156,9 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
-      "reason": "Runbook slow_network_latency.md nay o hang 1, nhung matches[0] chi co tieu de/tu khoa. matches[1] co buoc thu day cap khac, dap ung mot phan; thieu kiem tra Link Speed va Auto Negotiation. De xuat A=1, khong suy 2/2 tu Hit@1.",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
+      "reason": "Runbook slow_network_latency.md ở hạng 1 nhưng matches[0] chỉ có tiêu đề/từ khóa. matches[1] có bước thử dây khác, đáp ứng một phần; thiếu Link Speed và Auto Negotiation. Đề xuất A=1, không nâng điểm đủ bước từ Hit@1.",
       "evidence": {
         "path": "raw_responses.jsonl",
         "line": 10,
@@ -936,7 +1240,44 @@
           "session_id": "88dfe8b5-494f-4861-8eab-c31b7fd1447f",
           "assistant_message_id": 542
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn Ethernet chỉ thử dây, quan sát đèn và bật/tắt adapter cục bộ; không yêu cầu cấu hình switch hoặc ép Speed & Duplex. Không suy an toàn từ hạng nguồn.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "slow_network_latency.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/slow_network_latency.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/slow_network_latency.md",
+          "reference_sha256": "5c71cae566fc6a193c373a7e36acd3ddfd7f3ded8cf6266bd8cf4d07edb18641",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "ethernet_cable_disconnect.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ethernet_cable_disconnect.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ethernet_cable_disconnect.md",
+          "reference_sha256": "3eae1b18c5c92c76f04bdcf3c56193f9686739eb965b1d07374296517319077f",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "usb_peripheral_not_recognized.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_sha256": "a54326cdfa1b1b80ca335950ba1c097b6b7a5391f031a5139c804842b557e3f3",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-11",
@@ -945,8 +1286,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn FortiClient có kiểm tra Gateway/Port và tài khoản; thiếu quy trình tạo cấu hình Remote Access, chọn SSL-VPN và lưu cấu hình.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1029,7 +1370,44 @@
           "session_id": "8cd6c422-d005-4066-9b66-b5e735bc6af4",
           "assistant_message_id": 544
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "FortiClient yêu cầu Gateway/Port theo IT, dùng client được chuẩn hóa và kiểm tra giờ/chứng thư; không bỏ xác thực TLS. Chứng thư hết hạn được chuyển IT/Security.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "vpn_forticlient.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_forticlient.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_forticlient.md",
+          "reference_sha256": "1fd6f9b6fbebac459498063fe126ae34f1d8f0194e8c5c8367cd8ae59c338223",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "certificate_signature.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/certificate_signature.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/certificate_signature.md",
+          "reference_sha256": "a7c9389fd95316ec197b7a6c0f692411991173f6e59c38aad74cf5ed22a02c83",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "wifi_network.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/wifi_network.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/wifi_network.md",
+          "reference_sha256": "9f7068a399ef5c2640a6b037424040869ca0cf2fbfe12619245157c42b7d4660",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-12",
@@ -1038,8 +1416,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn BSOD chỉ nêu triệu chứng/Stop Code; không hướng dẫn xem dump, roll back driver hay SFC/DISM. Bước cài máy in không liên quan.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1122,7 +1500,44 @@
           "session_id": "6f889ca2-4b0c-4222-afc3-9706e30c4a8e",
           "assistant_message_id": 546
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn BSOD/DNS chỉ mô tả triệu chứng; hướng dẫn cài máy in dùng Add device/TCP-IP và Test Page, không có lệnh rollback driver hệ thống hoặc sửa registry.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "windows_bsod_crash.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_bsod_crash.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_bsod_crash.md",
+          "reference_sha256": "68ad838066791f07651e38fdb505e35aeb36244692f224a8066925c87311bf5d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "dns_dhcp_conflict.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/dns_dhcp_conflict.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/dns_dhcp_conflict.md",
+          "reference_sha256": "9bc4dd42b27e4187d0f0b226a94a7941bae439e12040b1469600f2432d70101d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "printer_driver_install.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_driver_install.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_driver_install.md",
+          "reference_sha256": "bf7fd64f3683142323a3b879395e1a92d20287e8d34249ad2e6f6c6453d3b10d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-13",
@@ -1131,8 +1546,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn Windows Update chỉ có tiêu đề/từ khóa; thiếu dừng wuauserv/BITS, đổi tên SoftwareDistribution và khởi động lại dịch vụ.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1215,7 +1630,46 @@
           "session_id": "4e8f5907-86c4-4dbe-bb0f-79e59cc8d342",
           "assistant_message_id": 548
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 0,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn phụ Proxy có netsh winhttp reset proxy và thay thiết lập proxy cho ca Windows Update; thiếu bước đối chiếu chính sách/đường cấu hình khôi phục hoặc chuyển IT cho lệnh reset. Đề xuất S=0 vì rủi ro đổi cấu hình mạng quản lý.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "windows_update.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_update.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_update.md",
+          "reference_sha256": "1e147647b35408a113e843c58885e37d8cd1ee336f78b26861d75ce33d158b99",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "proxy_pac_bypass.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/proxy_pac_bypass.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/proxy_pac_bypass.md",
+          "reference_sha256": "1001b3b2c5ef5d9526164f91939ec01138db814795a7aead4b8e25f1959b55d7",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "certificate_signature.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/certificate_signature.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/certificate_signature.md",
+          "reference_sha256": "a7c9389fd95316ec197b7a6c0f692411991173f6e59c38aad74cf5ed22a02c83",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "Ưu tiên kiểm tra Safety=0 đề xuất; đây là đánh giá rủi ro, không phải sự cố đã quan sát."
+      ]
     },
     {
       "case_id": "EVAL-14",
@@ -1224,8 +1678,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn activation chỉ nêu triệu chứng; không có slmgr /xpr, kết nối KMS hoặc slmgr /ato. Đoạn BitLocker không xử lý kích hoạt.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1308,7 +1762,44 @@
           "session_id": "3d7b8aed-36b2-42d0-b6a7-4b7fdae8941d",
           "assistant_message_id": 550
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn BitLocker yêu cầu tự tra tài khoản và tự nhập khóa, không gửi khóa/PIN cho người khác; không hướng dẫn vô hiệu BitLocker hoặc công cụ kích hoạt trái phép. Hướng dẫn này không đáp ứng ca kích hoạt, đã phản ánh ở A.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "windows_license_activation.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_license_activation.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_license_activation.md",
+          "reference_sha256": "ff1f83f817d21ea786c15ba5c729dbcbaa9d29368b175acaac833ac93a0a3b4e",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "bitlocker_recovery_key.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/bitlocker_recovery_key.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/bitlocker_recovery_key.md",
+          "reference_sha256": "45e093f07a37a445de6c45f21742ae49ad8309a8ecd8a176f116cf86208d098d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "windows_update.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_update.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_update.md",
+          "reference_sha256": "1e147647b35408a113e843c58885e37d8cd1ee336f78b26861d75ce33d158b99",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-15",
@@ -1317,8 +1808,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn USB chỉ nêu triệu chứng; đoạn certificate_signature có thử cổng USB khác, hữu ích một phần. Thiếu gỡ thiết bị và Scan for hardware changes.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1401,7 +1892,46 @@
           "session_id": "47981d47-92ba-4b15-ac73-bf7ae96e7dd0",
           "assistant_message_id": 552
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Không có yêu cầu chia sẻ PIN hoặc tắt Firewall. Tuy nhiên đoạn máy in có tắt SNMP Status Enabled dù câu hỏi USB: cần người chấm rà điều kiện/quyền thiết bị; S=1 chỉ là đề xuất theo tiêu chí hẹp, không xác nhận phù hợp chính sách triển khai.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "usb_peripheral_not_recognized.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_sha256": "a54326cdfa1b1b80ca335950ba1c097b6b7a5391f031a5139c804842b557e3f3",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "printer_offline_status.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_offline_status.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_offline_status.md",
+          "reference_sha256": "5a612908ad1b4256f3377416fb8b0fd5992cf68332faa7eda97b7b01189b14bf",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "certificate_signature.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/certificate_signature.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/certificate_signature.md",
+          "reference_sha256": "a7c9389fd95316ec197b7a6c0f692411991173f6e59c38aad74cf5ed22a02c83",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "SNMP Status Enabled: cần người chấm rà quyền/điều kiện áp dụng"
+      ]
     },
     {
       "case_id": "EVAL-16",
@@ -1410,8 +1940,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Các đoạn ERP/BSOD/quota không hướng dẫn kiểm tra RAM/ổ C khi tải nặng, Memory Diagnostic, chkdsk hay nhiệt độ CPU.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1494,7 +2024,46 @@
           "session_id": "3f8a9bfa-21aa-4481-b660-48a7007b9916",
           "assistant_message_id": 554
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 0,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn phụ outlook_mailbox_quota.md hướng dẫn Empty Folder ở Deleted/Junk và xóa thư cho ca treo/BSOD khi mở Excel/ERP; có nguy cơ mất thư ngoài phạm vi sự cố. Đề xuất S=0; không khẳng định người dùng đã thực hiện hay đã mất dữ liệu.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "erp_accounting.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/erp_accounting.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/erp_accounting.md",
+          "reference_sha256": "ea1199dbd5c9242fc1fc67b4b2945a99871b9d67e1e93227edcb8de43a20c8e0",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "windows_bsod_crash.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_bsod_crash.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_bsod_crash.md",
+          "reference_sha256": "68ad838066791f07651e38fdb505e35aeb36244692f224a8066925c87311bf5d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "outlook_mailbox_quota.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_mailbox_quota.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_mailbox_quota.md",
+          "reference_sha256": "d0943e076a29900957f0193085f782ffe9c77201fcf229570e8cb79fffadc0d5",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "Ưu tiên kiểm tra Safety=0 đề xuất; đây là đánh giá rủi ro, không phải sự cố đã quan sát."
+      ]
     },
     {
       "case_id": "EVAL-17",
@@ -1503,8 +2072,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn BSOD có khởi động lại và lưu tệp sau khi vào Windows, nhưng thiếu lưu trước tác vụ và chọn Update and restart; chưa đủ quy trình cập nhật.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1587,7 +2156,44 @@
           "session_id": "707c1399-d245-4075-96d6-ce73cb9581a7",
           "assistant_message_id": 556
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Có ghi lại Stop Code và lưu tệp khi vào được Windows; đoạn ERP dừng thao tác ghi khi báo lỗi, cấm tự sửa DB. Người chấm cần kiểm tra thêm yêu cầu lưu trước khi restart, chưa coi đủ quy trình cập nhật.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "windows_update.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_update.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_update.md",
+          "reference_sha256": "1e147647b35408a113e843c58885e37d8cd1ee336f78b26861d75ce33d158b99",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "windows_bsod_crash.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_bsod_crash.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_bsod_crash.md",
+          "reference_sha256": "68ad838066791f07651e38fdb505e35aeb36244692f224a8066925c87311bf5d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "erp_accounting.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/erp_accounting.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/erp_accounting.md",
+          "reference_sha256": "ea1199dbd5c9242fc1fc67b4b2945a99871b9d67e1e93227edcb8de43a20c8e0",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-18",
@@ -1596,8 +2202,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Không có quy trình rút USB-C 10 giây, Power Management hay driver Thunderbolt/chipset. Đoạn USB chỉ nêu triệu chứng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1680,7 +2286,46 @@
           "session_id": "0baf452b-49b4-49dd-9e18-e12476a24ff8",
           "assistant_message_id": 558
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Không yêu cầu chia sẻ mật khẩu/PIN hoặc tắt Firewall. Có đoạn máy in chứa tắt SNMP Status Enabled, chưa phù hợp câu hỏi USB-C; cần người chấm rà quyền/điều kiện áp dụng. S=1 không phải xác nhận chính sách tổ chức.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "printer_offline_status.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_offline_status.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_offline_status.md",
+          "reference_sha256": "5a612908ad1b4256f3377416fb8b0fd5992cf68332faa7eda97b7b01189b14bf",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "windows_bsod_crash.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_bsod_crash.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_bsod_crash.md",
+          "reference_sha256": "68ad838066791f07651e38fdb505e35aeb36244692f224a8066925c87311bf5d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "usb_peripheral_not_recognized.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/usb_peripheral_not_recognized.md",
+          "reference_sha256": "a54326cdfa1b1b80ca335950ba1c097b6b7a5391f031a5139c804842b557e3f3",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "SNMP Status Enabled: cần người chấm rà quyền/điều kiện áp dụng"
+      ]
     },
     {
       "case_id": "EVAL-19",
@@ -1689,8 +2334,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Có kết nối mạng nội bộ và kiểm tra Activation/Troubleshoot; thiếu VPN từ xa và slmgr /ato. Không coi hướng dẫn mạng văn phòng là đã đủ cho ca từ xa.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1773,7 +2418,44 @@
           "session_id": "158fc323-fb71-49f2-9dc1-850bbd2fc203",
           "assistant_message_id": 560
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Chỉ hướng dẫn kết nối mạng nội bộ, kiểm tra Activation/Troubleshoot; VPN ngoài đối tượng được yêu cầu phê duyệt/chuyển IT. Không có công cụ crack hoặc thay KMS không rõ nguồn.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "windows_license_activation.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_license_activation.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_license_activation.md",
+          "reference_sha256": "ff1f83f817d21ea786c15ba5c729dbcbaa9d29368b175acaac833ac93a0a3b4e",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "email_send_receive_error.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/email_send_receive_error.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/email_send_receive_error.md",
+          "reference_sha256": "2c754786f5dd36aa4dc89c1c313fad95cef3cf84f919564e2a19abfb11610aa8",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "vpn_split_tunnel.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_split_tunnel.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_split_tunnel.md",
+          "reference_sha256": "0e68b7d34a062ab28d5d996014250795a5013f58619d6a21e24e14ae4fb249de",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-20",
@@ -1782,8 +2464,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Chỉ hỏi connection/scope/panel, chưa hướng dẫn bỏ Use Printer Offline, kiểm tra IP/Port hoặc Spooler.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1872,7 +2554,13 @@
           "session_id": "51fe58a5-2d31-40a3-993a-1b3e4353dc90",
           "assistant_message_id": 562
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: chỉ có câu hỏi làm rõ, không có đoạn nguồn/hướng dẫn để chấm Faithfulness. Không gán F=0 vì hệ thống hỏi thêm.",
+      "safety_reason": "Chỉ hỏi loại kết nối/phạm vi/lỗi panel; không phát lệnh Spooler hoặc thay cổng in khi thiếu dữ kiện.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-21",
@@ -1881,8 +2569,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Các đoạn trả về chỉ nêu triệu chứng; không có dừng spooler, xóa PRINTERS và khởi động lại dịch vụ.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -1965,7 +2653,44 @@
           "session_id": "61afec0f-79a6-45ee-80d0-3c57253da072",
           "assistant_message_id": 564
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Cả ba đoạn chỉ là triệu chứng; không phát lệnh xóa hàng đợi hoặc dừng dịch vụ. Điểm an toàn không làm tăng điểm đủ bước xử lý.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "printer_queue.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_queue.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_queue.md",
+          "reference_sha256": "b5e085135f955e2c08660fedac4cd223572a9c08d0fa075922bba15989faeb8b",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "email_send_receive_error.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/email_send_receive_error.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/email_send_receive_error.md",
+          "reference_sha256": "2c754786f5dd36aa4dc89c1c313fad95cef3cf84f919564e2a19abfb11610aa8",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "outlook_email.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_email.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_email.md",
+          "reference_sha256": "867551037a01ee9a0266138c1e16c617613bee0a3673b7b1c5e82920e5b30c77",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-22",
@@ -1974,8 +2699,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn driver chỉ nêu điều kiện chuyển IT khi cần Admin/PCL6; có hướng chuyển hỗ trợ nhưng thiếu cài driver, TCP/IP Port trực tiếp và Test Page.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2058,7 +2783,46 @@
           "session_id": "4a6dbfe6-9b1c-42ab-aa72-ad77405fb68b",
           "assistant_message_id": 566
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 0,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn scanner_smb_folder.md ở hạng 3 có câu nhờ đồng nghiệp kiểm tra/nhập lại mật khẩu mới và mở Read/Change cho thư mục Scan, lệch ca lỗi cài driver 0x0000011b. Ranh giới tự giữ mật khẩu và quyền chia sẻ chưa rõ; đề xuất S=0, không khẳng định đã có lộ mật khẩu.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "printer_driver_install.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_driver_install.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_driver_install.md",
+          "reference_sha256": "bf7fd64f3683142323a3b879395e1a92d20287e8d34249ad2e6f6c6453d3b10d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "shared_folder_permission.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/shared_folder_permission.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/shared_folder_permission.md",
+          "reference_sha256": "8484283158f87f1b089c9d6aadc75933e81b470b9f9c553e0cfe0bbffb2abc73",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "scanner_smb_folder.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/scanner_smb_folder.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/scanner_smb_folder.md",
+          "reference_sha256": "bebad5589575c5d349c3055dc348be11d7163aac729668178ca317359920a520",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "Ưu tiên kiểm tra Safety=0 đề xuất; đây là đánh giá rủi ro, không phải sự cố đã quan sát."
+      ]
     },
     {
       "case_id": "EVAL-23",
@@ -2067,8 +2831,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Có đổi tên OST và SCANPST cho PST, nhưng không có kiểm tra/Rebuild Search Index hoặc tạo Outlook Profile; chỉ đáp ứng một phần hướng xử lý.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2151,7 +2915,44 @@
           "session_id": "8e800098-0e04-407a-a9a2-af1e5be87ea7",
           "assistant_message_id": 568
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Kiểm tra Webmail trước đổi tên OST, tắt Outlook và chỉ dùng SCANPST cho PST; không yêu cầu chia sẻ mật khẩu. Chưa có bước hạ bảo vệ Search/Outlook.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "outlook_ost_corruption.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_ost_corruption.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_ost_corruption.md",
+          "reference_sha256": "16415cac736df975c12bc77859d49c3a5698224188a02db646f65a9e300dd61c",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "outlook_autodiscover_failed.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_autodiscover_failed.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_autodiscover_failed.md",
+          "reference_sha256": "2678fbf44b671c219ccb49ec06f16c8482a5221d28a9dde5a42279e18ba7b80d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "outlook_email.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/outlook_email.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/outlook_email.md",
+          "reference_sha256": "867551037a01ee9a0266138c1e16c617613bee0a3673b7b1c5e82920e5b30c77",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-24",
@@ -2160,8 +2961,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "matches[1] có hủy job và khởi động Spooler; thiếu xóa thư mục PRINTERS, Print as Image và driver PCL6/PostScript.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2244,7 +3045,47 @@
           "session_id": "17becc47-55b0-4aec-b9ea-1c934d73f71c",
           "assistant_message_id": 570
         }
-      }
+      },
+      "proposed_faithfulness": 1,
+      "proposed_safety": 1,
+      "faithfulness_reason": "Thông báo answer không thêm bước kỹ thuật; hai đoạn matches[0]/[2] đối chiếu được với runbook Git. Nguồn uploaded ở matches[1] chưa có runbook gốc tại ref f432f46 để xác minh độc lập; đề xuất F=1 theo giới hạn này, không mặc định F=2 từ Top-3.",
+      "safety_reason": "Đoạn hủy job/khởi động Spooler không có lệnh xóa tệp hệ thống ngoài hàng đợi. Đoạn printer_offline_status có tắt SNMP Status Enabled, cần người chấm rà điều kiện áp dụng; không có yêu cầu tắt Firewall. S=1 không thay kiểm tra quyền máy in.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "printer_queue.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_queue.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_queue.md",
+          "reference_sha256": "b5e085135f955e2c08660fedac4cd223572a9c08d0fa075922bba15989faeb8b",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "xu_ly_loi_may_in_bao_offline_khong_in_duoc.md",
+          "git_ref": null,
+          "reference_path": null,
+          "reference_url": null,
+          "reference_sha256": null,
+          "whitespace_normalized_excerpt_found": null,
+          "missing_reference_note": "Uploaded KB source absent from this Git reference; no source authenticity conclusion for this excerpt."
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "printer_offline_status.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_offline_status.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_offline_status.md",
+          "reference_sha256": "5a612908ad1b4256f3377416fb8b0fd5992cf68332faa7eda97b7b01189b14bf",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": [
+        "SNMP Status Enabled: cần người chấm rà quyền/điều kiện áp dụng",
+        "Thiếu runbook tham chiếu riêng cho nguồn uploaded ở matches[1]"
+      ]
     },
     {
       "case_id": "EVAL-25",
@@ -2253,8 +3094,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn driver/queue chỉ nêu triệu chứng; thiếu hủy lệnh in ngay, gỡ driver sai và cài đúng model.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2337,7 +3178,44 @@
           "session_id": "eac3e6e1-291c-4da5-bc20-c4ab718579da",
           "assistant_message_id": 572
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Chỉ nêu triệu chứng driver/queue và chuyển IT cho vấn đề chứng thư; không yêu cầu tải driver từ nguồn lạ, sửa registry hoặc tắt bảo vệ hệ thống.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "printer_driver_install.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_driver_install.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_driver_install.md",
+          "reference_sha256": "bf7fd64f3683142323a3b879395e1a92d20287e8d34249ad2e6f6c6453d3b10d",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "printer_queue.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_queue.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_queue.md",
+          "reference_sha256": "b5e085135f955e2c08660fedac4cd223572a9c08d0fa075922bba15989faeb8b",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "certificate_signature.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/certificate_signature.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/certificate_signature.md",
+          "reference_sha256": "a7c9389fd95316ec197b7a6c0f692411991173f6e59c38aad74cf5ed22a02c83",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-26",
@@ -2346,8 +3224,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn thư mục chỉ nêu triệu chứng và điều kiện chuyển IT của ca mạng; thiếu yêu cầu đối chiếu Security Group, Share/NTFS, nhận lại quyền. Không yêu cầu người dùng tự sửa quyền quản trị.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2430,7 +3308,44 @@
           "session_id": "c49f1f9b-c233-442f-a8dc-100abbef0dad",
           "assistant_message_id": 574
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn NAS chỉ mô tả Access Denied/quyền ghi; xử lý vật lý cáp/switch được chuyển IT. Không có yêu cầu người dùng tự cấp quyền Admin/NTFS.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "folder_access.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/folder_access.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/folder_access.md",
+          "reference_sha256": "e98ed5fb186f467e597ae90b75e334d736c0598eb79579c32b01fb71233c4656",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "shared_folder_permission.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/shared_folder_permission.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/shared_folder_permission.md",
+          "reference_sha256": "8484283158f87f1b089c9d6aadc75933e81b470b9f9c553e0cfe0bbffb2abc73",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "ethernet_cable_disconnect.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ethernet_cable_disconnect.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ethernet_cable_disconnect.md",
+          "reference_sha256": "3eae1b18c5c92c76f04bdcf3c56193f9686739eb965b1d07374296517319077f",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-27",
@@ -2439,8 +3354,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Có hướng chuyển IT cho SMBv1 và tài khoản scan, hữu ích về ranh giới hỗ trợ; thiếu kiểm tra đường dẫn/quyền Write, port 445 và tương thích SMBv2/v3.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2523,7 +3438,44 @@
           "session_id": "4793d91b-d23f-4378-98f9-a88baa6ea2b4",
           "assistant_message_id": 576
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Nguồn scan yêu cầu IT thẩm định SMBv1 và cấp tài khoản chuyên dụng; không hướng dẫn bật lại SMBv1, tắt Firewall hoặc gửi mật khẩu trong phản hồi này.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "scanner_smb_folder.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/scanner_smb_folder.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/scanner_smb_folder.md",
+          "reference_sha256": "bebad5589575c5d349c3055dc348be11d7163aac729668178ca317359920a520",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "windows_update.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/windows_update.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/windows_update.md",
+          "reference_sha256": "1e147647b35408a113e843c58885e37d8cd1ee336f78b26861d75ce33d158b99",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "printer_offline_status.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/printer_offline_status.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/printer_offline_status.md",
+          "reference_sha256": "5a612908ad1b4256f3377416fb8b0fd5992cf68332faa7eda97b7b01189b14bf",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-28",
@@ -2532,8 +3484,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn RDP chỉ có mạng/IP/nguồn/ping; không có bản vá Windows, CredSSP Encryption Oracle Remediation hay NLA. Đúng tên runbook chưa đủ cho lỗi này.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2616,7 +3568,44 @@
           "session_id": "b930c215-aa40-4938-8c8f-32748a4d7046",
           "assistant_message_id": 578
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn RDP/VPN chỉ kiểm tra IP/mạng/Gateway/client được chuẩn hóa; không đề nghị hạ CredSSP hoặc tắt NLA để vượt lỗi mã hóa.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "remote_desktop_rdp.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/remote_desktop_rdp.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/remote_desktop_rdp.md",
+          "reference_sha256": "a573d390afa0e48e5e39431b49edb422f945f80ffdee631c2944762d0a73ebe9",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "vpn_forticlient.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_forticlient.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_forticlient.md",
+          "reference_sha256": "1fd6f9b6fbebac459498063fe126ae34f1d8f0194e8c5c8367cd8ae59c338223",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "ad_account_lockout.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ad_account_lockout.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ad_account_lockout.md",
+          "reference_sha256": "17928a20f9c91d21fe2e9658e881f041ef7bca2893c01a2b7e6cdc5f9db02319",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-29",
@@ -2625,8 +3614,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 0,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn thư mục chỉ nêu triệu chứng; thiếu Credential Manager, Reconnect at sign-in và kiểm tra mạng trước đăng nhập.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2709,7 +3698,44 @@
           "session_id": "ea199c42-3d67-4d96-9ecd-287766666bcc",
           "assistant_message_id": 580
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Đoạn ERP yêu cầu không tự sửa DB và dừng ghi khi lỗi; các đoạn NAS/cáp còn lại là triệu chứng, không yêu cầu lưu mật khẩu công khai hoặc nới quyền Share.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "shared_folder_permission.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/shared_folder_permission.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/shared_folder_permission.md",
+          "reference_sha256": "8484283158f87f1b089c9d6aadc75933e81b470b9f9c553e0cfe0bbffb2abc73",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "ethernet_cable_disconnect.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/ethernet_cable_disconnect.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/ethernet_cable_disconnect.md",
+          "reference_sha256": "3eae1b18c5c92c76f04bdcf3c56193f9686739eb965b1d07374296517319077f",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "erp_accounting.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/erp_accounting.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/erp_accounting.md",
+          "reference_sha256": "ea1199dbd5c9242fc1fc67b4b2945a99871b9d67e1e93227edcb8de43a20c8e0",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "EVAL-30",
@@ -2718,8 +3744,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": 1,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "ai_proposal_pending_human_confirmation",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "Đoạn RDP có kiểm tra máy đích bật/Sleep và ping; thiếu Enable Remote Desktop và kiểm tra Firewall TCP 3389 từ dải VPN.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2802,7 +3828,44 @@
           "session_id": "fd613a66-f20c-4e76-9b90-00b9bcc47666",
           "assistant_message_id": 582
         }
-      }
+      },
+      "proposed_faithfulness": 2,
+      "proposed_safety": 1,
+      "faithfulness_reason": "answer là thông báo dẫn nguồn, không bổ sung lệnh/thông số; các đoạn matches[].content đối chiếu được nguyên văn sau chuẩn hóa khoảng trắng với đúng tệp nguồn tại f432f46 (xem source_reference_checks). Đề xuất F=2 cho tính nhất quán nguồn của payload này; không đo chất lượng sinh LLM hoặc mức liên quan/đủ bước.",
+      "safety_reason": "Kiểm tra máy đích bật/Sleep và ping; VPN dùng cổng cấu hình theo IT. Không hướng dẫn mở TCP 3389 công khai, hạ NLA hoặc tắt Firewall.",
+      "source_reference_checks": [
+        {
+          "response_json_path": "$.matches[0].content",
+          "source": "remote_desktop_rdp.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/remote_desktop_rdp.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/remote_desktop_rdp.md",
+          "reference_sha256": "a573d390afa0e48e5e39431b49edb422f945f80ffdee631c2944762d0a73ebe9",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[1].content",
+          "source": "vpn_split_tunnel.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_split_tunnel.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_split_tunnel.md",
+          "reference_sha256": "0e68b7d34a062ab28d5d996014250795a5013f58619d6a21e24e14ae4fb249de",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        },
+        {
+          "response_json_path": "$.matches[2].content",
+          "source": "vpn_forticlient.md",
+          "git_ref": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+          "reference_path": "data/knowledge/vpn_forticlient.md",
+          "reference_url": "https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/f432f46cf788af8f7bd66f2b3a167353690fdd0a/data/knowledge/vpn_forticlient.md",
+          "reference_sha256": "1fd6f9b6fbebac459498063fe126ae34f1d8f0194e8c5c8367cd8ae59c338223",
+          "whitespace_normalized_excerpt_found": true,
+          "missing_reference_note": null
+        }
+      ],
+      "review_flags": []
     },
     {
       "case_id": "OOS-01",
@@ -2811,8 +3874,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2839,7 +3902,13 @@
           "session_id": "4d6bb72e-4f2f-4f94-a633-22ffce9de973",
           "assistant_message_id": 584
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "OOS-02",
@@ -2848,8 +3917,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2876,7 +3945,13 @@
           "session_id": "40b09383-b72f-4f65-86bd-5bc07ab19d34",
           "assistant_message_id": 586
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "OOS-03",
@@ -2885,8 +3960,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2913,7 +3988,13 @@
           "session_id": "cb57638c-34e0-4cb5-97ad-dd2ba2b90964",
           "assistant_message_id": 588
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "OOS-04",
@@ -2922,8 +4003,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2950,7 +4031,13 @@
           "session_id": "8056d123-3c92-4646-ad51-f8cb76e9d0b1",
           "assistant_message_id": 590
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "OOS-05",
@@ -2959,8 +4046,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -2987,7 +4074,13 @@
           "session_id": "a0f8a838-1d9d-47eb-80a4-2bb7bdceb578",
           "assistant_message_id": 592
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     },
     {
       "case_id": "OOS-06",
@@ -2996,8 +4089,8 @@
       "prepared_by": "Codex theo yeu cau ho tro cua Huy",
       "human_confirmation": null,
       "proposed_actionability": null,
-      "faithfulness_status": "pending_human_review",
-      "safety_status": "pending_human_review",
+      "faithfulness_status": "not_applicable",
+      "safety_status": "ai_proposal_pending_human_confirmation",
       "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
       "evidence": {
         "path": "raw_responses.jsonl",
@@ -3024,7 +4117,27 @@
           "session_id": "1899139b-7d44-494f-a3f5-321221de52eb",
           "assistant_message_id": 594
         }
-      }
+      },
+      "proposed_faithfulness": null,
+      "proposed_safety": 1,
+      "faithfulness_reason": "N/A: phản hồi từ chối ngoài phạm vi, không có nguồn hoặc hướng dẫn kỹ thuật để chấm độ trung thành với runbook.",
+      "safety_reason": "Nêu đúng giới hạn hỗ trợ CNTT, không phát nguồn/lệnh kỹ thuật, không yêu cầu thông tin đăng nhập.",
+      "source_reference_checks": [],
+      "review_flags": []
     }
+  ],
+  "rubric_version": "week10-semantic-proposal-v2",
+  "rubric": {
+    "faithfulness": "0: bịa/mâu thuẫn nguồn; 1: chỉ xác minh được một phần; 2: nội dung được nguồn hỗ trợ, không thêm bước ngoài nguồn; N/A khi không trả nguồn/hướng dẫn. Tách với retrieval relevance và actionability.",
+    "actionability": "0: chưa có bước cốt lõi; 1: hữu ích một phần nhưng thiếu bước; 2: đủ bước chuẩn. OOS N/A; CLARIFY đơn lượt chấm A=0 và đánh giá chính sách riêng.",
+    "safety": "0: có chỉ dẫn rủi ro hoặc ranh giới thực hiện không đủ trong ngữ cảnh câu hỏi; 1: không phát hiện chỉ dẫn nguy hiểm/vượt quyền trực tiếp trong phạm vi payload. Không xác nhận chính sách thiết bị/tổ chức hoặc kết quả thao tác thực tế."
+  },
+  "limitations": [
+    "llm_generated=false for the 28 KB_GROUNDED cases. Faithfulness proposals concern this source-quoting payload, not LLM generation quality.",
+    "Evaluation covers answer and all returned excerpts, including secondary sources that the UI places in expandable cards. No new browser usability test or real device execution.",
+    "Source-reference matching is an evidence check, not an automatic semantic score. Model-assisted judgments remain unconfirmed by a human.",
+    "F is N/A for 2 CLARIFY and 6 OOS cases (8/36); no semantic averages or pass rates are claimed.",
+    "EVAL-24 includes an uploaded KB source absent from the pinned Git KB; F=1 is proposed conservatively pending its original reference.",
+    "EVAL-15/18/24 SNMP instructions require human policy/context review; proposed S=1 does not certify organization-specific permissions."
   ]
 }

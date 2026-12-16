@@ -1,13 +1,17 @@
 {
   "AI_ASSISTED_REVIEW.json": {
-    "bytes": 206799,
-    "sha256": "354469862cf8c83435976e7d646b3e31bbc264643393d28540fc7bff2141b39e"
+    "bytes": 288048,
+    "sha256": "223bbc0d58ca4db6d560a5b4a7a8fbae0889d91881a75e2cb854ff087a27b563"
   },
   "AI_ASSISTED_REVIEW.md": {
-    "bytes": 9303,
-    "sha256": "b3443dd3646703832cf8b53a340f3a1aa0e922348d7e6aa020ec7e3ee0022285"
+    "bytes": 18748,
+    "sha256": "3e7cc0fb66d379023124edc293a59a7b98f107e3e014b6cc80b7d03c8690e434"
   },
   "SCORING_SHEET.md": {
+    "bytes": 23337,
+    "sha256": "2a724f1d12fdd79ea36909aea7eb4e1d08e4f9a26339297e3a91b8bbfcdaac25"
+  },
+  "SCORING_SHEET_UNCONFIRMED_TEMPLATE.md": {
     "bytes": 10426,
     "sha256": "d24bf02a4d4221563682f7ad8a225a670e8c820e39dc92544fdd5cc75a49be21"
   },

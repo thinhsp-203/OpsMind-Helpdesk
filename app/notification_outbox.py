@@ -544,14 +544,24 @@ def scan_sla_alerts(
     now_dt: datetime | None = None,
     soon_window_seconds: int = SLA_SOON_WINDOW_SECONDS,
     actor: str = "system",
+    p1_ack_timeout_minutes: int | None = None,
 ) -> int:
-    """Quét các ticket đang mở sắp hết hạn hoặc đã quá hạn SLA và đưa vào outbox chống trùng."""
-    from app import store
+    """Quét các ticket đang mở sắp hết hạn/quá hạn SLA và P1 quá hạn chưa xác nhận tiếp nhận."""
+    from app import config, store
 
     current_dt = datetime.now(timezone.utc) if now_dt is None else now_dt
     if current_dt.tzinfo is None:
         current_dt = current_dt.replace(tzinfo=timezone.utc)
     now_ts = current_dt.timestamp()
+    if p1_ack_timeout_minutes is None:
+        env_timeout = os.getenv("P1_ACK_TIMEOUT_MINUTES", "").strip()
+        try:
+            ack_timeout_minutes = max(1, int(env_timeout)) if env_timeout else config.P1_ACK_TIMEOUT_MINUTES
+        except ValueError:
+            ack_timeout_minutes = config.P1_ACK_TIMEOUT_MINUTES
+    else:
+        ack_timeout_minutes = max(1, int(p1_ack_timeout_minutes))
+    ack_timeout_seconds = ack_timeout_minutes * 60
     enqueued = 0
 
     with store._connect() as connection:
@@ -560,11 +570,20 @@ def scan_sla_alerts(
         audit_actor = store._ensure_system_user(connection) if actor == store.SYSTEM_USER else actor
         rows = connection.execute(
             """SELECT id, title, description, category, priority, requester, assignee,
-                      created_at, sla_deadline, status
+                      created_at, sla_deadline, status, p1_acknowledged_at
                FROM tickets
                WHERE archived_at IS NULL
                  AND status NOT IN ('resolved', 'closed')"""
         ).fetchall()
+
+        p1_trigger_times: dict[int, float] = {}
+        p1_outbox_rows = connection.execute(
+            "SELECT ticket_id, MIN(created_at) AS triggered_at FROM notification_outbox "
+            "WHERE event_type = 'p1_critical' GROUP BY ticket_id"
+        ).fetchall()
+        for p1_row in p1_outbox_rows:
+            if p1_row['triggered_at'] is not None:
+                p1_trigger_times[int(p1_row['ticket_id'])] = float(p1_row['triggered_at'])
 
         for row in rows:
             ticket = dict(row)
@@ -573,58 +592,112 @@ def scan_sla_alerts(
                 if deadline_dt.tzinfo is None:
                     deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
             except (TypeError, ValueError):
-                continue
+                deadline_dt = None
 
-            remaining_seconds = (deadline_dt - current_dt).total_seconds()
-            if remaining_seconds < 0:
-                event_type = 'sla_overdue'
-                sla_status_text = f"Đã quá hạn {_format_sla_delta(remaining_seconds)}"
-            elif remaining_seconds <= soon_window_seconds:
-                event_type = 'sla_due_soon'
-                sla_status_text = f"Sắp hết hạn (còn {_format_sla_delta(remaining_seconds)})"
-            else:
-                continue
+            if deadline_dt is not None:
+                remaining_seconds = (deadline_dt - current_dt).total_seconds()
+                if remaining_seconds < 0:
+                    event_type = 'sla_overdue'
+                    sla_status_text = f"Đã quá hạn {_format_sla_delta(remaining_seconds)}"
+                elif remaining_seconds <= soon_window_seconds:
+                    event_type = 'sla_due_soon'
+                    sla_status_text = f"Sắp hết hạn (còn {_format_sla_delta(remaining_seconds)})"
+                else:
+                    event_type = ''
+                    sla_status_text = ''
 
-            event_key_raw = f"sla:{event_type}:{ticket['id']}:{ticket['sla_deadline']}"
-            event_id = hashlib.sha256(event_key_raw.encode('utf-8')).hexdigest()[:32]
-            payload = {
-                key: ticket.get(key)
-                for key in (
-                    'id', 'title', 'description', 'category', 'priority',
-                    'requester', 'assignee', 'created_at', 'sla_deadline', 'status',
-                )
-            }
-            payload.update(
-                notification_event=event_type,
-                notification_event_id=event_id,
-                sla_status_text=sla_status_text,
-            )
-
-            for channel in ('telegram',):
-                fingerprint = target_fingerprint(channel, event_type)
-                inserted_row = _insert_outbox_row(
-                    connection,
-                    event_id=event_id,
-                    ticket_id=ticket['id'],
-                    event_type=event_type,
-                    channel=channel,
-                    recipient='',
-                    payload=payload,
-                    fingerprint=fingerprint,
-                    status='pending' if fingerprint else 'not_configured',
-                    now_ts=now_ts,
-                    last_error='' if fingerprint else 'not_configured',
-                )
-                if inserted_row:
-                    enqueued += 1
-                    store._record_audit(
-                        connection,
-                        ticket['id'],
-                        audit_actor,
-                        event_type,
-                        None,
-                        None,
-                        sla_status_text,
+                if event_type:
+                    event_key_raw = f"sla:{event_type}:{ticket['id']}:{ticket['sla_deadline']}"
+                    event_id = hashlib.sha256(event_key_raw.encode('utf-8')).hexdigest()[:32]
+                    payload = {
+                        key: ticket.get(key)
+                        for key in (
+                            'id', 'title', 'category', 'priority',
+                            'requester', 'assignee', 'created_at', 'sla_deadline', 'status',
+                        )
+                    }
+                    payload.update(
+                        notification_event=event_type,
+                        notification_event_id=event_id,
+                        sla_status_text=sla_status_text,
                     )
+
+                    for channel in ('telegram',):
+                        fingerprint = target_fingerprint(channel, event_type)
+                        inserted_row = _insert_outbox_row(
+                            connection,
+                            event_id=event_id,
+                            ticket_id=ticket['id'],
+                            event_type=event_type,
+                            channel=channel,
+                            recipient='',
+                            payload=payload,
+                            fingerprint=fingerprint,
+                            status='pending' if fingerprint else 'not_configured',
+                            now_ts=now_ts,
+                            last_error='' if fingerprint else 'not_configured',
+                        )
+                        if inserted_row:
+                            enqueued += 1
+                            store._record_audit(
+                                connection,
+                                ticket['id'],
+                                audit_actor,
+                                event_type,
+                                None,
+                                None,
+                                sla_status_text,
+                            )
+
+            # C: Unacknowledged P1 reminder (fires at most once after P1_ACK_TIMEOUT_MINUTES)
+            if ticket['priority'] == 'urgent' and not ticket.get('p1_acknowledged_at'):
+                try:
+                    created_dt = datetime.fromisoformat(ticket['created_at'])
+                    if created_dt.tzinfo is None:
+                        created_dt = created_dt.replace(tzinfo=timezone.utc)
+                    created_ts = created_dt.timestamp()
+                except (TypeError, ValueError):
+                    continue
+                p1_start_ts = max(created_ts, p1_trigger_times.get(int(ticket['id']), created_ts))
+                elapsed_seconds = now_ts - p1_start_ts
+                if elapsed_seconds >= ack_timeout_seconds:
+                    reminder_event_id = f"p1_ack_reminder:{ticket['id']}"
+                    unack_note = f"Quá {_format_sla_delta(elapsed_seconds)} chưa có nhân viên xác nhận tiếp nhận"
+                    reminder_payload = {
+                        key: ticket.get(key)
+                        for key in (
+                            'id', 'title', 'category', 'priority',
+                            'requester', 'assignee', 'created_at', 'sla_deadline', 'status',
+                        )
+                    }
+                    reminder_payload.update(
+                        notification_event='p1_ack_reminder',
+                        notification_event_id=reminder_event_id,
+                        unacknowledged_note=unack_note,
+                    )
+                    fingerprint = target_fingerprint('telegram', 'p1_ack_reminder')
+                    if _insert_outbox_row(
+                        connection,
+                        event_id=reminder_event_id,
+                        ticket_id=ticket['id'],
+                        event_type='p1_ack_reminder',
+                        channel='telegram',
+                        recipient='',
+                        payload=reminder_payload,
+                        fingerprint=fingerprint,
+                        status='pending' if fingerprint else 'not_configured',
+                        now_ts=now_ts,
+                        last_error='' if fingerprint else 'not_configured',
+                    ):
+                        enqueued += 1
+                        store._record_audit(
+                            connection,
+                            ticket['id'],
+                            audit_actor,
+                            'p1_ack_reminder',
+                            None,
+                            None,
+                            unack_note,
+                        )
 
     return enqueued

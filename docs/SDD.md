@@ -452,7 +452,7 @@ flowchart TB
 | STT | Tên bảng | Tệp định nghĩa | Khóa chính | Vai trò & Ràng buộc chính |
 |---:|---|---|---|---|
 | 1 | `users` | `app/store.py` | `username` | Tài khoản `user`/`agent`/`admin`, PBKDF2-SHA256 (`180,000` vòng, `≥ 12` ký tự), `session_epoch`, `password_changed_at`, `force_password_change`. |
-| 2 | `tickets` | `app/store.py` | `id` | Sự cố CNTT, ưu tiên `low`/`medium`/`high`/`urgent` (48h/24h/8h/2h), 6 trạng thái FSM, `sla_deadline`, `archived_at`. |
+| 2 | `tickets` | `app/store.py` | `id` | Sự cố CNTT, ưu tiên `low`/`medium`/`high`/`urgent` (48h/24h/8h/2h), 6 trạng thái FSM, `sla_deadline`, `p1_acknowledged_by`, `p1_acknowledged_at`, `archived_at`. |
 | 3 | `ticket_requests` | `app/store.py` | `(requester, request_key)` | Khóa idempotency chống tạo ticket trùng khi mạng lỗi/bấm lặp. |
 | 4 | `ticket_request_payloads` | `app/store.py` | `(requester, request_key)` | Lưu payload bất biến đối chiếu idempotency (khác payload → HTTP 409). |
 | 5 | `comments` | `app/store.py` | `id` | Trao đổi 2 chiều trên ticket (`ON DELETE CASCADE`). |
@@ -466,5 +466,5 @@ flowchart TB
 | 13 | `password_reset_tokens` | `app/store.py` | `id` (`token_hash` UK) | Mã băm SHA-256 token khôi phục dùng một lần, TTL 15 phút. |
 | 14 | `rate_limit_attempts` | `app/store.py` | `id` | Lưu mốc giới hạn tốc độ trượt (sliding window) bền vững trong DB. |
 | 15 | `email_deliveries` | `app/email_outbox.py` | `id` | Hàng đợi Outbox email `reset`/`invitation`, có lease, retry, `fingerprint`. |
-| 16 | `notification_outbox` | `app/notification_outbox.py` | `id` (`event_id, channel` UK) | Hàng đợi Outbox cảnh báo Telegram `created`/`escalated`/`sla_due_soon`/`sla_overdue`, chống gửi lặp. |
+| 16 | `notification_outbox` | `app/notification_outbox.py` | `id` (`event_id, channel, recipient` UK) | Hàng đợi Outbox đa kênh (`telegram`/`email`), tách biệt khỏi `email_deliveries`: `created`, `escalated`, `sla_due_soon`, `sla_overdue`, `assigned` (email giao việc), `p1_critical` (Telegram 🚨 + email Admin), `p1_ack_reminder` (nhắc P1 chưa tiếp nhận sau 15 phút); lưu `recipient` là username (không lưu địa chỉ email/mô tả ticket), hỗ trợ trạng thái `skipped`. |
 | 17 | `account_audit_logs` | `app/store.py` | `id` | Nhật ký kiểm toán tài khoản (tạo/cập nhật/khóa/reset mật khẩu/ẩn danh khi xóa user; không gắn FK để giữ lịch sử sau xóa). |

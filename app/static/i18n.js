@@ -742,6 +742,10 @@
     "Giao việc (Email)": "Assignment (Email)",
     "Cảnh báo khẩn cấp P1": "P1 critical alert",
     "Nhắc tiếp nhận P1": "P1 acknowledgement reminder",
+    "✓ Đã tiếp nhận": "✓ Acknowledge P1",
+    "Xác nhận tiếp nhận P1": "P1 acknowledged",
+    "Chờ IT xác nhận tiếp nhận P1": "Awaiting IT P1 acknowledgement",
+    "Đã xác nhận tiếp nhận sự cố P1.": "P1 incident acknowledged.",
   };
 
   const englishToVietnamese = Object.fromEntries(
@@ -855,6 +859,8 @@
           [/^Ticket #(\d+) — Chuyển cấp sự cố$/, "Ticket #$1 — Escalated incident"],
           [/^Ticket #(\d+) — Cảnh báo sắp hết hạn SLA$/, "Ticket #$1 — SLA due-soon alert"],
           [/^Ticket #(\d+) — Cảnh báo quá hạn SLA$/, "Ticket #$1 — SLA overdue alert"],
+          [/^✓ Đã tiếp nhận P1: (.*)$/, "✓ P1 acknowledged: $1"],
+          [/^Tiếp nhận lúc: (.*)$/, "Acknowledged at: $1"],
         ]
         : [
           [/^Hello, (.*)$/, "Xin chào, $1"],
@@ -948,6 +954,8 @@
           [/^Ticket #(\d+) — Escalated incident$/, "Ticket #$1 — Chuyển cấp sự cố"],
           [/^Ticket #(\d+) — SLA due-soon alert$/, "Ticket #$1 — Cảnh báo sắp hết hạn SLA"],
           [/^Ticket #(\d+) — SLA overdue alert$/, "Ticket #$1 — Cảnh báo quá hạn SLA"],
+          [/^✓ P1 acknowledged: (.*)$/, "✓ Đã tiếp nhận P1: $1"],
+          [/^Acknowledged at: (.*)$/, "Tiếp nhận lúc: $1"],
         ];
       for (const [pattern, replacement] of rules) {
         if (pattern.test(result)) {

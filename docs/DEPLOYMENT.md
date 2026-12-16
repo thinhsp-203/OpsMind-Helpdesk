@@ -336,7 +336,12 @@ giữ bảng/history, không drop để che mất pending jobs hoặc delivery u
 1. **Dependency Security Audit (`ubuntu-latest` + `windows-latest`):** `pip-audit==2.10.1` quét lockfile `requirements.txt`, upload artifact `dependency-audit-{os}.json`.
 2. **Build & Hash Verification:** `pip install --require-hashes -r requirements.txt` và `pip check`.
 3. **Static Analysis & Lint:** `ruff check app tests scripts` (gồm nhóm bảo mật Bandit `S`), `node --check app/static/app.js`, `app/static/i18n.js` và `app/static/modules/*.js`.
-4. **Automated Tests + PostgreSQL 16 Service:** `node --test tests/test_*.js` (17 tệp, 24 subtests), `pytest --cov=app --cov-report=xml --junitxml=pytest-results.xml`, và suite PostgreSQL (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`, `test_sla_alerts.py`, `test_notification_outbox.py`).
+4. **Automated Tests + PostgreSQL 16 Service:** `node --test tests/test_*.js` (17 tệp, 24 subtests), `pytest --cov=app --cov-report=xml --junitxml=pytest-results.xml`, và suite PostgreSQL (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`, `test_sla_alerts.py`, `test_notification_outbox.py`, `test_assignment_email.py`, `test_p1_alerts.py`, `test_p1_acknowledge.py`).
+
+### Cấu hình bổ sung cho Thông báo Giao việc & Cảnh báo P1 (16/12/2026)
+- `TELEGRAM_CRITICAL_CHAT_ID` *(tùy chọn)*: Nhóm Telegram riêng cho cảnh báo `p1_critical` và `p1_ack_reminder`; nếu bỏ trống hệ thống tự rơi về `TELEGRAM_CHAT_ID`.
+- `P1_ACK_TIMEOUT_MINUTES` *(mặc định `15`)*: Số phút tối đa một ticket P1 mở chưa có nhân viên bấm **Đã tiếp nhận** trước khi `scan_sla_alerts()` đẩy tối đa 1 tin nhắc lại trên Telegram.
+- **Khuyến nghị gửi email trên Render:** Ưu tiên dùng API HTTP (`BREVO_API_KEY` hoặc `RESEND_API_KEY`) thay cho SMTP truyền thống. Lưu ý gói **Render Free** tự ngủ khi không có truy cập nên worker nền chỉ tiếp tục xả `notification_outbox` khi dịch vụ thức dậy (không cam kết thời gian thực tuyệt đối).
 5. **RAG Quality Gate:** `python -m scripts.evaluate_rag` (kiểm tra khóa SHA-256 dataset và ngưỡng Hit@1/Hit@3/MRR@3/OOS).
 6. **Container Packaging & Auto-Deploy:** `docker build -t helpdesk-rag:${{ github.sha }} .`, upload artifact kiểm thử, và Render tự động deploy Docker image khi push lên `main` (trừ `[skip render]`).
 

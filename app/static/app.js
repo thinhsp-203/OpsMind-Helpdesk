@@ -1009,6 +1009,7 @@ const auditEventLabels = {
   comment_added: "Thêm phản hồi", ticket_updated: "Cập nhật ticket",
   archived: "Lưu trữ ticket", attachment_added: "Thêm tệp đính kèm",
   sla_due_soon: "Cảnh báo sắp hết hạn SLA", sla_overdue: "Cảnh báo quá hạn SLA",
+  p1_acknowledged: "Xác nhận tiếp nhận P1", p1_ack_reminder: "Nhắc tiếp nhận P1",
 };
 
 function hasTicketFilters() {
@@ -1145,6 +1146,19 @@ function createTicketCard(ticket) {
     const slaTag = node("span", `tag ${urgency}`, `SLA · ${countdown}`);
     slaTag.title = `Hạn: ${sla.toLocaleString(window.helpdeskI18n.locale(), { dateStyle: "short", timeStyle: "short" })}`;
     meta.append(slaTag);
+  }
+  if (ticket.priority === "urgent") {
+    if (ticket.p1_acknowledged_at) {
+      const ackTime = new Date(ticket.p1_acknowledged_at).toLocaleString(window.helpdeskI18n.locale(), {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+      const ackTag = node("span", "tag tag-status-published p1-ack-tag", `✓ Đã tiếp nhận P1: ${ticket.p1_acknowledged_by || "IT"}`);
+      ackTag.title = `Tiếp nhận lúc: ${ackTime}`;
+      meta.append(ackTag);
+    } else if (!["resolved", "closed"].includes(ticket.status)) {
+      meta.append(node("span", "tag tag-warning p1-unack-tag", "Chờ IT xác nhận tiếp nhận P1"));
+    }
   }
 
   const details = node("details", "ticket-details");
@@ -1416,6 +1430,24 @@ function createStaffActions(ticket) {
       alertUser(error.message);
     }
   });
+  if (ticket.priority === "urgent" && !ticket.p1_acknowledged_at && !["resolved", "closed"].includes(ticket.status)) {
+    const ackButton = node("button", "button button-danger-sm p1-ack-btn", "✓ Đã tiếp nhận");
+    ackButton.type = "button";
+    ackButton.dataset.ticketId = String(ticket.id);
+    ackButton.addEventListener("click", async () => {
+      if (ackButton.disabled) return;
+      ackButton.disabled = true;
+      try {
+        await api(`/tickets/${ticket.id}/acknowledge`, { method: "POST" });
+        await refreshWorkspace();
+      } catch (error) {
+        ackButton.disabled = false;
+        if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
+        alertUser(error.message);
+      }
+    });
+    actions.append(ackButton);
+  }
   actions.append(suggestButton, statusSelect, statusButton, assigneeSelect, assignButton);
   return actions;
 }

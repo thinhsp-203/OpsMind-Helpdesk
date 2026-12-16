@@ -127,6 +127,11 @@ const roundtripPairs = [
   ["Ticket #12 — Giao việc (Email)", "Ticket #12 — Assignment (Email)"],
   ["Ticket #12 — Cảnh báo khẩn cấp P1", "Ticket #12 — P1 critical alert"],
   ["Ticket #12 — Nhắc tiếp nhận P1", "Ticket #12 — P1 acknowledgement reminder"],
+  ["✓ Đã tiếp nhận", "✓ Acknowledge P1"],
+  ["Xác nhận tiếp nhận P1", "P1 acknowledged"],
+  ["Chờ IT xác nhận tiếp nhận P1", "Awaiting IT P1 acknowledgement"],
+  ["✓ Đã tiếp nhận P1: agent", "✓ P1 acknowledged: agent"],
+  ["Tiếp nhận lúc: 16:30", "Acknowledged at: 16:30"],
   [
     "Tạo ticket ưu tiên P1 (gửi cảnh báo Telegram và email Admin theo cấu hình kênh); chưa có xác nhận nhân viên tiếp nhận.",
     "Create a P1 ticket (sends Telegram and Admin email alerts based on channel configuration); staff acknowledgement is not confirmed.",

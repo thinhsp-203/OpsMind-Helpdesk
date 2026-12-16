@@ -305,6 +305,25 @@ def notify_telegram_result(
             f"{link_line}\n"
             "⚠️ Chưa có xác nhận nhân viên tiếp nhận. Vui lòng tiếp nhận và xử lý ngay lập tức!"
         )
+    elif notif_event == "p1_ack_reminder":
+        cat_raw = str(ticket.get("category", "general")).lower()
+        cat_vi = CATEGORY_NAMES_VI.get(cat_raw, field("category", 80))
+        sla_vn = format_vietnam_time(ticket.get("sla_deadline"))
+        link = build_ticket_link(ticket.get("id", ""), str(ticket.get("base_url") or ""))
+        link_line = f"🔗 Chi tiết: {link}\n" if link else ""
+        unack_note = field("unacknowledged_note", 100)
+        text = (
+            f"{icon_prefix} {event_label} [OpsMind Helpdesk]\n\n"
+            f"Sự kiện: {field('notification_event_id', 40)}\n"
+            f"🎫 Mã sự cố: #{field('id', 30)}\n"
+            f"📌 Tiêu đề: {field('title', 120)}\n"
+            f"📂 Danh mục: {cat_vi}\n"
+            "⚡ Mức ưu tiên: P1 · Khẩn cấp\n"
+            f"⏱ Cảnh báo: {unack_note}\n"
+            f"⏳ Hạn xử lý (SLA): {sla_vn}\n"
+            f"{link_line}\n"
+            'Vui lòng mở ticket và bấm "Đã tiếp nhận" ngay lập tức!'
+        )
     elif notif_event in {"sla_due_soon", "sla_overdue"}:
         assignee_text = field("assignee", 80) if ticket.get("assignee") else "Chưa phân công"
         sla_note = field("sla_status_text", 80)

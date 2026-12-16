@@ -232,6 +232,20 @@ def assign_ticket(
     return {"message": "Đã giao ticket.", "ticket": ticket}
 
 
+@router.post("/tickets/{ticket_id}/acknowledge")
+def acknowledge_p1_ticket(request: Request, ticket_id: int) -> dict:
+    user = current_user(request)
+    require_staff(user)
+    visible_ticket(ticket_id, user)
+    try:
+        ticket = store.acknowledge_p1_ticket(ticket_id, user["username"])
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ticket.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"message": "Đã xác nhận tiếp nhận sự cố P1.", "ticket": ticket}
+
+
 @router.post("/tickets/{ticket_id}/comments")
 def add_ticket_comment(request: Request, ticket_id: int, payload: CommentCreate) -> dict:
     user = current_user(request)

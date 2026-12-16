@@ -451,6 +451,8 @@ def initialize_store() -> None:
                 ("tickets", "closed_at", "TEXT"),
                 ("tickets", "rating", "INTEGER"),
                 ("tickets", "rating_comment", "TEXT"),
+                ("tickets", "p1_acknowledged_by", "TEXT REFERENCES users(username)"),
+                ("tickets", "p1_acknowledged_at", "TEXT"),
                 ("users", "full_name", "TEXT NOT NULL DEFAULT ''"),
                 ("users", "email", "TEXT NOT NULL DEFAULT ''"),
                 ("users", "department", "TEXT NOT NULL DEFAULT ''"),
@@ -494,6 +496,8 @@ def initialize_store() -> None:
                 ("closed_at", "TEXT"),
                 ("rating", "INTEGER"),
                 ("rating_comment", "TEXT"),
+                ("p1_acknowledged_by", "TEXT REFERENCES users(username)"),
+                ("p1_acknowledged_at", "TEXT"),
             ):
                 if column not in ticket_columns:
                     connection.execute(
@@ -1164,6 +1168,7 @@ def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
 
         for table, column in (
             ("tickets", "requester"),
+            ("tickets", "p1_acknowledged_by"),
             ("comments", "author"),
             ("audit_logs", "actor"),
             ("ticket_attachments", "uploaded_by"),
@@ -1691,6 +1696,45 @@ def assign_ticket(ticket_id: int, assignee: str, actor: str) -> dict[str, Any]:
                 actor=actor,
                 assigned_at=timestamp,
             )
+        return _ticket_dict(connection, updated)
+
+
+def acknowledge_p1_ticket(ticket_id: int, actor: str) -> dict[str, Any]:
+    """Record first staff acknowledgement for an open P1 (urgent) incident."""
+    with _connect() as connection:
+        if not _database_url:
+            connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute(
+            "SELECT * FROM tickets WHERE id = ? AND archived_at IS NULL" + (" FOR UPDATE" if _database_url else ""),  # noqa: S608 -- fixed dialect suffix; bound ticket ID
+            (ticket_id,),
+        ).fetchone()
+        if row is None:
+            raise LookupError("Ticket not found")
+        if row["priority"] != "urgent":
+            raise ValueError("Chỉ ticket mức ưu tiên P1 (Khẩn cấp) mới cần xác nhận tiếp nhận.")
+        if row["status"] in {"resolved", "closed"}:
+            raise ValueError("Không thể xác nhận tiếp nhận trên ticket đã giải quyết hoặc đã đóng.")
+        if row["p1_acknowledged_at"] is not None:
+            raise ValueError("Sự cố P1 này đã được xác nhận tiếp nhận trước đó.")
+        timestamp = _now()
+        changed = connection.execute(
+            "UPDATE tickets SET p1_acknowledged_by = ?, p1_acknowledged_at = ?, updated_at = ? "
+            "WHERE id = ? AND p1_acknowledged_at IS NULL AND priority = 'urgent' "
+            "AND status NOT IN ('resolved', 'closed') AND archived_at IS NULL",
+            (actor, timestamp, timestamp, ticket_id),
+        )
+        if changed.rowcount != 1:
+            raise ValueError("Sự cố P1 này đã được xác nhận tiếp nhận trước đó.")
+        _record_audit(
+            connection,
+            ticket_id,
+            actor,
+            "p1_acknowledged",
+            row["status"],
+            row["status"],
+            f"Đã xác nhận tiếp nhận bởi {actor}",
+        )
+        updated = connection.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
         return _ticket_dict(connection, updated)
 
 

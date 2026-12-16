@@ -38,7 +38,7 @@ Hệ thống tập trung vào môi trường vận hành CNTT doanh nghiệp v�
   - Tính năng Đổi mật khẩu chủ động và Admin đặt lại mật khẩu kèm cờ bắt buộc đổi ở lần đăng nhập kế tiếp (`force_password_change`).
   - Khôi phục mật khẩu thông qua liên kết bảo mật gửi qua Email (Reset Token băm một lần, có thời hạn).
 - **Phân hệ Thông báo Đa kênh (Notification Hub):**
-  - Gửi thông báo tự động khi có ticket mới hoặc chuyển cấp khẩn cấp qua Telegram Bot.
+  - Gửi thông báo tự động qua hàng đợi bền vững `notification_outbox` (Telegram Bot + Email qua Brevo/Resend/SMTP): tạo ticket (`created`), chuyển cấp (`escalated`), cảnh báo định kỳ sắp/quá hạn SLA (`sla_due_soon`/`sla_overdue`), **email thông báo giao việc cho kỹ thuật viên IT (`assigned`, tối thiểu hóa dữ liệu — không đính kèm mô tả sự cố/người yêu cầu)**, **cảnh báo P1 nghiêm trọng (`p1_critical` — 1 tin 🚨 trên Telegram hỗ trợ nhóm riêng `TELEGRAM_CRITICAL_CHAT_ID` + email cho từng Admin đang hoạt động)**, và **xác nhận tiếp nhận P1 (`POST /tickets/{id}/acknowledge`) kèm 1 lần nhắc lại trên Telegram sau `P1_ACK_TIMEOUT_MINUTES` (mặc định 15 phút) nếu chưa ai tiếp nhận**.
 - **Phân hệ Báo cáo Quản trị & Giám sát:**
   - Thống kê tỷ lệ tuân thủ SLA theo từng Kỹ thuật viên, phân bố danh mục sự cố và điểm CSAT.
   - Nhật ký Audit Log minh bạch, bất biến cho từng thao tác trên ticket; hỗ trợ xuất báo cáo CSV.

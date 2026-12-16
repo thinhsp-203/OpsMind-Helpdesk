@@ -41,4 +41,8 @@ Mở `http://127.0.0.1:8000`, đăng nhập bằng tài khoản được Admin c
 
 - SLA là giờ lịch theo ưu tiên: low 48h, medium 24h, high 8h, urgent 2h; chưa có lịch làm việc hoặc ngày nghỉ.
 - Runbook là tài liệu tham khảo; khi vấn đề ảnh hưởng an toàn/bảo mật hoặc có dấu hiệu diện rộng, thực hiện quy trình/hotline của đơn vị và liên hệ IT.
+- **Thông báo giao việc & Cảnh báo P1 (16/12/2026):**
+  - Khi Admin/IT giao ticket cho kỹ thuật viên khác có địa chỉ email hợp lệ, hệ thống gửi email thông báo (mã ticket, tiêu đề, mức ưu tiên, hạn SLA GMT+7, liên kết `#ticket-{id}`, không chứa mô tả nhạy cảm). Tự nhận việc hoặc giao lại cùng người sẽ không gửi email trùng.
+  - Khi có sự cố mức **P1 · Khẩn cấp** (tạo mới hoặc nâng mức lên P1), nhóm Telegram nhận **1** tin `🚨🚨 SỰ CỐ NGHIÊM TRỌNG · P1` và các Admin đang hoạt động nhận email cảnh báo.
+  - Trên thẻ ticket P1 đang mở, kỹ thuật viên/Admin bấm **✓ Đã tiếp nhận** (`POST /tickets/{id}/acknowledge`) để xác nhận đã tiếp nhận sự cố; nếu sau 15 phút chưa ai xác nhận, hệ thống tự gửi 1 tin nhắc lại trên Telegram.
 - Hướng dẫn API/OpenAPI tự sinh ở `/docs`; đây là API prototype, không phải lời hứa tương thích ổn định.

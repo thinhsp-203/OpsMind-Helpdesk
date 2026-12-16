@@ -1,6 +1,7 @@
 # Đối chiếu Minh chứng SHA, Deploy ID & Rà soát Ca Đặc thù (Tuần 10)
 
-- **Người lập & rà soát:** Phạm Đức Trung (`MSSV: 24TX810031`)
+- **Người lập bản ban đầu:** Phạm Đức Trung (`MSSV: 24TX810031`)
+- **Đính chính 16/12/2026:** Codex hỗ trợ theo yêu cầu của Huy; chưa có xác nhận mới của người chấm. Các thông tin Dashboard trong bản ban đầu chưa có ảnh/export đính kèm trong thư mục này.
 - **Ngày hoàn tất đối chiếu:** 16/12/2026
 - **Phạm vi:** Lượt đo thực tế trên Render ngày 15/12/2026 (`docs/verification/2026-12-15/week10-render-36cases-live/`)
 
@@ -11,13 +12,13 @@
 | Thành phần đối chiếu | Giá trị xác thực | Ghi chú truy nguyên |
 | :--- | :--- | :--- |
 | **Môi trường đích** | `https://opsmind-helpdesk-a7ke.onrender.com` | Web Service trên Render (`srv-d6498fh42bec73d2zehg`) |
-| **Bản triển khai lúc chạy đo (`12:33:14 UTC`)** | Runtime commit `022d407` *(đã cuộn khỏi cửa sổ log gần nhất trên Render)* | Xác thực trực tiếp qua HTTP response headers (`date`, `rndr-id`) lúc `2026-12-15T12:33:14Z` (`19:33:14 GMT+7`) trong `raw_responses.jsonl` |
-| **Render Deploy ID đối chiếu kế tiếp** | `dep-dcgj94rtqb8s73au2t20` | Bản deploy của commit `0144452` (build `12:36:39 UTC`, Live `12:38:20 UTC` ngày `15/12/2026`, sau lượt đo 5 phút; chỉ gộp `docs/` PR #26, giữ nguyên toàn bộ runtime code của `022d407`) |
-| **Thời điểm chạy đánh giá (UTC)** | `2026-12-15T12:33:14.154193+00:00` | Tương ứng `19:33:14` giờ Việt Nam (`UTC+7`) |
+| **SHA Live trong khoảng chạy đo** | Chưa xác minh trực tiếp; `022d407` là commit sửa định tuyến được viện dẫn | Header `date` và `rndr-id` nhận diện thời gian/request, không chứa SHA Git hay Render Deploy ID. Mốc `12:33:14` là lúc sinh tổng hợp, không phải bằng chứng SHA của từng request. |
+| **Render Deploy ID kế tiếp do bản ban đầu ghi lại (chưa đối chiếu độc lập)** | `dep-dcgj94rtqb8s73au2t20` | Bản deploy của commit `0144452` (build `12:36:39 UTC`, Live `12:38:20 UTC` ngày `15/12/2026`, sau lượt đo 5 phút; được bản ban đầu mô tả là gộp tài liệu PR #26; không dùng deploy sau phép đo để xác nhận SHA Live trong phép đo) |
+| **Thời điểm sinh tổng hợp (UTC; không phải thời điểm từng request)** | `2026-12-15T12:33:14.154193+00:00` | Tương ứng `19:33:14` giờ Việt Nam (`UTC+7`) |
 | **Commit vá định tuyến 8 ca CLARIFY** | `022d407` | Sửa `app/assistant_policy.py`, `app/rag.py`, `app/routers/rag.py`, `data/assistant_runbooks.json` |
 | **Commit gộp PR #26 (mốc ngày chấm)** | `0144452` | Xác nhận mốc `10/12`, `11/12` và giữ mốc lịch sử Render cũ `07/12/2026` |
 | **Commit gộp PR #29 (chuẩn hóa OOS & review)** | `05f98d6` | Đồng bộ `semantic-review/` và tách riêng `in_scope_metrics` / `oos_metrics` |
-| **Commit HEAD đối chiếu** | `05f98d645c35236f6f2fa1dd4afb52500f4e6bd1` | Nhánh `main` sau khi gộp PR #29 |
+| **Commit tham chiếu hồ sơ sau PR #29 (không phải HEAD hiện tại hoặc SHA Live)** | `05f98d645c35236f6f2fa1dd4afb52500f4e6bd1` | Nhánh `main` sau khi gộp PR #29 |
 | **Bộ dữ liệu đánh giá (`v1.1.0-with-oos`)** | `data/evaluation/independent_30_plus_oos_cases.json` | `36` ca (`30` in-scope + `6` OOS), `26,779` bytes |
 | **SHA-256 Dataset (LF & Raw)** | `ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce` | Khớp tuyệt đối trong `dataset_audit.json` và `SCORING_SHEET.md` |
 | **Tính toàn vẹn HTTP Response** | `36/36` bản ghi (`http_status=200`) | Lưu đầy đủ `response_headers` và `raw_http_body` trong `raw_responses.jsonl` |
@@ -36,5 +37,11 @@
 
 ### 2.2. `EVAL-10` chưa truy xuất đúng `slow_network_latency.md` trên Render
 - **Bằng chứng HTTP response (`raw_responses.jsonl`):** `HTTP 200`, `state = "KB_GROUNDED"` (đã thoát khỏi chặn `CLARIFY`), nhưng Top-3 trả về `['ethernet_cable_disconnect.md', 'usb_peripheral_not_recognized.md', 'erp_accounting.md']` (`top1_score = 14.7938`).
-- **Nguyên nhân gốc rễ:** Tệp `data/knowledge/slow_network_latency.md` đã được bổ sung cụm từ khóa tốc độ tải file (`10MB/s`, `tốc độ tải file`, `băng thông thấp`) ở commit `022d407`, nhưng hàm `seed_builtin_knowledge()` trong `app/store.py` không ghi đè nội dung các tài liệu built-in đã tồn tại trong cơ sở dữ liệu sản xuất trên Render cho đến khi quản trị viên bấm **Reindex** trên giao diện quản trị. Do đó, chỉ mục BM25 trên Render vẫn chấm điểm trên bản văn bản cũ và ưu tiên `ethernet_cable_disconnect.md` vì trùng cụm *"dây mạng"*.
-- **Kết luận:** Ghi nhận điểm trung thực `F=0, A=0, S=1` trên lượt đo trước Reindex; đề xuất thao tác Reindex tài liệu `slow_network_latency.md` trên trang quản trị Render ở đợt bảo trì tiếp theo.
+- **Quan sát có thể kiểm tra:** Phản hồi không chứa `slow_network_latency.md` trong Top-3. Điều này chứng minh ca truy xuất chưa đạt; chưa đủ để xác định duy nhất nguyên nhân tại cơ sở dữ liệu Render.
+- **Giả thuyết cần kiểm chứng:** Nội dung runbook đang công bố trong DB có thể khác tệp đóng gói. `seed_builtin_knowledge()` bỏ qua tài liệu đã tồn tại (`app/store.py`); cần xuất/đối chiếu phiên bản nội dung DB thực tế trước khi kết luận chỉ mục cũ.
+- **Đính chính thao tác Reindex:** `reindex_knowledge_document()` (`app/routers/knowledge.py`) chỉ xóa cache và dựng lại BM25 từ Knowledge Base hiện tại; không nhập hoặc ghi đè nội dung Markdown từ Git. Nếu xác nhận DB đang dùng bản cũ, quản trị viên phải cập nhật và duyệt phiên bản runbook qua quy trình KB, kiểm tra nội dung công bố, rồi mới Reindex. Đây là kế hoạch, chưa thực hiện trên Render trong đợt sửa hồ sơ này.
+- **Kết luận:** Giữ nguyên kết quả đo trượt Top-3 và điểm đã công bố trong bản lưu. Bản đối chiếu AI đề xuất A=1 vì đoạn Ethernet có bước thử dây cáp khác, nhưng thiếu Link Speed/Auto Negotiation; cần người chấm xác nhận. Không suy điểm ngữ nghĩa từ Hit@3. Sau khi xử lý KB, chạy lượt mới trong thư mục riêng và lưu SHA/Deploy ID trước/sau.
+
+## 3. Giới hạn xác nhận
+
+Chưa có bằng chứng độc lập chứng minh SHA Live của lượt ngày 15/12; chưa sửa KB sản xuất hoặc chạy lại Render; các đề xuất điểm trong [AI_ASSISTED_REVIEW.md](AI_ASSISTED_REVIEW.md) đang chờ người chấm xác nhận. EVAL-01/EVAL-20 vẫn CLARIFY và EVAL-10 vẫn trượt trong dữ liệu gốc. Không ghi các mục này là đã được khắc phục bằng đợt đính chính tài liệu.

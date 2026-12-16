@@ -1,5 +1,7 @@
 # Bảng chấm từng ca — Bộ 36 ca (`independent_30_plus_oos_cases.json`)
 
+> **Đối chiếu bổ sung 16/12/2026:** Bảng dưới đây là bản điểm Trung đã công bố, chưa áp dụng các đề xuất sửa mới. [Bản rà soát có AI hỗ trợ](AI_ASSISTED_REVIEW.md) chỉ ra căn cứ còn thiếu ở phần Actionability và đang chờ người chấm xác nhận. Không dùng bảng cũ để kết luận đã xác nhận lại toàn bộ điểm. Bản gốc từng byte được lưu tại [SCORING_SHEET_PUBLISHED_2026-12-16.md](SCORING_SHEET_PUBLISHED_2026-12-16.md).
+
 - **Thời điểm sinh bảng (UTC):** `2026-12-15T12:33:14.154193+00:00`
 - **Chế độ chạy:** `remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com` *(chưa tinh chỉnh từ điển/BM25)*
 - **Tệp dữ liệu:** `data/evaluation/independent_30_plus_oos_cases.json` (phiên bản `1.1.0-with-oos`, `raw_bytes=26779`, `lf_bytes=26779`)

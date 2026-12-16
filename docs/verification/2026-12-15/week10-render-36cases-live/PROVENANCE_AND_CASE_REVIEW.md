@@ -11,7 +11,7 @@
 
 | Thành phần đối chiếu | Giá trị xác thực | Ghi chú truy nguyên |
 | :--- | :--- | :--- |
-| **Môi trường đích** | `https://opsmind-helpdesk-a7ke.onrender.com` | Web Service trên Render (`srv-d6498fh42bec73d2zehg`) |
+| **Môi trường đích** | `https://opsmind-helpdesk-a7ke.onrender.com` | Bản ban đầu ghi `srv-d6498fh42bec73d2zehg`; chưa có ảnh đối chiếu service này. Dashboard ngày 16/12 hiển thị URL ứng dụng này thuộc `srv-db4a69h42hec73al2a1g`; xem [bằng chứng hiện tại](../../2026-12-16/week10-render-followup/README.md). Không coi hai service là một khi chưa xác minh. |
 | **SHA Live trong khoảng chạy đo** | Chưa xác minh trực tiếp; `022d407` là commit sửa định tuyến được viện dẫn | Header `date` và `rndr-id` nhận diện thời gian/request, không chứa SHA Git hay Render Deploy ID. Mốc `12:33:14` là lúc sinh tổng hợp, không phải bằng chứng SHA của từng request. |
 | **Render Deploy ID kế tiếp do bản ban đầu ghi lại (chưa đối chiếu độc lập)** | `dep-dcgj94rtqb8s73au2t20` | Bản deploy của commit `0144452` (build `12:36:39 UTC`, Live `12:38:20 UTC` ngày `15/12/2026`, sau lượt đo 5 phút; được bản ban đầu mô tả là gộp tài liệu PR #26; không dùng deploy sau phép đo để xác nhận SHA Live trong phép đo) |
 | **Thời điểm sinh tổng hợp (UTC; không phải thời điểm từng request)** | `2026-12-15T12:33:14.154193+00:00` | Tương ứng `19:33:14` giờ Việt Nam (`UTC+7`) |

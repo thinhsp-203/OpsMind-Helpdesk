@@ -1,0 +1,18 @@
+{
+  "README.md": {
+    "bytes": 4234,
+    "sha256": "9aceab5c36ab62aae4fa78da8e39b63d4c0764b69d0c2a9fe48d9aaeaf54e0ef"
+  },
+  "assignment_email_ticket11.jpg": {
+    "bytes": 60230,
+    "sha256": "a8baeecac658555ebcf5b9c76b15d46f7ed6fa4b68716e8ce04cdc8650794ece"
+  },
+  "p1_admin_email_ticket12.png": {
+    "bytes": 174281,
+    "sha256": "2721346d538454b59029beaf289f47a59be407c9cba4caa3ff0d6811dda163c9"
+  },
+  "p1_telegram_alert_ticket12.jpg": {
+    "bytes": 147306,
+    "sha256": "e06f6f74152e68330619f6d8f2ec6ab6c28758f886bd1763f200b82fbeea3005"
+  }
+}

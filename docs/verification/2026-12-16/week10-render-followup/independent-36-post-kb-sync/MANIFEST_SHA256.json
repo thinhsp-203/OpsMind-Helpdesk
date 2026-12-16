@@ -1,0 +1,38 @@
+{
+  "AI_ASSISTED_REVIEW.json": {
+    "bytes": 288048,
+    "sha256": "223bbc0d58ca4db6d560a5b4a7a8fbae0889d91881a75e2cb854ff087a27b563"
+  },
+  "AI_ASSISTED_REVIEW.md": {
+    "bytes": 18748,
+    "sha256": "3e7cc0fb66d379023124edc293a59a7b98f107e3e014b6cc80b7d03c8690e434"
+  },
+  "SCORING_SHEET.md": {
+    "bytes": 23337,
+    "sha256": "2a724f1d12fdd79ea36909aea7eb4e1d08e4f9a26339297e3a91b8bbfcdaac25"
+  },
+  "SCORING_SHEET_UNCONFIRMED_TEMPLATE.md": {
+    "bytes": 10426,
+    "sha256": "d24bf02a4d4221563682f7ad8a225a670e8c820e39dc92544fdd5cc75a49be21"
+  },
+  "cases_results.jsonl": {
+    "bytes": 345638,
+    "sha256": "5ed557f9c58711c3a3d8f42803354e9cce54657cdceede999d4e0c6a165c5683"
+  },
+  "dataset_audit.json": {
+    "bytes": 16608,
+    "sha256": "fba4f7f9958533c3e928bcbe2aa0749df2d6c7fbb2b067cb58148a6db717bde0"
+  },
+  "raw_responses.jsonl": {
+    "bytes": 345638,
+    "sha256": "5ed557f9c58711c3a3d8f42803354e9cce54657cdceede999d4e0c6a165c5683"
+  },
+  "results.json": {
+    "bytes": 7995,
+    "sha256": "155ddd699ad13cb2d60902437692b389ead3daeaae494e3949e268c7d4cc1a92"
+  },
+  "summary.json": {
+    "bytes": 7995,
+    "sha256": "155ddd699ad13cb2d60902437692b389ead3daeaae494e3949e268c7d4cc1a92"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "observed_at_utc": "2026-12-16T07:27:40.474Z",
+  "service_id": "srv-db4a69h42hec73al2a1g",
+  "method": "Retrospective Dashboard observation; DEPLOYED label and DURATION, not per-request SHA headers",
+  "deployments": [
+    {
+      "sha": "022d407034758f35eeff3d87468acf01388bae0b",
+      "deploy_id": "dep-dcgj4i7b9u1s73f071hg",
+      "deployed_label_gmt7": "2026-12-15 19:27:52",
+      "duration_seconds": 45.6,
+      "evidence": "historical-deploy-022d407.png"
+    },
+    {
+      "sha": "0779b5787acbd94863db1615259a3a27ea7429cb",
+      "deploy_id": "dep-dcgj52jtqb8s73atrgeg",
+      "deployed_label_gmt7": "2026-12-15 19:28:58",
+      "duration_seconds": 53.2,
+      "evidence": "historical-deploy-0779b57.png"
+    },
+    {
+      "sha": "0144452eb1bef5c8c606df183652a36fb69631e5",
+      "deploy_id": "dep-dcgj94rtqb8s73au2t20",
+      "deployed_label_gmt7": "2026-12-15 19:37:39",
+      "duration_seconds": 41,
+      "evidence": "historical-deploy-0144452.png"
+    }
+  ]
+}

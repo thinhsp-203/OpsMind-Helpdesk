@@ -1,0 +1,6 @@
+{
+  "occurred_at_utc": "2026-12-16T07:21:45.132861+00:00",
+  "type": "HTTPStatusError",
+  "message": "Operation interrupted; inspect locally. No password/token/request authorization persisted.",
+  "context": "Earlier login attempt failed before KB mutation/evaluation; not an HTTP error in the 36-case run. No credential values retained."
+}

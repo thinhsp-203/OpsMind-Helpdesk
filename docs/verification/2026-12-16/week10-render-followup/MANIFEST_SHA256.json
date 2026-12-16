@@ -1,14 +1,70 @@
 {
   "README.md": {
-    "bytes": 2199,
-    "sha256": "76df2e5dfb4d88d426ef41ca0746a8034ce093d025fab24ddf322ab85b14b5de"
+    "bytes": 6160,
+    "sha256": "dedac0a49d8d96dae9e70c6b27fb4a30a6188390b564f356fbfa62ba28e0fcea"
+  },
+  "deployment-after-observation.json": {
+    "bytes": 277,
+    "sha256": "8abdc6c686749b2add867a2c05a0c3ee43fbea398bb3fc67eb15f25ace58169b"
   },
   "deployment-observation.json": {
-    "bytes": 631,
-    "sha256": "19c6f20061980563b5042237df9686d14c4bbc7c47c593119047d29958f941cf"
+    "bytes": 670,
+    "sha256": "a9d71a0c6104748772be1f0cc80433d43357975f4cb0986c9a7d6684048eb0d1"
+  },
+  "historical-deploy-0144452.png": {
+    "bytes": 561272,
+    "sha256": "97bd70e7ca7db8e9336db8c7d5ec547dcf389cbdb0349edca1331bfc15dbb77b"
+  },
+  "historical-deploy-022d407.png": {
+    "bytes": 567222,
+    "sha256": "d6dfea810378187573ee5df54db8c9526c89106b7ff558b87609e8fc89a12d7a"
+  },
+  "historical-deploy-0779b57.png": {
+    "bytes": 580356,
+    "sha256": "a5aeb2deacf1c363ce8e212b47903f346514ea01fba7e1dc043486800bb4afce"
+  },
+  "historical-deployment-observations.json": {
+    "bytes": 979,
+    "sha256": "fea1d61aa9ec792fc75100e66eefb85de64d69e7b3545a073b1e549b9d4a7676"
+  },
+  "kb-after.json": {
+    "bytes": 3418,
+    "sha256": "9bb2b6eeb4a70447f98b36900ba94ac3101448df4591f3fe111097a86d034645"
+  },
+  "kb-before-ui.png": {
+    "bytes": 536526,
+    "sha256": "ef7f6fd8acaba7131d9fa0bdd83c8ea31f241aaa84f01933c8b3156b4f1c55c7"
+  },
+  "kb-before.json": {
+    "bytes": 3313,
+    "sha256": "82e6c20a0e39bfa4d6c81ca4179780b4988ebd2fe543d243311e6b653c3c8eb7"
+  },
+  "kb-change-record.json": {
+    "bytes": 1411,
+    "sha256": "83323f76ec17f2654e6d82f0ebe4585c6094f7c0e71c22b794e504485d6a7a64"
+  },
+  "kb-versions-after.json": {
+    "bytes": 5807,
+    "sha256": "6352164ccdccb09678c440e7dfeb2024fe5757a5e3c5e104427a0a3153dd4311"
+  },
+  "measurement-status.json": {
+    "bytes": 783,
+    "sha256": "f036f92763735e7a56432e9a9b795f08c8d6e0b3f7282d57fdf8136e11a6e464"
+  },
+  "operation-error.json": {
+    "bytes": 341,
+    "sha256": "92241707f6a250b128a3c3abeb6b74d1c094a861db6482d39891425bbcc1e3c4"
+  },
+  "render-deploy-after.png": {
+    "bytes": 599687,
+    "sha256": "fc601ff216630e8be725cf35dd6737fd0b9fa806c199e69d53c3fb52244d1048"
   },
   "render-deploy-before.png": {
     "bytes": 587761,
     "sha256": "bbf6edff5f13719b14b096683174f693c1f9e8a155e25ad44c19b396adc7b7c7"
+  },
+  "run_authenticated_followup.py": {
+    "bytes": 7974,
+    "sha256": "0eb92e6bd7ee34428e47b4cfacf05e455424b5a142ec3684a48aaf65abdc71ec"
   }
 }

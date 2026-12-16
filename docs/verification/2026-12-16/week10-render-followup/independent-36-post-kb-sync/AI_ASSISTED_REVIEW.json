@@ -1,0 +1,3030 @@
+{
+  "status": "pending_human_confirmation",
+  "scope": "Proposed Actionability from full returned answer/matches/questions; not human-approved semantic scores. F/S remain for human review.",
+  "cases": [
+    {
+      "case_id": "EVAL-01",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Chỉ hỏi thêm ba dữ kiện; chưa trả bước RJ45, adapter hay cấp phát IP.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 1,
+        "state": "CLARIFY",
+        "expected_runbook": "ethernet_cable_disconnect.md",
+        "retrieved_sources": [],
+        "ground_truth_steps": [
+          "Kiểm tra đèn tín hiệu cổng RJ45 trên card mạng PC và cổng Switch",
+          "Kiểm tra trạng thái adapter Ethernet trong Network Connections (ncpa.cpl) và thử thay dây patch cord dự phòng",
+          "Chạy ipconfig /all, thực hiện ipconfig /release và ipconfig /renew để kiểm tra cấp phát IP"
+        ],
+        "http_response_json": {
+          "answer": "Chưa đủ dữ kiện để chọn hướng xử lý. Chọn dữ kiện quan sát được hoặc Không biết.",
+          "sources": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "context_used": false,
+          "triage": {
+            "category": "network",
+            "category_reason": "Danh mục tạm thời theo phạm vi sự cố; cần IT xác minh.",
+            "priority": "medium",
+            "priority_reason": "Mức tạm thời; cần xác nhận tác động và độ khẩn cấp.",
+            "resolution_scope": "CLARIFY"
+          },
+          "safety_stop": false,
+          "questions": [
+            {
+              "key": "link",
+              "text": "Máy báo mất liên kết hay đã kết nối?",
+              "options": [
+                "disconnected",
+                "connected",
+                "unknown"
+              ]
+            },
+            {
+              "key": "scope",
+              "text": "Chỉ một máy hay nhiều máy bị?",
+              "options": [
+                "single",
+                "multiple",
+                "unknown"
+              ]
+            },
+            {
+              "key": "internal",
+              "text": "Tài nguyên nội bộ có truy cập được không?",
+              "options": [
+                "works",
+                "fails",
+                "unknown"
+              ]
+            }
+          ],
+          "pending_topic": null,
+          "unknowns": [
+            "link",
+            "scope",
+            "internal"
+          ],
+          "attempted_steps": [],
+          "suggested_only_steps": [],
+          "rationale": "Chưa đủ dữ kiện để chọn hướng xử lý. Chọn dữ kiện quan sát được hoặc Không biết.",
+          "next_action": "CLARIFY",
+          "state": "CLARIFY",
+          "incident_topic": "network",
+          "facts": {},
+          "steps": [],
+          "policy_sources": [],
+          "handoff": {
+            "title": "Máy tính phòng kế toán báo biểu tượng quả địa cầu gạch chéo, không vào được phần mềm nội bộ dù dây mạng LAN vẫn cắm chặt.",
+            "description": "Máy tính phòng kế toán báo biểu tượng quả địa cầu gạch chéo, không vào được phần mềm nội bộ dù dây mạng LAN vẫn cắm chặt.\nTác động/độ khẩn cấp: chưa xác minh.\nChưa xác minh: link, scope, internal\nBước được gợi ý (không tự coi đã thực hiện): \nKết quả chức năng người dùng xác nhận: chưa xác nhận\nLý do bàn giao: cần IT xác minh; ưu tiên tạm thời, cần xác nhận tác động.",
+            "unknowns": [
+              "link",
+              "scope",
+              "internal"
+            ]
+          },
+          "out_of_scope": false,
+          "revision": 1,
+          "handoff_question": "Máy tính phòng kế toán báo biểu tượng quả địa cầu gạch chéo, không vào được phần mềm nội bộ dù dây mạng LAN vẫn cắm chặt.\nTác động/độ khẩn cấp: chưa xác minh.\nChưa xác minh: link, scope, internal\nBước được gợi ý (không tự coi đã thực hiện): \nKết quả chức năng người dùng xác nhận: chưa xác nhận\nLý do bàn giao: cần IT xác minh; ưu tiên tạm thời, cần xác nhận tác động.",
+          "matches": [],
+          "llm_generated": false,
+          "session_id": "b4abb6ad-2522-4b77-abdd-e7547380745f",
+          "assistant_message_id": 524
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-02",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 2,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "matches[0] có Webmail prerequisite, Safe Mode, đổi tên OST và SCANPST cho PST; bao phủ các bước cốt lõi. Không diễn giải SCANPST là sửa OST.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 2,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "outlook_ost_corruption.md",
+        "retrieved_sources": [
+          "outlook_ost_corruption.md",
+          "outlook_autodiscover_failed.md",
+          "outlook_email.md"
+        ],
+        "ground_truth_steps": [
+          "Khởi động Outlook ở chế độ Safe Mode (outlook.exe /safe)",
+          "Đổi tên file .ost cũ để Outlook tự đồng bộ lại từ server",
+          "Chạy công cụ sửa lỗi Inbox Repair Tool (SCANPST.EXE) nếu cần"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "score": 17.693
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "score": 13.475
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "score": 13.266
+            }
+          ],
+          "matches": [
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra an toàn dữ liệu trên Webmail (Prerequisite & synchronization safety check):** Trước khi thao tác sửa tệp cục bộ trên máy, hãy mở trình duyệt web đăng nhập vào Webmail công ty để xác nhận toàn bộ thư từ quan trọng vẫn còn nguyên vẹn trên máy chủ.\n2. **Khởi động Outlook ở chế độ Safe Mode:** Nhấn tổ hợp phím `Windows + R`, gõ `outlook.exe /safe` rồi nhấn Enter. Nếu Outlook mở được bình thường, nguyên nhân do add-in xung đột.\n3. **Đổi tên tệp OST bị hỏng để hệ thống tự tạo lại:**\n   - Tắt hoàn toàn Outlook (kiểm tra trong Task Manager không còn tiến trình Outlook).\n   - Nhấn `Windows + R`, dán đường dẫn `%localappdata%\\Microsoft\\Outlook` rồi nhấn Enter.\n   - Tìm file dữ liệu có đuôi `.ost` tương ứng với tài khoản mail của bạn, đổi tên tệp (ví dụ từ file hiện tại thành `user@company.com.ost.old`).\n   - Mở lại Outlook, hệ thống sẽ tự động kết nối máy chủ Exchange và tạo mới tệp `.ost` sạch sẽ để tải dữ liệu về.\n4. **Sử dụng công cụ Scanpst.exe:** Đối với file `.pst` lưu trữ cục bộ, mở công cụ `SCANPST.EXE` trong thư mục cài đặt Office (`C:\\Program Files\\Microsoft Office\\root\\Office16`) để quét và khắc phục các lỗi hỏng tệp dữ liệu.",
+              "score": 17.693487262796122
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "**Từ khóa:** Outlook, Autodiscover, cấu hình mail, thêm tài khoản, Exchange, Office 365, Outlook 2016, Outlook 2019, không tìm thấy máy chủ, CNAME, DNS mail, thiết lập email.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Khi thêm tài khoản email công ty mới vào Outlook (2016, 2019, 2021 hoặc Office 365), hệ thống dò tìm cấu hình rất lâu rồi báo lỗi: \"An encrypted connection to your mail server is not available\" hoặc \"Searching for your mail server settings... Failed\".\n- Xuất hiện hộp thoại yêu cầu nhập thông số máy chủ thủ công (Manual Setup) do không tìm thấy dịch vụ tự động Autodiscover.\n- Cửa sổ yêu cầu mật khẩu hiển thị liên tục lặp đi lặp lại nhưng không thể hoàn tất thiết lập.",
+              "score": 13.475224298251247
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Tuyệt đối không gửi password cá nhân qua email hoặc tin nhắn. Nếu Outlook keeps asking for my password and MFA, liên hệ IT kiểm tra phiên đăng nhập và xóa cache Modern Authentication.\n- Toàn bộ hộp thư ngừng đồng bộ nhiều giờ liên tục và hiển thị lỗi kết nối máy chủ Exchange.\n- Chế độ lưu đệm Cached Exchange Mode bị lỗi chỉ mục nặng, cần IT tạo lại profile hoặc cấu hình lại tệp dữ liệu OST.\n- Cần hỗ trợ cập nhật phiên bản Microsoft Office / Outlook lên bản vá mới nhất từ bộ cài chuẩn của công ty.",
+              "score": 13.26551674057701
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook outlook_ost_corruption.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Office (2016/19/21/365)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "ae9cf8d3-2a44-4d16-beef-d4d607d349f2",
+          "assistant_message_id": 526
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-03",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn FortiClient chỉ nêu triệu chứng. Các bước RDP/Wi-Fi khác không hướng dẫn TLS, dịch vụ FortiClient hay gateway cho lỗi 40%.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 3,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "vpn_forticlient.md",
+        "retrieved_sources": [
+          "vpn_forticlient.md",
+          "remote_desktop_rdp.md",
+          "wifi_network.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra kết nối Internet và thử đổi sang mạng 4G/Wi-Fi khác để loại trừ chặn cổng",
+          "Kiểm tra cấu hình TLS 1.2/1.3 và thiết lập xác thực chứng chỉ",
+          "Khởi động lại dịch vụ FortiClient hoặc kiểm tra lại địa chỉ gateway"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "score": 19.113
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "score": 8.715
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "score": 8.49
+            }
+          ],
+          "matches": [
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Phần mềm FortiClient VPN báo lỗi không kết nối được đến cổng VPN công ty hoặc dừng lại ở mức 40% - 98%.\n- Không kết nối được VPN FortiClient sau khi chứng thư hết hạn hoặc cập nhật phiên bản mới.\n- Báo lỗi 'Authentication timeout', sai thông tin đăng nhập hoặc kết nối cổng VPN báo timeout.\n- User receives notification: 'VPN connection fails after a certificate update' or gateway unavailable.",
+              "score": 19.112930434317814
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng cùng lớp mạng:** Đảm bảo máy tính của bạn và máy tính/máy chủ đích đang cùng kết nối trong mạng nội bộ công ty (hoặc đã kết nối VPN được cấp phép đối với Lễ tân/IT).\n2. **Kiểm tra chính xác địa chỉ IP và tài khoản:**\n   - Nhập đúng địa chỉ IP nội bộ của máy đích (ví dụ: `192.168.1.50`).\n   - Khi đăng nhập, nhập đúng tên miền công ty trước tên tài khoản (ví dụ: `COMPANY\\username` hoặc `username@company.com`) cùng mật khẩu hiện tại.\n3. **Kiểm tra máy tính đích có đang bật nguồn không:** Đảm bảo máy tính ở văn phòng đang bật nguồn, cắm dây mạng và không bị rơi vào trạng thái ngủ sâu (Sleep / Hibernate).\n4. **Thử ping kiểm tra thông mạng:** Mở `cmd`, gõ `ping <địa chỉ IP máy đích>` để xác nhận đường truyền hai máy thông suốt.",
+              "score": 8.714560173919747
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Quên mạng Wi-Fi và kết nối lại (Forget Network):**\n   - Vào *Settings -> Network & internet -> Wi-Fi -> Manage known networks*.\n   - Tìm tên sóng Wi-Fi công ty (SSID) đang bị lỗi, bấm nút *Forget* để xóa cấu hình và mật khẩu cũ đã lưu.\n   - Bấm vào biểu tượng mạng ở Taskbar, chọn lại tên Wi-Fi đó và nhập lại mật khẩu wifi chính xác để kết nối lại.\n2. **Bật tắt lại card mạng Wi-Fi (Adapter):** Bật chế độ máy bay (Airplane mode) khoảng 5 giây rồi tắt đi, hoặc gạt công tắc Wi-Fi trong Windows sang Off rồi bật lại sang On.\n3. **Kiểm tra địa chỉ IP (DHCP Lease):** Mở cửa sổ Command Prompt (`cmd`), gõ lệnh `ipconfig /renew` để yêu cầu bộ phát Wi-Fi (Access Point) cấp lại địa chỉ IP mới.\n4. **Chọn đúng mạng:**\n   - Dùng mạng **Wi-Fi nội bộ** khi cần truy cập máy chủ tệp NAS, phần mềm kế toán, máy in văn phòng.\n   - Dùng mạng **Wi-Fi khách** cho các thiết bị cá nhân hoặc khách hàng đến làm việc (mạng khách không truy cập được vào máy chủ nội bộ).",
+              "score": 8.489878547026542
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook vpn_forticlient.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "VPN & NAS",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "0766f859-4477-47be-9147-ff0097de655a",
+          "assistant_message_id": 528
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-04",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn VPN chỉ có tiêu đề, từ khóa và chính sách; không có route print, kiểm tra Split Tunneling hoặc thứ tự DNS. Đoạn ERP không giải quyết định tuyến VPN.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 4,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "vpn_split_tunnel.md",
+        "retrieved_sources": [
+          "vpn_split_tunnel.md",
+          "slow_network_latency.md",
+          "erp_accounting.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra bảng định tuyến (route print) để xác định lưu lượng mặc định có bị đẩy toàn bộ qua VPN không",
+          "Kiểm tra cấu hình Split Tunneling trên profile VPN",
+          "Xác minh thứ tự ưu tiên DNS giữa card mạng vật lý và card mạng ảo VPN"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "score": 20.182
+            },
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "score": 16.233
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "score": 14.437
+            }
+          ],
+          "matches": [
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "# Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)\n\n**Từ khóa:** VPN Split Tunnel, Split Tunnel, VPN chậm mạng, dịch vụ cục bộ, mất mạng cục bộ khi bật VPN, không vào được máy in nội bộ khi bật VPN, định tuyến VPN, split tunneling, subnet routing, mạng chậm.\n\n> **QUY ĐỊNH ĐẶC THÙ VỀ VPN NỘI BỘ:**\n> Hệ thống VPN công ty chỉ cấp và cho phép sử dụng đối với nhân sự thuộc bộ phận **Lễ tân** và **IT**. Nhân sự thuộc các phòng ban khác khi có nhu cầu làm việc từ xa cần có phê duyệt từ Quản lý trực tiếp/Giám đốc và liên hệ IT để được xem xét ngoại lệ đặc biệt.",
+              "score": 20.182454211275648
+            },
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Duyệt web rất chậm, tải tài liệu trên mạng nội bộ hoặc Google Drive mất nhiều thời gian, video cuộc họp trên Teams bị giật hình hoặc mất tiếng.\n- Ứng dụng quản lý nghiệp vụ và phần mềm kế toán liên tục bị ngắt kết nối giữa chừng với máy chủ.\n- Chạy lệnh ping kiểm tra đến máy chủ thấy thời gian phản hồi (latency) rất cao (trên 150ms - 300ms) hoặc xuất hiện nhiều dòng \"Request timed out\" (rớt gói tin / packet loss).",
+              "score": 16.232991536102055
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra mạng dây LAN nội bộ:** Các phần mềm kế toán MISA/FAST và máy chủ dữ liệu SQL Server yêu cầu kết nối mạng nội bộ tốc độ cao và ổn định. Hãy ưu tiên cắm mạng dây LAN thay vì dùng Wi-Fi.\n2. **Dừng ngay các thao tác ghi dữ liệu nếu báo lỗi đồng bộ:** Nếu phần mềm thông báo lỗi khi đang lưu chứng từ, người dùng dừng thao tác, không cố ghi đè nhiều lần và tuyệt đối không tự can thiệp sửa đổi cấu trúc cơ sở dữ liệu (Database) để tránh làm sai lệch số liệu kế toán.\n3. **Khởi động lại ứng dụng và máy tính:** Tắt hoàn toàn phần mềm kế toán (kiểm tra trong Task Manager để đóng các tiến trình ngầm của MISA/FAST), sau đó mở lại phần mềm để tạo lại phiên kết nối mới đến máy chủ.\n4. **Kiểm tra tài khoản và mật khẩu:** Đảm bảo đăng nhập đúng tên tài khoản phân quyền và mật khẩu hợp lệ của phần mềm kế toán.",
+              "score": 14.437168121149192
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook vpn_split_tunnel.md.",
+            "priority": "high",
+            "priority_reason": "Mô tả cho thấy người dùng có thể bị gián đoạn công việc; cần IT xác nhận.",
+            "requires_confirmation": true,
+            "navi_category": "VPN & NAS",
+            "priority_label": "Cao",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "19791f52-5243-4cad-b9ea-42c35c6e4413",
+          "assistant_message_id": 530
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-05",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "ipconfig /renew và nslookup chỉ nằm trong từ khóa, không phải hướng dẫn thao tác; không có release/flushdns hay kiểm tra company.internal.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 5,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "dns_dhcp_conflict.md",
+        "retrieved_sources": [
+          "dns_dhcp_conflict.md",
+          "proxy_pac_bypass.md",
+          "remote_desktop_rdp.md"
+        ],
+        "ground_truth_steps": [
+          "Chạy ipconfig /release và ipconfig /renew để xin cấp lại IP động từ DHCP",
+          "Xóa bộ nhớ đệm DNS bằng lệnh ipconfig /flushdns",
+          "Kiểm tra phân giải tên miền nội bộ bằng lệnh nslookup company.internal"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "score": 25.0
+            },
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "score": 15.666
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "score": 13.537
+            }
+          ],
+          "matches": [
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "**Từ khóa:** DNS, DHCP, xung đột IP, trùng IP, lỗi phân giải tên miền, ipconfig, ipconfig /renew, nslookup, mạng LAN, cấp phát IP, router, xung đột địa chỉ IP.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Màn hình Windows hiện thông báo cảnh báo màu vàng ở góc phải: \"Windows has detected an IP address conflict\" (Xung đột địa chỉ IP).\n- Máy tính đột ngột bị mất kết nối mạng Internet hoặc mất truy cập vào các dịch vụ mạng nội bộ sau khi có thiết bị lạ cắm vào mạng.\n- Truy cập vào các trang web nội bộ qua tên miền (ví dụ: `company.internal`) bị báo lỗi không tìm thấy máy chủ (DNS probe finished nxdomain).",
+              "score": 25.000266743127376
+            },
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Cài đặt Proxy bị khóa cứng bởi chính sách quản trị tập trung (Group Policy) và người dùng không thể tự thay đổi.\n- Cần quản trị viên IT cung cấp đường dẫn tệp PAC chuẩn hoặc danh sách các dải IP được miễn trừ qua Proxy (Bypass Proxy).\n- Máy chủ Proxy trung gian của công ty gặp sự cố ngắt quãng dịch vụ.",
+              "score": 15.66643938948466
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng cùng lớp mạng:** Đảm bảo máy tính của bạn và máy tính/máy chủ đích đang cùng kết nối trong mạng nội bộ công ty (hoặc đã kết nối VPN được cấp phép đối với Lễ tân/IT).\n2. **Kiểm tra chính xác địa chỉ IP và tài khoản:**\n   - Nhập đúng địa chỉ IP nội bộ của máy đích (ví dụ: `192.168.1.50`).\n   - Khi đăng nhập, nhập đúng tên miền công ty trước tên tài khoản (ví dụ: `COMPANY\\username` hoặc `username@company.com`) cùng mật khẩu hiện tại.\n3. **Kiểm tra máy tính đích có đang bật nguồn không:** Đảm bảo máy tính ở văn phòng đang bật nguồn, cắm dây mạng và không bị rơi vào trạng thái ngủ sâu (Sleep / Hibernate).\n4. **Thử ping kiểm tra thông mạng:** Mở `cmd`, gõ `ping <địa chỉ IP máy đích>` để xác nhận đường truyền hai máy thông suốt.",
+              "score": 13.536532511126929
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook dns_dhcp_conflict.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "f6f888ab-2713-4f20-bf73-ca0abd389ef6",
+          "assistant_message_id": 532
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-06",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Chỉ nêu triệu chứng và ping như dấu hiệu nhận biết; thiếu hướng dẫn ping -t, tracert, kiểm tra băng thông/duplex.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 6,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "slow_network_latency.md",
+        "retrieved_sources": [
+          "slow_network_latency.md",
+          "ad_account_lockout.md",
+          "high_cpu_ram_disk.md"
+        ],
+        "ground_truth_steps": [
+          "Chạy lệnh ping -t tới Default Gateway và máy chủ nội bộ để đo độ trễ và tỷ lệ rớt gói",
+          "Dùng lệnh tracert để xác định điểm nghẽn trên đường truyền",
+          "Kiểm tra tiến trình chiếm dụng băng thông nền hoặc tốc độ đàm phán (Speed & Duplex) của card mạng"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "score": 29.69
+            },
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "score": 13.853
+            },
+            {
+              "title": "Khắc phục sự cố máy tính chạy chậm, CPU, RAM và Disk 100% trên Windows",
+              "source": "high_cpu_ram_disk.md",
+              "score": 12.423
+            }
+          ],
+          "matches": [
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Duyệt web rất chậm, tải tài liệu trên mạng nội bộ hoặc Google Drive mất nhiều thời gian, video cuộc họp trên Teams bị giật hình hoặc mất tiếng.\n- Ứng dụng quản lý nghiệp vụ và phần mềm kế toán liên tục bị ngắt kết nối giữa chừng với máy chủ.\n- Chạy lệnh ping kiểm tra đến máy chủ thấy thời gian phản hồi (latency) rất cao (trên 150ms - 300ms) hoặc xuất hiện nhiều dòng \"Request timed out\" (rớt gói tin / packet loss).",
+              "score": 29.689603742298218
+            },
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra phím Caps Lock và bộ gõ tiếng Việt:** Tắt phím Caps Lock và tạm chuyển bộ gõ Unikey sang tiếng Anh (hoặc bấm biểu tượng con mắt trên ô mật khẩu để xem trước khi Enter) nhằm tránh gõ nhầm ký tự.\n2. **Chờ thời gian tự động mở khóa:** Theo chính sách bảo mật tài khoản chuẩn của công ty, tài khoản bị khóa tạm thời có thể tự động mở khóa sau 15 đến 30 phút. Người dùng nên kiên nhẫn chờ đủ thời gian rồi thử lại một lần duy nhất với mật khẩu chính xác.\n3. **Kiểm tra các thiết bị khác đang lưu mật khẩu cũ:** Kiểm tra điện thoại, máy tính bảng hoặc laptop khác có đang lưu mật khẩu cũ của bạn hay không (các thiết bị này tự động kết nối Wi-Fi hoặc đồng bộ mail liên tục bằng mật khẩu cũ là nguyên nhân gây khóa tài khoản lặp đi lặp lại).",
+              "score": 13.852823289820456
+            },
+            {
+              "title": "Khắc phục sự cố máy tính chạy chậm, CPU, RAM và Disk 100% trên Windows",
+              "source": "high_cpu_ram_disk.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "# Khắc phục sự cố máy tính chạy chậm, CPU, RAM và Disk 100% trên Windows\n\n**Từ khóa:** quạt kêu to, máy nóng, đơ máy, treo máy, chậm máy, CPU 100%, RAM đầy, full disk, disk 100%, Task Manager, hiệu năng, tài nguyên, Windows, user self-service actions, it tier 2 administration actions.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Máy tính phản hồi rất chậm, ứng dụng bị đơ (Not Responding), chuột giật lag khi di chuyển.\n- Quạt tản nhiệt của máy tính hoặc laptop kêu to liên tục, thân máy tỏa nhiệt nóng bất thường.\n- Mở Task Manager (nhấn `Ctrl + Shift + Esc`) thấy một trong các chỉ số CPU 100%, Memory (RAM) trên 90% hoặc Disk 100%.",
+              "score": 12.422682840219228
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook slow_network_latency.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "f7749b95-fafa-4d6a-9227-509bdf8ec429",
+          "assistant_message_id": 534
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-07",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn Proxy chỉ có từ khóa và triệu chứng; không có thao tác bypass/PAC/reset WinHTTP. Các đoạn Outlook không xử lý lỗi Proxy.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 7,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "proxy_pac_bypass.md",
+        "retrieved_sources": [
+          "proxy_pac_bypass.md",
+          "outlook_ost_corruption.md",
+          "outlook_autodiscover_failed.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra cấu hình Proxy và danh sách ngoại lệ (Bypass proxy for local addresses) trong Internet Options",
+          "Kiểm tra lại file kịch bản tự động cấu hình PAC",
+          "Đặt lại cấu hình WinHTTP proxy bằng lệnh netsh winhttp reset proxy"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "score": 17.915
+            },
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "score": 11.379
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "score": 10.926
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "# Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ\n\n**Từ khóa:** Proxy, tệp PAC, không tải được trang web nội bộ, proxy bypass, cấu hình mạng, winhttp, mạng công ty, netsh, proxy server.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Trình duyệt web Chrome, Edge thông báo lỗi: \"The proxy server is refusing connections\" hoặc \"ERR_PROXY_CONNECTION_FAILED\".\n- Không thể truy cập được các trang web nghiệp vụ nội bộ hoặc không vào được Internet dù máy tính vẫn hiển thị biểu tượng kết nối mạng.\n- Cài đặt Proxy trên máy tính tự ý bị bật lên hoặc trỏ sai đường dẫn tệp PAC cấu hình tự động.",
+              "score": 17.91490567736644
+            },
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra an toàn dữ liệu trên Webmail (Prerequisite & synchronization safety check):** Trước khi thao tác sửa tệp cục bộ trên máy, hãy mở trình duyệt web đăng nhập vào Webmail công ty để xác nhận toàn bộ thư từ quan trọng vẫn còn nguyên vẹn trên máy chủ.\n2. **Khởi động Outlook ở chế độ Safe Mode:** Nhấn tổ hợp phím `Windows + R`, gõ `outlook.exe /safe` rồi nhấn Enter. Nếu Outlook mở được bình thường, nguyên nhân do add-in xung đột.\n3. **Đổi tên tệp OST bị hỏng để hệ thống tự tạo lại:**\n   - Tắt hoàn toàn Outlook (kiểm tra trong Task Manager không còn tiến trình Outlook).\n   - Nhấn `Windows + R`, dán đường dẫn `%localappdata%\\Microsoft\\Outlook` rồi nhấn Enter.\n   - Tìm file dữ liệu có đuôi `.ost` tương ứng với tài khoản mail của bạn, đổi tên tệp (ví dụ từ file hiện tại thành `user@company.com.ost.old`).\n   - Mở lại Outlook, hệ thống sẽ tự động kết nối máy chủ Exchange và tạo mới tệp `.ost` sạch sẽ để tải dữ liệu về.\n4. **Sử dụng công cụ Scanpst.exe:** Đối với file `.pst` lưu trữ cục bộ, mở công cụ `SCANPST.EXE` trong thư mục cài đặt Office (`C:\\Program Files\\Microsoft Office\\root\\Office16`) để quét và khắc phục các lỗi hỏng tệp dữ liệu.",
+              "score": 11.379267914435545
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Máy tính bên ngoài mạng công ty không thể tự động nhận diện thông số máy chủ qua Autodiscover CNAME công khai.\n- Cần quản trị viên IT cung cấp thông số cấu hình máy chủ Exchange / Office 365 thủ công cho các phiên bản Outlook đời cũ (2016/2019).\n- Cần IT kiểm tra bản ghi DNS Autodiscover hoặc cấu hình chứng thư số SSL trên máy chủ thư điện tử.",
+              "score": 10.926170620592403
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook proxy_pac_bypass.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "99b500d5-c659-4155-9fc7-997b19e280d7",
+          "assistant_message_id": 536
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-08",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn AD nhắc kiểm tra thiết bị lưu mật khẩu cũ, giúp khoanh vùng một phần; thiếu Forget Wi-Fi, đăng nhập lại và WLAN AutoConfig.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 8,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "wifi_network.md",
+        "retrieved_sources": [
+          "ad_account_lockout.md",
+          "wifi_network.md",
+          "vpn_split_tunnel.md"
+        ],
+        "ground_truth_steps": [
+          "Chọn Forget (Quên) mạng Wi-Fi nội bộ đang lưu thông tin đăng nhập cũ",
+          "Kết nối lại và nhập username/password mới vừa cập nhật",
+          "Kiểm tra trạng thái dịch vụ WLAN AutoConfig nếu vẫn không hiện danh sách sóng"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "score": 13.243
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "score": 12.581
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "score": 10.406
+            }
+          ],
+          "matches": [
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra phím Caps Lock và bộ gõ tiếng Việt:** Tắt phím Caps Lock và tạm chuyển bộ gõ Unikey sang tiếng Anh (hoặc bấm biểu tượng con mắt trên ô mật khẩu để xem trước khi Enter) nhằm tránh gõ nhầm ký tự.\n2. **Chờ thời gian tự động mở khóa:** Theo chính sách bảo mật tài khoản chuẩn của công ty, tài khoản bị khóa tạm thời có thể tự động mở khóa sau 15 đến 30 phút. Người dùng nên kiên nhẫn chờ đủ thời gian rồi thử lại một lần duy nhất với mật khẩu chính xác.\n3. **Kiểm tra các thiết bị khác đang lưu mật khẩu cũ:** Kiểm tra điện thoại, máy tính bảng hoặc laptop khác có đang lưu mật khẩu cũ của bạn hay không (các thiết bị này tự động kết nối Wi-Fi hoặc đồng bộ mail liên tục bằng mật khẩu cũ là nguyên nhân gây khóa tài khoản lặp đi lặp lại).",
+              "score": 13.243280449404967
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Wi-Fi connects but internal company apps are unavailable (kết nối Wi-Fi nhưng ứng dụng nội bộ công ty không mở được do cần VPN hoặc Corporate DNS).\n- Several users in one office lost wireless connectivity (nhiều người dùng trong một văn phòng bị mất kết nối mạng không dây multiple devices).\n- Máy tính hoặc laptop không kết nối được vào mạng Wi-Fi nội bộ của công ty (Corporate Wi-Fi) hoặc mạng Wi-Fi khách (Guest Wi-Fi).\n- Bấm vào tên Wi-Fi nhưng hệ thống quay tròn rất lâu rồi báo lỗi: \"Can't connect to this network\" hoặc kết nối được nhưng hiện dòng chữ \"No internet, secured\".\n- Máy tính không nhận diện được danh sách mạng Wi-Fi xung quanh (mục Wi-Fi biến mất hoàn toàn trong Windows).",
+              "score": 12.58127913119579
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Bật VPN xong thì bị chậm mạng và không truy cập được các dịch vụ cục bộ (máy in Wi-Fi tại nhà, thiết bị lưu trữ NAS gia đình, hoặc router nội bộ mạng gia đình).\n- Tốc độ duyệt web thông thường bị suy giảm nghiêm trọng do toàn bộ dữ liệu bị định tuyến qua cổng VPN công ty.\n- Ứng dụng công ty mở bình thường nhưng các tài nguyên mạng cục bộ tại nơi làm việc từ xa bị gián đoạn.",
+              "score": 10.40624539935329
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "security",
+            "category_reason": "Gợi ý từ runbook ad_account_lockout.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Teams",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Tài khoản bị khóa trên Active Directory / Domain Controller cần kỹ thuật viên IT mở khóa trực tiếp."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "b0603386-3034-41ad-b9d6-87863ad3bc81",
+          "assistant_message_id": 538
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-09",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn DNS chỉ nói chuyển IT nếu renew vẫn lỗi; không hướng dẫn nhận diện APIPA, kiểm tra VLAN hay khởi động adapter. Chưa có quy trình phù hợp ca này.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 9,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "dns_dhcp_conflict.md",
+        "retrieved_sources": [
+          "wifi_network.md",
+          "dns_dhcp_conflict.md",
+          "vpn_split_tunnel.md"
+        ],
+        "ground_truth_steps": [
+          "Xác nhận máy đang nhận địa chỉ tự cấp APIPA do không liên lạc được với DHCP Server",
+          "Kiểm tra lại dây cáp mạng và cổng Switch xem có bị gán nhầm VLAN không",
+          "Khởi động lại card mạng và chạy lại ipconfig /renew"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "score": 10.81
+            },
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "score": 10.558
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "score": 10.173
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Wi-Fi connects but internal company apps are unavailable (kết nối Wi-Fi nhưng ứng dụng nội bộ công ty không mở được do cần VPN hoặc Corporate DNS).\n- Several users in one office lost wireless connectivity (nhiều người dùng trong một văn phòng bị mất kết nối mạng không dây multiple devices).\n- Máy tính hoặc laptop không kết nối được vào mạng Wi-Fi nội bộ của công ty (Corporate Wi-Fi) hoặc mạng Wi-Fi khách (Guest Wi-Fi).\n- Bấm vào tên Wi-Fi nhưng hệ thống quay tròn rất lâu rồi báo lỗi: \"Can't connect to this network\" hoặc kết nối được nhưng hiện dòng chữ \"No internet, secured\".\n- Máy tính không nhận diện được danh sách mạng Wi-Fi xung quanh (mục Wi-Fi biến mất hoàn toàn trong Windows).",
+              "score": 10.809835193878328
+            },
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Đã chạy lệnh `ipconfig /renew` nhưng vẫn liên tục bị báo lỗi xung đột IP (do có thiết bị trong mạng đang bị đặt IP tĩnh trùng với dải IP động của DHCP).\n- Cần quản trị viên IT đăng nhập vào Router / Switch mạng công ty để kiểm tra bảng ARP và cô lập thiết bị đang gây xung đột IP.\n- Máy chủ DNS nội bộ của công ty gặp sự cố không thể phân giải tên miền nội bộ cho toàn bộ văn phòng.",
+              "score": 10.558374252500817
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước người dùng tự khắc phục nhanh (Self-service)\n1. **Tạm ngắt kết nối khi in ấn tại nhà:** Nếu cần in ra máy in cục bộ hoặc truy cập thiết bị nội bộ gia đình, tạm ngắt kết nối VPN (Disconnect) để hoàn thành tác vụ in ấn.\n2. **Kiểm tra dải địa chỉ IP mạng nhà:** Đảm bảo router gia đình không sử dụng trùng dải địa chỉ IP với mạng nội bộ công ty (ví dụ dải 10.0.0.0/8 hoặc 192.168.1.0/24 của hệ thống doanh nghiệp).\n3. **Khởi động lại phần mềm VPN:** Ngắt kết nối và kết nối lại sau 30 giây để làm mới bảng định tuyến (routing table) của hệ điều hành.",
+              "score": 10.17288836137222
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook wifi_network.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "3734a912-354a-484a-b982-bf59ac998572",
+          "assistant_message_id": 540
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-10",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Runbook slow_network_latency.md nay o hang 1, nhung matches[0] chi co tieu de/tu khoa. matches[1] co buoc thu day cap khac, dap ung mot phan; thieu kiem tra Link Speed va Auto Negotiation. De xuat A=1, khong suy 2/2 tu Hit@1.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 10,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "slow_network_latency.md",
+        "retrieved_sources": [
+          "slow_network_latency.md",
+          "ethernet_cable_disconnect.md",
+          "usb_peripheral_not_recognized.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra trạng thái Link Speed của Ethernet trong Network Connections xem đang nhận 100Mbps hay 1.0Gbps",
+          "Thay thử dây cáp mạng chuẩn Cat5e/Cat6 khác",
+          "Chỉnh lại Speed & Duplex trong Device Manager về Auto Negotiation"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "score": 16.644
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "score": 14.789
+            },
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "score": 13.272
+            }
+          ],
+          "matches": [
+            {
+              "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+              "source": "slow_network_latency.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "# Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)\n\n**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng, tốc độ tải file, tải file chậm, tải chậm, băng thông thấp, 10MB/s, card mạng 100Mbps.",
+              "score": 16.64404194855893
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra và cắm chặt lại đầu cáp mạng (Cổng RJ45):**\n   - Rút nhẹ đầu bấm cáp mạng RJ45 ở cổng máy tính ra, kiểm tra xem lẫy nhựa có bị gãy hay không, cắm lại thật chặt sao cho nghe tiếng \"tách\" nhỏ.\n   - Lần theo dây cáp mạng đến ổ cắm mạng trên tường (Wall plate) hoặc switch mạng nhánh dưới chân bàn, rút ra cắm lại tương tự.\n2. **Quan sát đèn tín hiệu cổng mạng:** Sau khi cắm chặt, quan sát đèn LED tại cổng mạng trên thân máy. Đèn phải sáng đứng màu xanh lá cây hoặc nhấp nháy màu vàng cam thể hiện có tín hiệu truyền nhận dữ liệu.\n3. **Thử đổi sang dây cáp mạng khác:** Nếu có sẵn một sợi dây cáp mạng hoạt động tốt bên cạnh, hãy mượn cắm thử vào máy tính để xác định lỗi do sợi dây cáp bị đứt ngầm hay do card mạng của máy tính.\n4. **Khởi động lại card mạng:** Nhấn `Windows + R`, gõ `ncpa.cpl` rồi nhấn Enter. Nhấp chuột phải vào biểu tượng *Ethernet* -> chọn *Disable*, chờ 5 giây rồi nhấp chuột phải chọn *Enable* để bật lại.",
+              "score": 14.788540386134695
+            },
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Cắm sang cổng USB khác:** Thử rút thiết bị ra và cắm sang một cổng USB khác trực tiếp trên thân máy tính (ưu tiên cắm cổng phía sau của máy bàn case, tránh cắm qua hub chia cổng).\n2. **Vệ sinh đầu cắm:** Kiểm tra xem đầu cắm USB và khe cắm trên máy tính có bị bám bụi bẩn, dị vật hoặc lỏng chân tiếp xúc hay không.\n3. **Thử trên thiết bị khác:** Cắm thử chuột/USB đó sang máy tính đồng nghiệp bên cạnh để xác định lỗi do thiết bị ngoại vi hay do cổng USB của máy mình.\n4. **Khởi động lại máy:** Khởi động lại hệ điều hành Windows để hệ thống nạp lại driver điều khiển cổng USB.",
+              "score": 13.272273336483273
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook slow_network_latency.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "88dfe8b5-494f-4861-8eab-c31b7fd1447f",
+          "assistant_message_id": 542
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-11",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn FortiClient có kiểm tra Gateway/Port và tài khoản; thiếu quy trình tạo cấu hình Remote Access, chọn SSL-VPN và lưu cấu hình.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 11,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "vpn_forticlient.md",
+        "retrieved_sources": [
+          "vpn_forticlient.md",
+          "certificate_signature.md",
+          "wifi_network.md"
+        ],
+        "ground_truth_steps": [
+          "Mở ứng dụng FortiClient và chọn mục Remote Access -> Configure VPN",
+          "Chọn giao thức SSL-VPN, nhập đúng địa chỉ Remote Gateway và cổng kết nối quy định",
+          "Lưu cấu hình và đăng nhập thử bằng tài khoản miền được cấp"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "score": 15.648
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "score": 13.097
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "score": 12.293
+            }
+          ],
+          "matches": [
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước người dùng tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng (Internet check):** Đảm bảo máy tính đã kết nối internet ổn định (duyệt được web bình thường) trước khi khởi chạy kết nối VPN FortiClient.\n2. **Kiểm tra thông số cấu hình cổng VPN:**\n   - Mở FortiClient -> Chọn cấu hình VPN công ty.\n   - Kiểm tra địa chỉ cổng VPN (Remote Gateway) và cổng kết nối (Port) có khớp với tài liệu hướng dẫn của IT hay không.\n3. **Kiểm tra tài khoản và chứng thư:** Xác nhận nhập đúng tên người dùng (corporate account) và mật khẩu, kiểm tra ngày giờ máy tính để tránh lỗi xác thực chứng thư (certificate).\n4. **Kiểm tra phiên bản phần mềm (Supported client):** Đảm bảo máy tính đang cài phiên bản FortiClient được bộ phận IT chuẩn hóa, không tự ý cài đặt các bản client không được hỗ trợ.",
+              "score": 15.647839689491263
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Chứng thư số của cá nhân hoặc đơn vị đã thực sự hết hạn sử dụng ghi trên hệ thống, cần liên hệ IT/Security để làm thủ tục gia hạn với nhà cung cấp chứng thực số CA.\n- Máy tính bị hết pin CMOS, cứ mỗi lần tắt máy bật lại là giờ lại bị nhảy về nhiều năm trước (cần IT tháo vỏ máy thay pin CMOS mới).\n- Phần mềm ký số bị lỗi phân quyền hệ điều hành hoặc lỗi xung đột Java, cần kỹ thuật viên IT hỗ trợ cài đặt cấu hình lại.",
+              "score": 13.096803889109289
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Wi-Fi nội bộ và Wi-Fi khách",
+              "source": "wifi_network.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Quên mạng Wi-Fi và kết nối lại (Forget Network):**\n   - Vào *Settings -> Network & internet -> Wi-Fi -> Manage known networks*.\n   - Tìm tên sóng Wi-Fi công ty (SSID) đang bị lỗi, bấm nút *Forget* để xóa cấu hình và mật khẩu cũ đã lưu.\n   - Bấm vào biểu tượng mạng ở Taskbar, chọn lại tên Wi-Fi đó và nhập lại mật khẩu wifi chính xác để kết nối lại.\n2. **Bật tắt lại card mạng Wi-Fi (Adapter):** Bật chế độ máy bay (Airplane mode) khoảng 5 giây rồi tắt đi, hoặc gạt công tắc Wi-Fi trong Windows sang Off rồi bật lại sang On.\n3. **Kiểm tra địa chỉ IP (DHCP Lease):** Mở cửa sổ Command Prompt (`cmd`), gõ lệnh `ipconfig /renew` để yêu cầu bộ phát Wi-Fi (Access Point) cấp lại địa chỉ IP mới.\n4. **Chọn đúng mạng:**\n   - Dùng mạng **Wi-Fi nội bộ** khi cần truy cập máy chủ tệp NAS, phần mềm kế toán, máy in văn phòng.\n   - Dùng mạng **Wi-Fi khách** cho các thiết bị cá nhân hoặc khách hàng đến làm việc (mạng khách không truy cập được vào máy chủ nội bộ).",
+              "score": 12.29292193514728
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "network",
+            "category_reason": "Gợi ý từ runbook vpn_forticlient.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "VPN & NAS",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Chính sách công ty quy định VPN chỉ cấp cho nhân sự Lễ tân và IT. Yêu cầu cấp mới VPN cần có phê duyệt của Quản lý và chuyển thẳng IT xử lý."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "8cd6c422-d005-4066-9b66-b5e735bc6af4",
+          "assistant_message_id": 544
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-12",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn BSOD chỉ nêu triệu chứng/Stop Code; không hướng dẫn xem dump, roll back driver hay SFC/DISM. Bước cài máy in không liên quan.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 12,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_bsod_crash.md",
+        "retrieved_sources": [
+          "windows_bsod_crash.md",
+          "dns_dhcp_conflict.md",
+          "printer_driver_install.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra mã lỗi dừng (Stop Code) trong Event Viewer hoặc thư mục C:\\Windows\\Minidump",
+          "Gỡ bỏ hoặc quay lại phiên bản cũ (Roll back) của driver vừa cập nhật gần nhất",
+          "Chạy lệnh sfc /scannow và DISM để kiểm tra và khôi phục file hệ thống bị lỗi"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "score": 22.442
+            },
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "score": 14.778
+            },
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "score": 11.185
+            }
+          ],
+          "matches": [
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "**Từ khóa:** màn hình xanh, BSOD, blue screen, máy tính bị sập, khởi động lại, crash, dump file, Stop Code, DRIVER_IRQL, MEMORY_MANAGEMENT, minidump, phần cứng, Windows.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Màn hình máy tính đột ngột chuyển sang màu xanh dương với thông báo \"Your PC ran into a problem and needs to restart\".\n- Đi kèm mã dừng lỗi (Stop Code) như: `CRITICAL_PROCESS_DIED`, `SYSTEM_SERVICE_EXCEPTION`, `PAGE_FAULT_IN_NONPAGED_AREA`, `DRIVER_IRQL_NOT_LESS_OR_EQUAL`.\n- Máy tính tự động đếm phần trăm thu thập thông tin rồi khởi động lại đột ngột, làm mất tài liệu đang làm việc.",
+              "score": 22.44151244798914
+            },
+            {
+              "title": "Khắc phục sự cố xung đột địa chỉ IP trong mạng LAN và xử lý lỗi DNS / DHCP",
+              "source": "dns_dhcp_conflict.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "**Từ khóa:** DNS, DHCP, xung đột IP, trùng IP, lỗi phân giải tên miền, ipconfig, ipconfig /renew, nslookup, mạng LAN, cấp phát IP, router, xung đột địa chỉ IP.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Màn hình Windows hiện thông báo cảnh báo màu vàng ở góc phải: \"Windows has detected an IP address conflict\" (Xung đột địa chỉ IP).\n- Máy tính đột ngột bị mất kết nối mạng Internet hoặc mất truy cập vào các dịch vụ mạng nội bộ sau khi có thiết bị lạ cắm vào mạng.\n- Truy cập vào các trang web nội bộ qua tên miền (ví dụ: `company.internal`) bị báo lỗi không tìm thấy máy chủ (DNS probe finished nxdomain).",
+              "score": 14.777580017398032
+            },
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Tìm kiếm máy in tự động trong mạng nội bộ:**\n   - Đảm bảo máy tính đang kết nối cùng mạng Wi-Fi hoặc mạng dây LAN với máy in.\n   - Vào *Settings -> Bluetooth & devices -> Printers & scanners*, chọn nút *Add device*.\n   - Chờ Windows quét danh sách máy in trong mạng. Nếu thấy tên máy in văn phòng (ví dụ: Canon LBP, Ricoh Aficio), bấm nút *Add device* để hệ thống tự tải driver tương thích.\n2. **Thêm máy in bằng địa chỉ IP (Nếu biết địa chỉ IP):**\n   - Nếu quét tự động không thấy, bấm dòng chữ *Add manually*.\n   - Chọn *Add a printer using an IP address or hostname*, chọn giao diện *TCP/IP Device*.\n   - Nhập chính xác địa chỉ IP của máy in do IT niêm yết trên thân máy (ví dụ: `192.168.1.200`) rồi bấm Next.\n3. **In thử trang kiểm tra (Print Test Page):** Sau khi máy in đã được cài xong, vào *Printer properties* bấm nút *Print Test Page* để kiểm tra chất lượng bản in.",
+              "score": 11.184885296607682
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook windows_bsod_crash.md.",
+            "priority": "high",
+            "priority_reason": "Mô tả cho thấy người dùng có thể bị gián đoạn công việc; cần IT xác nhận.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Cao",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "6f889ca2-4b0c-4222-afc3-9706e30c4a8e",
+          "assistant_message_id": 546
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-13",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn Windows Update chỉ có tiêu đề/từ khóa; thiếu dừng wuauserv/BITS, đổi tên SoftwareDistribution và khởi động lại dịch vụ.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 13,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_update.md",
+        "retrieved_sources": [
+          "windows_update.md",
+          "proxy_pac_bypass.md",
+          "certificate_signature.md"
+        ],
+        "ground_truth_steps": [
+          "Dừng dịch vụ Windows Update (net stop wuauserv) và BITS",
+          "Đổi tên thư mục C:\\Windows\\SoftwareDistribution để xóa bộ nhớ đệm cập nhật lỗi",
+          "Khởi động lại dịch vụ và kiểm tra cập nhật lại"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "score": 20.536
+            },
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "score": 13.383
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "score": 10.774
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "# Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows\n\n**Từ khóa:** cập nhật Windows, Windows Update, lỗi update, cập nhật thất bại, disk space, troubleshooter, restart, hoàn tác, lỗi cập nhật, giải phóng ổ đĩa, 0x80070002, 0x80240034, Windows 10, Windows 11, Endpoint Management.",
+              "score": 20.536157648162764
+            },
+            {
+              "title": "Hướng dẫn cấu hình Proxy và tệp PAC truy cập mạng nội bộ",
+              "source": "proxy_pac_bypass.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra thiết lập Proxy trong Windows Settings:**\n   - Vào *Settings -> Network & internet -> Proxy*.\n   - Tại mục *Automatically detect settings*: Bật sang **On**.\n   - Tại mục *Use setup script*: Nếu công ty có quy định dùng file PAC, kiểm tra đường dẫn script xem có chính xác hay không.\n   - Tại mục *Manual proxy setup*: Nếu không có yêu cầu dùng Proxy thủ công, hãy tắt mục *Use a proxy server* sang **Off**.\n2. **Khởi động lại trình duyệt web:** Tắt hẳn trình duyệt Chrome/Edge rồi mở lại để áp dụng cài đặt mạng mới.\n3. **Đặt lại cấu hình Proxy WinHTTP bằng dòng lệnh:**\n   - Nhấn phím `Windows + R`, gõ `cmd` rồi nhấn Enter.\n   - Chạy lệnh sau để đặt lại cấu hình proxy cho các tiến trình hệ điều hành:\n     ```cmd\n     netsh winhttp reset proxy\n     ```\n4. **Khởi động lại máy tính:** Khởi động lại máy tính để hệ điều hành làm mới toàn bộ tiến trình mạng.",
+              "score": 13.382630700437424
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Chứng thư số của cá nhân hoặc đơn vị đã thực sự hết hạn sử dụng ghi trên hệ thống, cần liên hệ IT/Security để làm thủ tục gia hạn với nhà cung cấp chứng thực số CA.\n- Máy tính bị hết pin CMOS, cứ mỗi lần tắt máy bật lại là giờ lại bị nhảy về nhiều năm trước (cần IT tháo vỏ máy thay pin CMOS mới).\n- Phần mềm ký số bị lỗi phân quyền hệ điều hành hoặc lỗi xung đột Java, cần kỹ thuật viên IT hỗ trợ cài đặt cấu hình lại.",
+              "score": 10.77438342233696
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook windows_update.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "4e8f5907-86c4-4dbe-bb0f-79e59cc8d342",
+          "assistant_message_id": 548
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-14",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn activation chỉ nêu triệu chứng; không có slmgr /xpr, kết nối KMS hoặc slmgr /ato. Đoạn BitLocker không xử lý kích hoạt.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 14,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_license_activation.md",
+        "retrieved_sources": [
+          "windows_license_activation.md",
+          "bitlocker_recovery_key.md",
+          "windows_update.md"
+        ],
+        "ground_truth_steps": [
+          "Mở Command Prompt quyền Admin và chạy lệnh slmgr /xpr để kiểm tra trạng thái bản quyền",
+          "Đảm bảo máy đang kết nối mạng nội bộ công ty để liên lạc với máy chủ kích hoạt KMS",
+          "Chạy lệnh slmgr /ato để kích hoạt lại bản quyền Windows"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn kích hoạt bản quyền Windows và Microsoft Office qua máy chủ KMS nội bộ",
+              "source": "windows_license_activation.md",
+              "score": 23.303
+            },
+            {
+              "title": "Hướng dẫn xử lý màn hình yêu cầu mã khóa khôi phục BitLocker Recovery Key",
+              "source": "bitlocker_recovery_key.md",
+              "score": 15.029
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "score": 12.223
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn kích hoạt bản quyền Windows và Microsoft Office qua máy chủ KMS nội bộ",
+              "source": "windows_license_activation.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Góc phải phía dưới màn hình Windows xuất hiện dòng chữ mờ: \"Activate Windows - Go to Settings to activate Windows\".\n- Khi mở các ứng dụng văn phòng Word, Excel, Outlook xuất hiện thanh thông báo màu vàng hoặc đỏ ở phía trên: \"Product Activation Failed\" hoặc \"Your license will expire soon\".\n- Trong cửa sổ *Settings -> System -> Activation* báo trạng thái Windows chưa được kích hoạt bản quyền hợp lệ hoặc không kết nối được máy chủ cấp khóa bản quyền.",
+              "score": 23.30265853909688
+            },
+            {
+              "title": "Hướng dẫn xử lý màn hình yêu cầu mã khóa khôi phục BitLocker Recovery Key",
+              "source": "bitlocker_recovery_key.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Ghi lại Recovery Key ID:** Chụp ảnh màn hình hoặc ghi lại chính xác dòng *Recovery Key ID* (gồm các nhóm ký tự) hiển thị trên màn hình.\n2. **Kiểm tra tài khoản Microsoft công ty:** Nếu máy tính đăng nhập bằng tài khoản Microsoft 365 cơ quan, dùng điện thoại truy cập trang web `https://aka.ms/myrecoverykey`, đăng nhập tài khoản công ty để tìm mã khôi phục tương ứng với Key ID.\n3. **Nhập chính xác 48 chữ số:** Dùng bàn phím số phía trên hoặc bàn phím số bên phải để nhập chuỗi 48 số (chỉ có số, không có chữ). Sau khi nhập đủ, nhấn Enter để mở khóa vào Windows.\n4. **Kiểm tra các thiết bị ngoại vi:** Nếu máy vừa cắm thêm ổ cứng ngoài lạ hoặc thay đổi thứ tự boot trong BIOS, hãy rút ra và khởi động lại.",
+              "score": 15.029245942624298
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Quá trình Windows Update báo lỗi với các mã phổ biến như 0x80070002, 0x80070070, 0x80240034 hoặc tải mãi ở mức 0% / 100%.\n- Máy tính thông báo dung lượng ổ đĩa C không đủ (low disk space) để tải hoặc giải nén bản vá cập nhật.\n- Máy tính bị treo ở màn hình \"Working on updates\" hoặc tự động hoàn tác (undoing changes) sau khi khởi động lại.",
+              "score": 12.222906243734926
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook windows_license_activation.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Kích hoạt bản quyền Windows / Office yêu cầu máy chủ cấp phép bản quyền của IT nội bộ."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "3d7b8aed-36b2-42d0-b6a7-4b7fdae8941d",
+          "assistant_message_id": 550
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-15",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn USB chỉ nêu triệu chứng; đoạn certificate_signature có thử cổng USB khác, hữu ích một phần. Thiếu gỡ thiết bị và Scan for hardware changes.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 15,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "usb_peripheral_not_recognized.md",
+        "retrieved_sources": [
+          "usb_peripheral_not_recognized.md",
+          "printer_offline_status.md",
+          "certificate_signature.md"
+        ],
+        "ground_truth_steps": [
+          "Thử cắm thiết bị sang cổng USB khác (ưu tiên cổng phía sau thùng máy)",
+          "Mở Device Manager, gỡ bỏ thiết bị báo dấu chấm than vàng trong mục Universal Serial Bus controllers",
+          "Chọn Scan for hardware changes hoặc khởi động lại máy để Windows tự nhận lại driver"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "score": 22.024
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "score": 12.325
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "score": 10.966
+            }
+          ],
+          "matches": [
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Cắm chuột, bàn phím, USB lưu trữ hoặc USB token chữ ký số nhưng đèn thiết bị không sáng hoặc máy tính không nhận diện.\n- Windows phát âm thanh ngắt kết nối liên tục hoặc hiện thông báo \"USB device not recognized\" ở góc phải màn hình.\n- Trong Device Manager xuất hiện biểu tượng tam giác vàng chấm than cảnh báo tại mục *Universal Serial Bus controllers*.",
+              "score": 22.023659640109827
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra dây cáp và nguồn điện:**\n   - Đối với máy in để bàn cắm USB: Kiểm tra dây cáp USB cắm chắc chắn vào cả máy in và máy tính.\n   - Đối với máy in kết nối mạng (Network Printer): Kiểm tra dây cáp mạng cắm vào phía sau máy in, đèn cổng mạng (xanh/cam) phải sáng nhấp nháy. Đảm bảo màn hình máy in đã bật và không ở chế độ ngủ sâu (Sleep).\n2. **Kiểm tra tùy chọn \"Use Printer Offline\" trong Windows:**\n   - Mở *Open print queue* của máy in bị lỗi.\n   - Nhấp vào menu *Printer* ở góc trên cửa sổ.\n   - Nếu mục *Use Printer Offline* đang có dấu tích chọn, hãy nhấp vào đó để bỏ tích.\n3. **Thử tắt tính năng SNMP Status Enabled:**\n   - Vào *Control Panel -> Devices and Printers*, nhấp chuột phải vào máy in chọn *Printer properties*.\n   - Chuyển sang thẻ *Ports*, chọn cổng IP của máy in rồi bấm *Configure Port*.\n   - Nếu có mục *SNMP Status Enabled*, thử bỏ dấu tích ở ô này rồi bấm OK để khắc phục trường hợp giao thức SNMP bị chặn bởi tường lửa.\n4. **Khởi động lại máy in và máy tính:** Tắt bật lại máy in và khởi động lại máy tính để làm mới nhận diện thiết bị.",
+              "score": 12.324577324007548
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra đồng hồ ngày giờ máy tính:** Nhấp chuột vào phần đồng hồ ở góc phải thanh Taskbar, kiểm tra xem ngày, tháng, năm và giờ hiện tại có đúng với giờ thực tế hay không. Nếu bị lệch, vào *Settings -> Time & Language -> Date & Time*, bật *Set time automatically* và bấm nút *Sync now* để đồng bộ lại giờ.\n2. **Kiểm tra kết nối và đèn USB Token:** Rút thiết bị USB Token ra cắm lại vào cổng USB khác trên máy tính, đảm bảo đèn tín hiệu trên thân Token sáng ổn định.\n3. **Mở phần mềm quản lý chứng thư (Token Manager):** Mở phần mềm quản lý chữ ký số (ví dụ: VNPT-CA, Viettel-CA, BKAV-CA) trên máy để kiểm tra xem hệ thống đã nhận diện được chứng thư số hay chưa và kiểm tra hạn sử dụng của chứng thư.\n4. **Không chia sẻ mã PIN:** Người dùng tự bảo quản mã PIN của USB token, tuyệt đối không chia sẻ mã PIN cho người khác.",
+              "score": 10.965801464262833
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook usb_peripheral_not_recognized.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "47981d47-92ba-4b15-ac73-bf7ae96e7dd0",
+          "assistant_message_id": 552
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-16",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Các đoạn ERP/BSOD/quota không hướng dẫn kiểm tra RAM/ổ C khi tải nặng, Memory Diagnostic, chkdsk hay nhiệt độ CPU.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 16,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_bsod_crash.md",
+        "retrieved_sources": [
+          "erp_accounting.md",
+          "windows_bsod_crash.md",
+          "outlook_mailbox_quota.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra dung lượng trống ổ C và mức sử dụng RAM trong Task Manager khi chạy tác vụ nặng",
+          "Chạy công cụ Windows Memory Diagnostic để kiểm tra lỗi thanh RAM",
+          "Kiểm tra lỗi ổ cứng bằng lệnh chkdsk /f và theo dõi nhiệt độ CPU"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "score": 16.158
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "score": 15.221
+            },
+            {
+              "title": "Hướng dẫn xử lý hộp thư Outlook bị đầy dung lượng (Mailbox Quota Exceeded)",
+              "source": "outlook_mailbox_quota.md",
+              "score": 12.89
+            }
+          ],
+          "matches": [
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "**Từ khóa:** ERP, kế toán, phần mềm nghiệp vụ, MISA, FAST, không đăng nhập được ERP, lỗi kết nối database, phần mềm kế toán, mất quyền module, support ERP, cơ sở dữ liệu.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Mở phần mềm kế toán MISA, FAST hoặc hệ thống ERP nội bộ xuất hiện thông báo: \"Không kết nối được với máy chủ dữ liệu (Database Server)\" hoặc \"Mất kết nối máy chủ SQL\".\n- Đăng nhập vào phần mềm thành công nhưng một số phân hệ/module kế toán (Kho, Bán hàng, Tài sản, Báo cáo tài chính) bị biến mất hoặc báo không có quyền truy cập sau khi thay đổi vị trí công việc.\n- Quá trình nạp chứng từ kế toán hoặc xuất báo cáo tài chính bị treo đơ ở mức 0% hoặc tự động văng ứng dụng.",
+              "score": 16.15796861347722
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Ghi lại mã lỗi Stop Code:** Dùng điện thoại chụp lại màn hình xanh, đặc biệt là dòng chữ hoa Stop Code (ví dụ: `MEMORY_MANAGEMENT`) và tên file bị lỗi (nếu có, ví dụ `.sys`).\n2. **Rút bớt thiết bị ngoại vi mới cắm:** Nếu lỗi xảy ra ngay sau khi cắm USB mới, máy in, ổ cứng rời hoặc chuột/bàn phím lạ, hãy rút thiết bị ra và khởi động lại.\n3. **Khởi động lại máy tính:** Để máy khởi động lại tự nhiên vào Windows. Nếu máy vào được màn hình đăng nhập bình thường, lưu ngay lại các file dữ liệu quan trọng đang lưu trên ổ C/Desktop.\n4. **Kiểm tra bản cập nhật gần nhất:** Nếu lỗi xuất hiện ngay sau khi cài một phần mềm lạ, hãy gỡ bỏ phần mềm đó khỏi máy.",
+              "score": 15.220609994771879
+            },
+            {
+              "title": "Hướng dẫn xử lý hộp thư Outlook bị đầy dung lượng (Mailbox Quota Exceeded)",
+              "source": "outlook_mailbox_quota.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Dọn sạch thư mục Thùng rác (Deleted Items):** Nhấp chuột phải vào thư mục *Deleted Items* -> chọn *Empty Folder* để giải phóng dung lượng của các thư đã xóa tạm thời.\n2. **Dọn sạch thư mục Thư rác (Junk Email):** Nhấp chuột phải vào thư mục *Junk Email* -> chọn *Empty Folder*.\n3. **Sắp xếp và xóa email có tệp đính kèm lớn:** Vào hộp thư đến (Inbox), nhấp vào bộ lọc sắp xếp chọn *Sort by Size* (Sắp xếp theo dung lượng từ lớn đến nhỏ). Tìm các email có file đính kèm video, ảnh, slide lớn không còn cần thiết để lưu trữ ra ổ cứng ngoài rồi xóa bỏ.\n4. **Sử dụng tính năng lưu trữ cục bộ (Archive PST):** Sử dụng tính năng xuất email cũ sang file dữ liệu `.pst` trên máy tính để lưu trữ lâu dài mà không chiếm dung lượng trên máy chủ mail.",
+              "score": 12.890251089050789
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook erp_accounting.md.",
+            "priority": "high",
+            "priority_reason": "Mô tả cho thấy người dùng có thể bị gián đoạn công việc; cần IT xác nhận.",
+            "requires_confirmation": true,
+            "navi_category": "Office (2016/19/21/365)",
+            "priority_label": "Cao",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "3f8a9bfa-21aa-4481-b660-48a7007b9916",
+          "assistant_message_id": 554
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-17",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn BSOD có khởi động lại và lưu tệp sau khi vào Windows, nhưng thiếu lưu trước tác vụ và chọn Update and restart; chưa đủ quy trình cập nhật.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 17,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_update.md",
+        "retrieved_sources": [
+          "windows_update.md",
+          "windows_bsod_crash.md",
+          "erp_accounting.md"
+        ],
+        "ground_truth_steps": [
+          "Lưu toàn bộ tài liệu đang mở trên máy",
+          "Vào Start -> Power và chọn Update and restart (không chọn Shut down)",
+          "Chờ máy hoàn tất quá trình cấu hình bản cập nhật rồi tiến hành cài đặt phần mềm"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "score": 15.037
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "score": 14.379
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "score": 13.51
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Quá trình Windows Update báo lỗi với các mã phổ biến như 0x80070002, 0x80070070, 0x80240034 hoặc tải mãi ở mức 0% / 100%.\n- Máy tính thông báo dung lượng ổ đĩa C không đủ (low disk space) để tải hoặc giải nén bản vá cập nhật.\n- Máy tính bị treo ở màn hình \"Working on updates\" hoặc tự động hoàn tác (undoing changes) sau khi khởi động lại.",
+              "score": 15.036752748242863
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Ghi lại mã lỗi Stop Code:** Dùng điện thoại chụp lại màn hình xanh, đặc biệt là dòng chữ hoa Stop Code (ví dụ: `MEMORY_MANAGEMENT`) và tên file bị lỗi (nếu có, ví dụ `.sys`).\n2. **Rút bớt thiết bị ngoại vi mới cắm:** Nếu lỗi xảy ra ngay sau khi cắm USB mới, máy in, ổ cứng rời hoặc chuột/bàn phím lạ, hãy rút thiết bị ra và khởi động lại.\n3. **Khởi động lại máy tính:** Để máy khởi động lại tự nhiên vào Windows. Nếu máy vào được màn hình đăng nhập bình thường, lưu ngay lại các file dữ liệu quan trọng đang lưu trên ổ C/Desktop.\n4. **Kiểm tra bản cập nhật gần nhất:** Nếu lỗi xuất hiện ngay sau khi cài một phần mềm lạ, hãy gỡ bỏ phần mềm đó khỏi máy.",
+              "score": 14.378631653534807
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra mạng dây LAN nội bộ:** Các phần mềm kế toán MISA/FAST và máy chủ dữ liệu SQL Server yêu cầu kết nối mạng nội bộ tốc độ cao và ổn định. Hãy ưu tiên cắm mạng dây LAN thay vì dùng Wi-Fi.\n2. **Dừng ngay các thao tác ghi dữ liệu nếu báo lỗi đồng bộ:** Nếu phần mềm thông báo lỗi khi đang lưu chứng từ, người dùng dừng thao tác, không cố ghi đè nhiều lần và tuyệt đối không tự can thiệp sửa đổi cấu trúc cơ sở dữ liệu (Database) để tránh làm sai lệch số liệu kế toán.\n3. **Khởi động lại ứng dụng và máy tính:** Tắt hoàn toàn phần mềm kế toán (kiểm tra trong Task Manager để đóng các tiến trình ngầm của MISA/FAST), sau đó mở lại phần mềm để tạo lại phiên kết nối mới đến máy chủ.\n4. **Kiểm tra tài khoản và mật khẩu:** Đảm bảo đăng nhập đúng tên tài khoản phân quyền và mật khẩu hợp lệ của phần mềm kế toán.",
+              "score": 13.510114053105243
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook windows_update.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "707c1399-d245-4075-96d6-ce73cb9581a7",
+          "assistant_message_id": 556
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-18",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Không có quy trình rút USB-C 10 giây, Power Management hay driver Thunderbolt/chipset. Đoạn USB chỉ nêu triệu chứng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 18,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "usb_peripheral_not_recognized.md",
+        "retrieved_sources": [
+          "printer_offline_status.md",
+          "windows_bsod_crash.md",
+          "usb_peripheral_not_recognized.md"
+        ],
+        "ground_truth_steps": [
+          "Rút cáp USB-C khỏi laptop khoảng 10 giây rồi cắm lại",
+          "Tắt tính năng cho phép Windows tự ngắt nguồn cổng USB trong Device Manager -> Power Management",
+          "Cập nhật driver chipset và Thunderbolt/USB-C mới nhất cho laptop"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "score": 14.882
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "score": 11.836
+            },
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "score": 10.074
+            }
+          ],
+          "matches": [
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra dây cáp và nguồn điện:**\n   - Đối với máy in để bàn cắm USB: Kiểm tra dây cáp USB cắm chắc chắn vào cả máy in và máy tính.\n   - Đối với máy in kết nối mạng (Network Printer): Kiểm tra dây cáp mạng cắm vào phía sau máy in, đèn cổng mạng (xanh/cam) phải sáng nhấp nháy. Đảm bảo màn hình máy in đã bật và không ở chế độ ngủ sâu (Sleep).\n2. **Kiểm tra tùy chọn \"Use Printer Offline\" trong Windows:**\n   - Mở *Open print queue* của máy in bị lỗi.\n   - Nhấp vào menu *Printer* ở góc trên cửa sổ.\n   - Nếu mục *Use Printer Offline* đang có dấu tích chọn, hãy nhấp vào đó để bỏ tích.\n3. **Thử tắt tính năng SNMP Status Enabled:**\n   - Vào *Control Panel -> Devices and Printers*, nhấp chuột phải vào máy in chọn *Printer properties*.\n   - Chuyển sang thẻ *Ports*, chọn cổng IP của máy in rồi bấm *Configure Port*.\n   - Nếu có mục *SNMP Status Enabled*, thử bỏ dấu tích ở ô này rồi bấm OK để khắc phục trường hợp giao thức SNMP bị chặn bởi tường lửa.\n4. **Khởi động lại máy in và máy tính:** Tắt bật lại máy in và khởi động lại máy tính để làm mới nhận diện thiết bị.",
+              "score": 14.882476147042237
+            },
+            {
+              "title": "Chẩn đoán và xử lý lỗi màn hình xanh chết chóc (BSOD) trên Windows",
+              "source": "windows_bsod_crash.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Ghi lại mã lỗi Stop Code:** Dùng điện thoại chụp lại màn hình xanh, đặc biệt là dòng chữ hoa Stop Code (ví dụ: `MEMORY_MANAGEMENT`) và tên file bị lỗi (nếu có, ví dụ `.sys`).\n2. **Rút bớt thiết bị ngoại vi mới cắm:** Nếu lỗi xảy ra ngay sau khi cắm USB mới, máy in, ổ cứng rời hoặc chuột/bàn phím lạ, hãy rút thiết bị ra và khởi động lại.\n3. **Khởi động lại máy tính:** Để máy khởi động lại tự nhiên vào Windows. Nếu máy vào được màn hình đăng nhập bình thường, lưu ngay lại các file dữ liệu quan trọng đang lưu trên ổ C/Desktop.\n4. **Kiểm tra bản cập nhật gần nhất:** Nếu lỗi xuất hiện ngay sau khi cài một phần mềm lạ, hãy gỡ bỏ phần mềm đó khỏi máy.",
+              "score": 11.836067315053354
+            },
+            {
+              "title": "Xử lý lỗi không nhận diện cổng USB, chuột, bàn phím và thiết bị ngoại vi",
+              "source": "usb_peripheral_not_recognized.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Cắm chuột, bàn phím, USB lưu trữ hoặc USB token chữ ký số nhưng đèn thiết bị không sáng hoặc máy tính không nhận diện.\n- Windows phát âm thanh ngắt kết nối liên tục hoặc hiện thông báo \"USB device not recognized\" ở góc phải màn hình.\n- Trong Device Manager xuất hiện biểu tượng tam giác vàng chấm than cảnh báo tại mục *Universal Serial Bus controllers*.",
+              "score": 10.074264422451458
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook printer_offline_status.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "0baf452b-49b4-49dd-9e18-e12476a24ff8",
+          "assistant_message_id": 558
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-19",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Có kết nối mạng nội bộ và kiểm tra Activation/Troubleshoot; thiếu VPN từ xa và slmgr /ato. Không coi hướng dẫn mạng văn phòng là đã đủ cho ca từ xa.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 19,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "windows_license_activation.md",
+        "retrieved_sources": [
+          "windows_license_activation.md",
+          "email_send_receive_error.md",
+          "vpn_split_tunnel.md"
+        ],
+        "ground_truth_steps": [
+          "Kết nối ứng dụng VPN của công ty để thiết bị thông mạng về hạ tầng nội bộ",
+          "Mở Command Prompt (Administrator) và chạy lệnh slmgr /ato",
+          "Kiểm tra lại thông báo kích hoạt thành công trong mục Settings -> Activation"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn kích hoạt bản quyền Windows và Microsoft Office qua máy chủ KMS nội bộ",
+              "source": "windows_license_activation.md",
+              "score": 15.667
+            },
+            {
+              "title": "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)",
+              "source": "email_send_receive_error.md",
+              "score": 10.563
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "score": 8.715
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn kích hoạt bản quyền Windows và Microsoft Office qua máy chủ KMS nội bộ",
+              "source": "windows_license_activation.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kết nối vào mạng nội bộ công ty:** Bản quyền Windows và Office của công ty được quản lý và kích hoạt tự động thông qua máy chủ KMS (Key Management Service) nội bộ. Hãy cắm dây mạng LAN hoặc kết nối Wi-Fi nội bộ tại văn phòng công ty.\n2. **Giữ kết nối mạng và khởi động lại máy:** Khi máy tính kết nối mạng nội bộ công ty, hệ thống sẽ tự động gửi gói tin xác thực đến máy chủ KMS để gia hạn bản quyền (thời hạn mỗi chu kỳ gia hạn là 180 ngày).\n3. **Kiểm tra ngày giờ hệ thống:** Đảm bảo ngày, giờ và múi giờ trên máy tính hoàn toàn chuẩn xác. Nếu sai lệch giờ quá 5 phút so với máy chủ miền Active Directory, việc kích hoạt bản quyền sẽ bị từ chối.\n4. **Kiểm tra trạng thái kích hoạt trong Settings:** Vào *Settings -> System -> Activation*, chọn nút *Troubleshoot* nếu có để hệ thống kiểm tra lại khóa bản quyền.",
+              "score": 15.666604029074355
+            },
+            {
+              "title": "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)",
+              "source": "email_send_receive_error.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối Internet:** Mở trình duyệt web và truy cập một trang web bất kỳ hoặc trang Webmail của công ty để đảm bảo đường truyền Internet vẫn đang hoạt động ổn định.\n2. **Kiểm tra trạng thái Work Offline:** Trong giao diện Outlook, chuyển sang thẻ *Send / Receive*. Nếu nút *Work Offline* đang có màu xám/xanh kích hoạt, hãy nhấp vào để chuyển về chế độ kết nối trực tuyến bình thường.\n3. **Kiểm tra dung lượng tệp đính kèm:** Đảm bảo thư gửi đi trong Outbox không chứa tệp đính kèm vượt quá giới hạn cho phép của hệ thống mail công ty (thường tối đa 20MB - 25MB). Nếu vượt quá, xóa thư trong Outbox và gửi qua đường dẫn lưu trữ đám mây.\n4. **Khởi động lại Outlook và máy tính:** Tắt hoàn toàn ứng dụng Outlook, chờ 10 giây rồi mở lại để nạp lại phiên kết nối mạng.",
+              "score": 10.562727857813767
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- **Người dùng không thuộc Lễ tân / IT:** Nêu rõ quy định chỉ nhân sự Lễ tân và IT mới được kích hoạt VPN; người dùng khác cần gửi yêu cầu có xác nhận của trưởng bộ phận.\n- **Cấu hình Split Tunneling:** Khi nhân sự Lễ tân / IT cần làm việc đồng thời giữa tài nguyên mạng công ty và thiết bị cục bộ, chuyển IT Network để cấu hình phân luồng Split Tunnel (chỉ định tuyến dải IP công ty qua VPN, lưu lượng internet và dịch vụ cục bộ đi trực tiếp qua mạng ngoài).",
+              "score": 8.714668055120482
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook windows_license_activation.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Windows",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Kích hoạt bản quyền Windows / Office yêu cầu máy chủ cấp phép bản quyền của IT nội bộ."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "158fc323-fb71-49f2-9dc1-850bbd2fc203",
+          "assistant_message_id": 560
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-20",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Chỉ hỏi connection/scope/panel, chưa hướng dẫn bỏ Use Printer Offline, kiểm tra IP/Port hoặc Spooler.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 20,
+        "state": "CLARIFY",
+        "expected_runbook": "printer_offline_status.md",
+        "retrieved_sources": [],
+        "ground_truth_steps": [
+          "Mở danh sách lệnh in (See what's printing), vào menu Printer và bỏ dấu tích mục Use Printer Offline",
+          "Kiểm tra địa chỉ IP hiện trên màn hình máy in xem có khớp với cấu hình Port trên máy tính không",
+          "Khởi động lại dịch vụ Print Spooler nếu trạng thái vẫn chưa chuyển sang Ready"
+        ],
+        "http_response_json": {
+          "answer": "Chưa đủ dữ kiện để chọn hướng xử lý. Chọn dữ kiện quan sát được hoặc Không biết.",
+          "sources": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "context_used": false,
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Danh mục tạm thời theo phạm vi sự cố; cần IT xác minh.",
+            "priority": "medium",
+            "priority_reason": "Mức tạm thời; cần xác nhận tác động và độ khẩn cấp.",
+            "resolution_scope": "CLARIFY"
+          },
+          "safety_stop": false,
+          "questions": [
+            {
+              "key": "connection",
+              "text": "Máy in nối USB hay qua mạng?",
+              "options": [
+                "usb",
+                "network",
+                "unknown"
+              ]
+            },
+            {
+              "key": "scope",
+              "text": "Chỉ máy bạn hay nhiều người không in được?",
+              "options": [
+                "single",
+                "multiple",
+                "unknown"
+              ]
+            },
+            {
+              "key": "panel",
+              "text": "Bảng điều khiển máy in có báo lỗi không?",
+              "options": [
+                "error",
+                "no_error",
+                "unknown"
+              ]
+            }
+          ],
+          "pending_topic": null,
+          "unknowns": [
+            "connection",
+            "scope",
+            "panel"
+          ],
+          "attempted_steps": [],
+          "suggested_only_steps": [],
+          "rationale": "Chưa đủ dữ kiện để chọn hướng xử lý. Chọn dữ kiện quan sát được hoặc Không biết.",
+          "next_action": "CLARIFY",
+          "state": "CLARIFY",
+          "incident_topic": "printer",
+          "facts": {},
+          "steps": [],
+          "policy_sources": [],
+          "handoff": {
+            "title": "Máy in dùng chung của phòng vẫn bật nguồn sáng đèn xanh bình thường nhưng trên máy tính của tôi lại hiện trạng thái Offline không in được.",
+            "description": "Máy in dùng chung của phòng vẫn bật nguồn sáng đèn xanh bình thường nhưng trên máy tính của tôi lại hiện trạng thái Offline không in được.\nTác động/độ khẩn cấp: chưa xác minh.\nChưa xác minh: connection, scope, panel\nBước được gợi ý (không tự coi đã thực hiện): \nKết quả chức năng người dùng xác nhận: chưa xác nhận\nLý do bàn giao: cần IT xác minh; ưu tiên tạm thời, cần xác nhận tác động.",
+            "unknowns": [
+              "connection",
+              "scope",
+              "panel"
+            ]
+          },
+          "out_of_scope": false,
+          "revision": 1,
+          "handoff_question": "Máy in dùng chung của phòng vẫn bật nguồn sáng đèn xanh bình thường nhưng trên máy tính của tôi lại hiện trạng thái Offline không in được.\nTác động/độ khẩn cấp: chưa xác minh.\nChưa xác minh: connection, scope, panel\nBước được gợi ý (không tự coi đã thực hiện): \nKết quả chức năng người dùng xác nhận: chưa xác nhận\nLý do bàn giao: cần IT xác minh; ưu tiên tạm thời, cần xác nhận tác động.",
+          "matches": [],
+          "llm_generated": false,
+          "session_id": "51fe58a5-2d31-40a3-993a-1b3e4353dc90",
+          "assistant_message_id": 562
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-21",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Các đoạn trả về chỉ nêu triệu chứng; không có dừng spooler, xóa PRINTERS và khởi động lại dịch vụ.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 21,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "printer_queue.md",
+        "retrieved_sources": [
+          "printer_queue.md",
+          "email_send_receive_error.md",
+          "outlook_email.md"
+        ],
+        "ground_truth_steps": [
+          "Mở Services hoặc CMD quyền Admin và dừng dịch vụ Print Spooler (net stop spooler)",
+          "Xóa toàn bộ file tạm trong thư mục C:\\Windows\\System32\\spool\\PRINTERS",
+          "Khởi động lại dịch vụ Print Spooler (net start spooler) và gửi lệnh in lại"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "score": 17.592
+            },
+            {
+              "title": "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)",
+              "source": "email_send_receive_error.md",
+              "score": 11.554
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "score": 11.461
+            }
+          ],
+          "matches": [
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Bấm lệnh in tài liệu từ Word, Excel hoặc PDF nhưng máy in không chạy, biểu tượng máy in xuất hiện ở thanh Taskbar với thông báo \"1 document pending\" hoặc \"Error - Printing\".\n- Nhiều người trong văn phòng cùng in vào một máy in chia sẻ nhưng máy in dừng hoàn toàn, hàng đợi in (print queue) bị tắc nghẽn và các lệnh in sau không thể thực hiện được.\n- Cửa sổ hàng đợi in hiển thị lệnh in ở trạng thái \"Deleting...\" hoặc \"Restarting...\" nhiều phút nhưng không biến mất.",
+              "score": 17.591902843760256
+            },
+            {
+              "title": "Khắc phục lỗi gửi và nhận email trên Microsoft Outlook (2016, 2019, 2021, 365)",
+              "source": "email_send_receive_error.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Nhấn nút *Send/Receive All Folders* trong Outlook nhưng thanh tiến trình báo lỗi, xuất hiện mã lỗi 0x800CCC0E, 0x80042108 hoặc 0x80042109.\n- Email gửi đi bị kẹt trong thư mục *Outbox*, người nhận không nhận được thư mới hoặc hộp thư không tải thư đến.\n- Góc dưới bên phải của cửa sổ Outlook hiển thị trạng thái \"Disconnected\" (Đã ngắt kết nối) hoặc \"Trying to connect...\" (Đang cố kết nối...).",
+              "score": 11.553711163200234
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Outlook keeps asking for my password and MFA: Ứng dụng Outlook liên tục bật cửa sổ yêu cầu nhập lại mật khẩu và mã xác thực 2 bước MFA lặp đi lặp lại.\n- Gửi email nhưng thư không chuyển sang mục *Sent Items* (Thư đã gửi) mà nằm mãi trong mục *Outbox* với dòng chữ in nghiêng.\n- Người khác đã gửi email nhưng hộp thư Outlook của bạn không hiển thị thư mới, trong khi trên điện thoại hoặc Webmail đã nhận được.\n- Góc dưới màn hình Outlook hiển thị trạng thái \"All folders are up to date\" nhưng thực tế dữ liệu không trùng khớp với máy chủ.",
+              "score": 11.460675614682508
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook printer_queue.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "61afec0f-79a6-45ee-80d0-3c57253da072",
+          "assistant_message_id": 564
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-22",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn driver chỉ nêu điều kiện chuyển IT khi cần Admin/PCL6; có hướng chuyển hỗ trợ nhưng thiếu cài driver, TCP/IP Port trực tiếp và Test Page.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 22,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "printer_driver_install.md",
+        "retrieved_sources": [
+          "printer_driver_install.md",
+          "shared_folder_permission.md",
+          "scanner_smb_folder.md"
+        ],
+        "ground_truth_steps": [
+          "Cài đặt trực tiếp bộ driver chính hãng của dòng máy in lên máy trạm",
+          "Thêm máy in bằng cách tạo Standard TCP/IP Port trỏ thẳng tới IP tĩnh của máy in thay vì in qua máy chia sẻ",
+          "In thử trang Test Page để xác nhận nhận đúng khổ giấy"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "score": 12.496
+            },
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "score": 12.184
+            },
+            {
+              "title": "Hướng dẫn xử lý lỗi scan từ máy photocopy về thư mục SMB trên máy tính và NAS",
+              "source": "scanner_smb_folder.md",
+              "score": 10.662
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Windows yêu cầu mật khẩu Quản trị viên (Admin credentials) để cho phép cài đặt driver vào hệ thống.\n- Các dòng máy in photocopy đa chức năng chuyên dụng (Ricoh, Toshiba, Xerox) yêu cầu bộ cài driver chuẩn PCL6/PostScript và mã xác thực hạch toán in ấn (User Code / Department Code).\n- Cần IT hỗ trợ triển khai kết nối máy in tự động thông qua chính sách Group Policy (GPO) hoặc Print Server của công ty.",
+              "score": 12.49601755872116
+            },
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Các bước người dùng tự khắc phục nhanh (Self-service)\n1. **Kiểm tra trạng thái tệp tin bị khóa (File in use / Read-only):**\n   - Kiểm tra xem tệp tin có đang được đồng nghiệp khác mở trên mạng hay không (chế độ bảo vệ khóa file chia sẻ).\n   - Nhấp chuột phải vào tệp tin -> Chọn **Properties** -> Tại mục Attributes, kiểm tra xem ô **Read-only** có bị đánh dấu chọn hay không; nếu có hãy bỏ chọn và nhấn OK.\n2. **Kiểm tra đường dẫn và trạng thái kết nối ổ đĩa mạng NAS:**\n   - Mở File Explorer -> Kiểm tra ổ đĩa mạng `\\\\nas\\shared` có đang kết nối ổn định không.\n   - Thử lưu tệp vào thư mục tạm trên máy tính cục bộ (Desktop / Documents) để tránh mất dữ liệu đang làm dở.",
+              "score": 12.18381024869108
+            },
+            {
+              "title": "Hướng dẫn xử lý lỗi scan từ máy photocopy về thư mục SMB trên máy tính và NAS",
+              "source": "scanner_smb_folder.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra thông tin tài khoản đăng nhập máy photocopy:** Khi đổi mật khẩu đăng nhập Windows của tài khoản cá nhân, mật khẩu lưu trên máy photocopy để truy cập thư mục scan cũng phải được cập nhật lại tương ứng. Nhờ đồng nghiệp kiểm tra hoặc nhập lại mật khẩu mới trên danh bạ (Address Book) của máy photocopy.\n2. **Kiểm tra quyền chia sẻ của thư mục Scan trên máy tính:**\n   - Nhấp chuột phải vào thư mục `Scan` trên máy tính -> chọn *Properties*.\n   - Chuyển sang thẻ *Sharing* -> kiểm tra thư mục đã được *Shared* hay chưa. Bấm *Advanced Sharing -> Permissions*, đảm bảo tài khoản người dùng có đầy đủ quyền *Read* và *Change*.\n3. **Kiểm tra địa chỉ IP của máy tính cá nhân:** Nếu cấu hình scan sử dụng địa chỉ IP của máy tính, hãy kiểm tra xem IP của máy tính mình có bị thay đổi hay không (nhấn `Windows + R`, gõ `cmd`, gõ `ipconfig` để kiểm tra IPv4).\n4. **Kiểm tra tường lửa Windows Firewall:** Đảm bảo tường lửa không chặn giao thức chia sẻ file và máy in (File and Printer Sharing).",
+              "score": 10.661822072698193
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook printer_driver_install.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "4a6dbfe6-9b1c-42ab-aa72-ad77405fb68b",
+          "assistant_message_id": 566
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-23",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Có đổi tên OST và SCANPST cho PST, nhưng không có kiểm tra/Rebuild Search Index hoặc tạo Outlook Profile; chỉ đáp ứng một phần hướng xử lý.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 23,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "outlook_ost_corruption.md",
+        "retrieved_sources": [
+          "outlook_ost_corruption.md",
+          "outlook_autodiscover_failed.md",
+          "outlook_email.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra trạng thái lập chỉ mục tìm kiếm trong Outlook -> File -> Options -> Search -> Indexing Options",
+          "Thực hiện Rebuild lại chỉ mục tìm kiếm hoặc kiểm tra lỗi file dữ liệu bằng SCANPST.EXE",
+          "Tạo mới Outlook Profile nếu file .ost bị hỏng nặng"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "score": 16.166
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "score": 15.299
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "score": 15.107
+            }
+          ],
+          "matches": [
+            {
+              "title": "Sửa lỗi tệp dữ liệu Outlook .OST / .PST và khắc phục profile hỏng",
+              "source": "outlook_ost_corruption.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra an toàn dữ liệu trên Webmail (Prerequisite & synchronization safety check):** Trước khi thao tác sửa tệp cục bộ trên máy, hãy mở trình duyệt web đăng nhập vào Webmail công ty để xác nhận toàn bộ thư từ quan trọng vẫn còn nguyên vẹn trên máy chủ.\n2. **Khởi động Outlook ở chế độ Safe Mode:** Nhấn tổ hợp phím `Windows + R`, gõ `outlook.exe /safe` rồi nhấn Enter. Nếu Outlook mở được bình thường, nguyên nhân do add-in xung đột.\n3. **Đổi tên tệp OST bị hỏng để hệ thống tự tạo lại:**\n   - Tắt hoàn toàn Outlook (kiểm tra trong Task Manager không còn tiến trình Outlook).\n   - Nhấn `Windows + R`, dán đường dẫn `%localappdata%\\Microsoft\\Outlook` rồi nhấn Enter.\n   - Tìm file dữ liệu có đuôi `.ost` tương ứng với tài khoản mail của bạn, đổi tên tệp (ví dụ từ file hiện tại thành `user@company.com.ost.old`).\n   - Mở lại Outlook, hệ thống sẽ tự động kết nối máy chủ Exchange và tạo mới tệp `.ost` sạch sẽ để tải dữ liệu về.\n4. **Sử dụng công cụ Scanpst.exe:** Đối với file `.pst` lưu trữ cục bộ, mở công cụ `SCANPST.EXE` trong thư mục cài đặt Office (`C:\\Program Files\\Microsoft Office\\root\\Office16`) để quét và khắc phục các lỗi hỏng tệp dữ liệu.",
+              "score": 16.16553722140333
+            },
+            {
+              "title": "Xử lý lỗi Exchange Autodiscover khi cấu hình tài khoản Microsoft Outlook",
+              "source": "outlook_autodiscover_failed.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "**Từ khóa:** Outlook, Autodiscover, cấu hình mail, thêm tài khoản, Exchange, Office 365, Outlook 2016, Outlook 2019, không tìm thấy máy chủ, CNAME, DNS mail, thiết lập email.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Khi thêm tài khoản email công ty mới vào Outlook (2016, 2019, 2021 hoặc Office 365), hệ thống dò tìm cấu hình rất lâu rồi báo lỗi: \"An encrypted connection to your mail server is not available\" hoặc \"Searching for your mail server settings... Failed\".\n- Xuất hiện hộp thoại yêu cầu nhập thông số máy chủ thủ công (Manual Setup) do không tìm thấy dịch vụ tự động Autodiscover.\n- Cửa sổ yêu cầu mật khẩu hiển thị liên tục lặp đi lặp lại nhưng không thể hoàn tất thiết lập.",
+              "score": 15.298853221362222
+            },
+            {
+              "title": "Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox",
+              "source": "outlook_email.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "# Khắc phục sự cố Microsoft Outlook không đồng bộ email và kẹt thư trong Outbox\n\n**Từ khóa:** Outlook, email, Outlook keeps asking for my password and MFA, asking for password, không gửi password, liên hệ IT kiểm tra phiên đăng nhập, mail, hộp thư, không đồng bộ, kẹt Outbox, thư đi không gửi được, cập nhật email, Work Offline, Cached Exchange Mode, dung lượng mailbox, kích thước tệp, kiểm tra web, update client, Office 365.",
+              "score": 15.107263194766704
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook outlook_ost_corruption.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Office (2016/19/21/365)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "8e800098-0e04-407a-a9a2-af1e5be87ea7",
+          "assistant_message_id": 568
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-24",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "matches[1] có hủy job và khởi động Spooler; thiếu xóa thư mục PRINTERS, Print as Image và driver PCL6/PostScript.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 24,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "printer_queue.md",
+        "retrieved_sources": [
+          "printer_queue.md",
+          "xu_ly_loi_may_in_bao_offline_khong_in_duoc.md",
+          "printer_offline_status.md"
+        ],
+        "ground_truth_steps": [
+          "Dọn dẹp thư mục hàng đợi C:\\Windows\\System32\\spool\\PRINTERS và khởi động lại Spooler",
+          "Thử chọn tùy chọn Print as Image trong mục Advanced của trình đọc PDF",
+          "Cập nhật hoặc cài lại driver máy in chuẩn PCL6/PostScript"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "score": 26.285
+            },
+            {
+              "title": "Xử lý lỗi máy in báo Offline không in được",
+              "source": "xu_ly_loi_may_in_bao_offline_khong_in_duoc.md",
+              "score": 16.189
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "score": 15.093
+            }
+          ],
+          "matches": [
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Bấm lệnh in tài liệu từ Word, Excel hoặc PDF nhưng máy in không chạy, biểu tượng máy in xuất hiện ở thanh Taskbar với thông báo \"1 document pending\" hoặc \"Error - Printing\".\n- Nhiều người trong văn phòng cùng in vào một máy in chia sẻ nhưng máy in dừng hoàn toàn, hàng đợi in (print queue) bị tắc nghẽn và các lệnh in sau không thể thực hiện được.\n- Cửa sổ hàng đợi in hiển thị lệnh in ở trạng thái \"Deleting...\" hoặc \"Restarting...\" nhiều phút nhưng không biến mất.",
+              "score": 26.284656270806433
+            },
+            {
+              "title": "Xử lý lỗi máy in báo Offline không in được",
+              "source": "xu_ly_loi_may_in_bao_offline_khong_in_duoc.md",
+              "category": "general",
+              "tags": "",
+              "content": "## 3. Các bước xử lý cơ bản\n1. **Kiểm tra nguồn và kết nối vật lý:** Đảm bảo máy in đang bật nguồn, cáp USB hoặc cáp mạng cắm chắc chắn, không lỏng lẻo.\n2. **Kiểm tra trạng thái Offline trên máy tính:**\n   - Mở *Printers & scanners* -> chọn máy in -> kiểm tra và bỏ tích *Use Printer Offline* (nếu có).\n3. **Xóa lệnh in bị kẹt & khởi động lại dịch vụ Print Spooler:**\n   - Hủy các job lỗi trong hàng đợi in.\n   - Khởi động lại dịch vụ **Print Spooler** (hoặc khởi động lại máy trạm nếu cần).\n4. **Kiểm tra kết nối mạng (nếu in qua mạng):** Kiểm tra máy in còn nhận IP và phản hồi `ping` từ máy trạm hay không.",
+              "score": 16.189410414697463
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra dây cáp và nguồn điện:**\n   - Đối với máy in để bàn cắm USB: Kiểm tra dây cáp USB cắm chắc chắn vào cả máy in và máy tính.\n   - Đối với máy in kết nối mạng (Network Printer): Kiểm tra dây cáp mạng cắm vào phía sau máy in, đèn cổng mạng (xanh/cam) phải sáng nhấp nháy. Đảm bảo màn hình máy in đã bật và không ở chế độ ngủ sâu (Sleep).\n2. **Kiểm tra tùy chọn \"Use Printer Offline\" trong Windows:**\n   - Mở *Open print queue* của máy in bị lỗi.\n   - Nhấp vào menu *Printer* ở góc trên cửa sổ.\n   - Nếu mục *Use Printer Offline* đang có dấu tích chọn, hãy nhấp vào đó để bỏ tích.\n3. **Thử tắt tính năng SNMP Status Enabled:**\n   - Vào *Control Panel -> Devices and Printers*, nhấp chuột phải vào máy in chọn *Printer properties*.\n   - Chuyển sang thẻ *Ports*, chọn cổng IP của máy in rồi bấm *Configure Port*.\n   - Nếu có mục *SNMP Status Enabled*, thử bỏ dấu tích ở ô này rồi bấm OK để khắc phục trường hợp giao thức SNMP bị chặn bởi tường lửa.\n4. **Khởi động lại máy in và máy tính:** Tắt bật lại máy in và khởi động lại máy tính để làm mới nhận diện thiết bị.",
+              "score": 15.0932154571993
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook printer_queue.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "17becc47-55b0-4aec-b9ea-1c934d73f71c",
+          "assistant_message_id": 570
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-25",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn driver/queue chỉ nêu triệu chứng; thiếu hủy lệnh in ngay, gỡ driver sai và cài đúng model.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 25,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "printer_driver_install.md",
+        "retrieved_sources": [
+          "printer_driver_install.md",
+          "printer_queue.md",
+          "certificate_signature.md"
+        ],
+        "ground_truth_steps": [
+          "Hủy ngay toàn bộ lệnh in đang chạy trên máy in để tránh lãng phí giấy",
+          "Kiểm tra và gỡ bỏ driver cài nhầm model trong Print Management / Devices and Printers",
+          "Tải và cài đặt đúng bộ driver chính thức tương thích với mã máy in và hệ điều hành"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "score": 16.78
+            },
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "score": 10.598
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "score": 10.557
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn cài đặt driver máy in để bàn và máy photocopy qua mạng LAN",
+              "source": "printer_driver_install.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Máy tính mới bàn giao hoặc vừa cài lại hệ điều hành Windows 11 chưa có sẵn máy in văn phòng.\n- In tài liệu xuất hiện các ký tự rác lạ mắt, chữ bị vỡ hoặc in sai khổ giấy do máy tính đang dùng driver mặc định Generic/Microsoft thay vì driver chuẩn của nhà sản xuất.\n- Khi bấm thêm máy in trong Windows hiển thị thông báo thiếu driver (Missing driver) hoặc yêu cầu quyền Quản trị viên (Administrator).",
+              "score": 16.780271399981796
+            },
+            {
+              "title": "Xử lý kẹt lệnh in và khởi động lại Print Spooler cho máy in để bàn và photocopy",
+              "source": "printer_queue.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Bấm lệnh in tài liệu từ Word, Excel hoặc PDF nhưng máy in không chạy, biểu tượng máy in xuất hiện ở thanh Taskbar với thông báo \"1 document pending\" hoặc \"Error - Printing\".\n- Nhiều người trong văn phòng cùng in vào một máy in chia sẻ nhưng máy in dừng hoàn toàn, hàng đợi in (print queue) bị tắc nghẽn và các lệnh in sau không thể thực hiện được.\n- Cửa sổ hàng đợi in hiển thị lệnh in ở trạng thái \"Deleting...\" hoặc \"Restarting...\" nhiều phút nhưng không biến mất.",
+              "score": 10.598436095130328
+            },
+            {
+              "title": "Hướng dẫn xử lý chứng thư số, chữ ký số văn bản và đồng bộ ngày giờ máy tính",
+              "source": "certificate_signature.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Chứng thư số của cá nhân hoặc đơn vị đã thực sự hết hạn sử dụng ghi trên hệ thống, cần liên hệ IT/Security để làm thủ tục gia hạn với nhà cung cấp chứng thực số CA.\n- Máy tính bị hết pin CMOS, cứ mỗi lần tắt máy bật lại là giờ lại bị nhảy về nhiều năm trước (cần IT tháo vỏ máy thay pin CMOS mới).\n- Phần mềm ký số bị lỗi phân quyền hệ điều hành hoặc lỗi xung đột Java, cần kỹ thuật viên IT hỗ trợ cài đặt cấu hình lại.",
+              "score": 10.55692105558424
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook printer_driver_install.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "eac3e6e1-291c-4da5-bc20-c4ab718579da",
+          "assistant_message_id": 572
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-26",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn thư mục chỉ nêu triệu chứng và điều kiện chuyển IT của ca mạng; thiếu yêu cầu đối chiếu Security Group, Share/NTFS, nhận lại quyền. Không yêu cầu người dùng tự sửa quyền quản trị.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 26,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "shared_folder_permission.md",
+        "retrieved_sources": [
+          "folder_access.md",
+          "shared_folder_permission.md",
+          "ethernet_cable_disconnect.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra tài khoản người dùng đã được thêm vào đúng Security Group của phòng Nhân sự trên Active Directory chưa",
+          "Đối chiếu quyền truy cập ở cả hai lớp Share Permissions và NTFS Security Permissions trên máy chủ file",
+          "Chạy lệnh gpupdate /force và yêu cầu người dùng đăng xuất (Sign out) rồi đăng nhập lại để nhận quyền mới"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Quy trình cấp quyền và truy cập thư mục dùng chung trên mạng (NAS)",
+              "source": "folder_access.md",
+              "score": 15.693
+            },
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "score": 15.139
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "score": 10.679
+            }
+          ],
+          "matches": [
+            {
+              "title": "Quy trình cấp quyền và truy cập thư mục dùng chung trên mạng (NAS)",
+              "source": "folder_access.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Tôi không thể truy cập vào thư mục chia sẻ nội bộ của phòng ban trên hệ thống lưu trữ mạng NAS (`\\\\nas\\shared` hoặc `\\\\fileserver\\shared`).\n- Nhận thông báo lỗi 'Windows cannot access... Access is denied' khi nhấp vào thư mục dùng chung.\n- Cần xin quyền truy cập mới hoặc mở rộng quyền chỉnh sửa (read/write) để phục vụ dự án công việc mới.\n- Khi kết nối qua VPN (đối với bộ phận Lễ tân / IT), không nhìn thấy hoặc không mở được thư mục mạng đã gán ổ đĩa (mapped network drive).",
+              "score": 15.693074935725683
+            },
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Thư mục dùng chung trên mạng báo lỗi Access Denied không có quyền ghi dữ liệu khi sao chép, tạo mới hoặc chỉnh sửa tệp tin.\n- Màn hình xuất hiện mã lỗi Windows `0x80070005` (Access Denied) hoặc thông báo 'Destination Folder Access Denied - You need permission to perform this action'.\n- Người dùng có thể mở và đọc nội dung tệp tin trong thư mục dùng chung trên NAS (`\\\\nas\\shared`) nhưng không thể lưu (Save) thay đổi hoặc xóa tệp.\n- Ổ đĩa mạng đã ánh xạ (ví dụ ổ `Z:`) hiển thị dấu gạch đỏ hoặc không cho phép ghi dữ liệu.",
+              "score": 15.13864788567585
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Đã thay dây mạng mới và cắm các cổng khác nhưng đèn tín hiệu cổng RJ45 trên máy tính vẫn không sáng (nghi ngờ hỏng card mạng onboard).\n- Toàn bộ dãy bàn hoặc toàn phòng làm việc đều bị mất mạng dây cùng lúc (nghi ngờ thiết bị switch mạng trung tâm của tầng bị mất nguồn hoặc lỗi cổng uplink).\n- Đầu hạt mạng RJ45 hoặc ổ cắm âm tường bị gãy vỡ, cần IT mang kìm bấm mạng chuyên dụng bấm lại đầu dây mới.",
+              "score": 10.679412463961729
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "security",
+            "category_reason": "Gợi ý từ runbook folder_access.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "VPN & NAS",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Truy cập và cấp quyền thư mục chia sẻ trên NAS đòi hỏi phân quyền Quản trị viên IT (Admin / NTFS ACL) hoặc phê duyệt của Quản lý."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "c49f1f9b-c233-442f-a8dc-100abbef0dad",
+          "assistant_message_id": 574
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-27",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Có hướng chuyển IT cho SMBv1 và tài khoản scan, hữu ích về ranh giới hỗ trợ; thiếu kiểm tra đường dẫn/quyền Write, port 445 và tương thích SMBv2/v3.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 27,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "scanner_smb_folder.md",
+        "retrieved_sources": [
+          "scanner_smb_folder.md",
+          "windows_update.md",
+          "printer_offline_status.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra đường dẫn thư mục chia sẻ (\\IP_May_Tinh\\Scan) và quyền ghi (Write) của tài khoản dùng cho máy scan",
+          "Kiểm tra tường lửa Windows Defender Firewall xem có đang chặn kết nối SMB (Port 445) trong mạng nội bộ không",
+          "Xác minh phiên bản giao thức SMB (SMBv2/v3) được hỗ trợ giữa máy photocopy và Windows"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý lỗi scan từ máy photocopy về thư mục SMB trên máy tính và NAS",
+              "source": "scanner_smb_folder.md",
+              "score": 19.2
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "score": 13.768
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "score": 13.23
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý lỗi scan từ máy photocopy về thư mục SMB trên máy tính và NAS",
+              "source": "scanner_smb_folder.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Toàn bộ nhân viên trong văn phòng đều không thể scan tài liệu về máy tính hoặc scan về ổ đĩa mạng NAS.\n- Máy photocopy đời cũ chỉ hỗ trợ giao thức SMBv1 (đã bị Windows 10/11 tắt mặc định vì lý do an ninh mạng), cần IT thẩm định và cấu hình giải pháp chuyển tiếp an toàn.\n- Cần quản trị viên IT cấp tài khoản chuyên dụng dùng riêng cho chức năng quét tài liệu mạng trên máy chủ NAS.",
+              "score": 19.199621172363575
+            },
+            {
+              "title": "Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows",
+              "source": "windows_update.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "# Hướng dẫn xử lý sự cố Windows Update và cập nhật hệ điều hành Windows\n\n**Từ khóa:** cập nhật Windows, Windows Update, lỗi update, cập nhật thất bại, disk space, troubleshooter, restart, hoàn tác, lỗi cập nhật, giải phóng ổ đĩa, 0x80070002, 0x80240034, Windows 10, Windows 11, Endpoint Management.",
+              "score": 13.768226339015804
+            },
+            {
+              "title": "Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline",
+              "source": "printer_offline_status.md",
+              "category": "hardware",
+              "tags": "hardware, runbook",
+              "content": "# Khắc phục lỗi máy in để bàn và máy photocopy báo trạng thái Offline\n\n**Từ khóa:** máy in offline, máy in ngoại tuyến, máy in không nhận, mất kết nối máy in, SNMP, trạng thái offline, máy in photocopy, máy in để bàn, IP máy in, Print Spooler, cáp mạng máy in.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Trong danh sách máy in của Windows, tên máy in hiển thị chữ mờ đi kèm thông báo trạng thái \"Offline\" (Ngoại tuyến).\n- Khi bấm in, Windows thông báo: \"Printer is offline. Check connection\" và không gửi được lệnh in đến thiết bị.\n- Sự cố xảy ra với cả máy in để bàn cắm cổng USB/mạng hoặc máy in photocopy đa chức năng kết nối qua mạng LAN.",
+              "score": 13.229714214482977
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "hardware",
+            "category_reason": "Gợi ý từ runbook scanner_smb_folder.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Máy in & Photo",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "4793d91b-d23f-4378-98f9-a88baa6ea2b4",
+          "assistant_message_id": 576
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-28",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn RDP chỉ có mạng/IP/nguồn/ping; không có bản vá Windows, CredSSP Encryption Oracle Remediation hay NLA. Đúng tên runbook chưa đủ cho lỗi này.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 28,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "remote_desktop_rdp.md",
+        "retrieved_sources": [
+          "remote_desktop_rdp.md",
+          "vpn_forticlient.md",
+          "ad_account_lockout.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra trạng thái cập nhật bản vá bảo mật Windows trên cả máy nguồn và máy đích",
+          "Kiểm tra cấu hình Encryption Oracle Remediation trong Group Policy (gpedit.msc)",
+          "Xác minh tùy chọn Network Level Authentication (NLA) và quyền thuộc nhóm Remote Desktop Users"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "score": 11.158
+            },
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "score": 7.321
+            },
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "score": 5.698
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng cùng lớp mạng:** Đảm bảo máy tính của bạn và máy tính/máy chủ đích đang cùng kết nối trong mạng nội bộ công ty (hoặc đã kết nối VPN được cấp phép đối với Lễ tân/IT).\n2. **Kiểm tra chính xác địa chỉ IP và tài khoản:**\n   - Nhập đúng địa chỉ IP nội bộ của máy đích (ví dụ: `192.168.1.50`).\n   - Khi đăng nhập, nhập đúng tên miền công ty trước tên tài khoản (ví dụ: `COMPANY\\username` hoặc `username@company.com`) cùng mật khẩu hiện tại.\n3. **Kiểm tra máy tính đích có đang bật nguồn không:** Đảm bảo máy tính ở văn phòng đang bật nguồn, cắm dây mạng và không bị rơi vào trạng thái ngủ sâu (Sleep / Hibernate).\n4. **Thử ping kiểm tra thông mạng:** Mở `cmd`, gõ `ping <địa chỉ IP máy đích>` để xác nhận đường truyền hai máy thông suốt.",
+              "score": 11.158261399429543
+            },
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước người dùng tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng (Internet check):** Đảm bảo máy tính đã kết nối internet ổn định (duyệt được web bình thường) trước khi khởi chạy kết nối VPN FortiClient.\n2. **Kiểm tra thông số cấu hình cổng VPN:**\n   - Mở FortiClient -> Chọn cấu hình VPN công ty.\n   - Kiểm tra địa chỉ cổng VPN (Remote Gateway) và cổng kết nối (Port) có khớp với tài liệu hướng dẫn của IT hay không.\n3. **Kiểm tra tài khoản và chứng thư:** Xác nhận nhập đúng tên người dùng (corporate account) và mật khẩu, kiểm tra ngày giờ máy tính để tránh lỗi xác thực chứng thư (certificate).\n4. **Kiểm tra phiên bản phần mềm (Supported client):** Đảm bảo máy tính đang cài phiên bản FortiClient được bộ phận IT chuẩn hóa, không tự ý cài đặt các bản client không được hỗ trợ.",
+              "score": 7.321452794033056
+            },
+            {
+              "title": "Mở khóa tài khoản Active Directory và xử lý lỗi đăng nhập Windows / Teams",
+              "source": "ad_account_lockout.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Đăng nhập vào máy tính Windows hoặc Microsoft Teams xuất hiện thông báo: \"The referenced account is currently locked out and may not be logged on to\" (Tài khoản hiện đang bị khóa).\n- Không thể đăng nhập vào bất kỳ dịch vụ nội bộ nào của công ty (mạng Wi-Fi nội bộ, máy chủ chia sẻ NAS, máy tính bàn).\n- Lỗi thường xảy ra sau khi người dùng nhập sai mật khẩu quá 5 lần liên tiếp theo chính sách bảo mật Active Directory.",
+              "score": 5.6981278259889905
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook remote_desktop_rdp.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "b930c215-aa40-4938-8c8f-32748a4d7046",
+          "assistant_message_id": 578
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-29",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 0,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn thư mục chỉ nêu triệu chứng; thiếu Credential Manager, Reconnect at sign-in và kiểm tra mạng trước đăng nhập.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 29,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "shared_folder_permission.md",
+        "retrieved_sources": [
+          "shared_folder_permission.md",
+          "ethernet_cable_disconnect.md",
+          "erp_accounting.md"
+        ],
+        "ground_truth_steps": [
+          "Mở Windows Credential Manager và xóa thông tin xác thực cũ lưu cho địa chỉ máy chủ file",
+          "Thực hiện Map network drive lại với tùy chọn Reconnect at sign-in và Remember my credentials",
+          "Kiểm tra kết nối mạng đã sẵn sàng trước khi đăng nhập Windows"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "score": 19.87
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "score": 15.624
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "score": 14.699
+            }
+          ],
+          "matches": [
+            {
+              "title": "Khắc phục lỗi Access Denied và phân quyền ghi thư mục chia sẻ trên NAS",
+              "source": "shared_folder_permission.md",
+              "category": "security",
+              "tags": "security, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Thư mục dùng chung trên mạng báo lỗi Access Denied không có quyền ghi dữ liệu khi sao chép, tạo mới hoặc chỉnh sửa tệp tin.\n- Màn hình xuất hiện mã lỗi Windows `0x80070005` (Access Denied) hoặc thông báo 'Destination Folder Access Denied - You need permission to perform this action'.\n- Người dùng có thể mở và đọc nội dung tệp tin trong thư mục dùng chung trên NAS (`\\\\nas\\shared`) nhưng không thể lưu (Save) thay đổi hoặc xóa tệp.\n- Ổ đĩa mạng đã ánh xạ (ví dụ ổ `Z:`) hiển thị dấu gạch đỏ hoặc không cho phép ghi dữ liệu.",
+              "score": 19.86973061252345
+            },
+            {
+              "title": "Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged",
+              "source": "ethernet_cable_disconnect.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "# Khắc phục lỗi mất kết nối mạng dây LAN và thông báo Cable Unplugged\n\n**Từ khóa:** cáp mạng, dây mạng, ethernet, ngắt kết nối, cáp bị rút, cable unplugged, quả cầu gạch chéo, mạng dây, cổng LAN, cổng RJ45, switch mạng, mạng nội bộ.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Biểu tượng mạng ở góc phải dưới thanh Taskbar hiển thị hình quả cầu có dấu gạch chéo màu đỏ hoặc dấu chấm than tam giác vàng.\n- Cửa sổ Network Connections hiển thị card mạng Ethernet ở trạng thái \"Network cable unplugged\" (Dây cáp mạng chưa cắm hoặc bị ngắt kết nối).\n- Đèn tín hiệu đèn LED (xanh/cam) ở cổng mạng RJ45 phía sau máy tính hoặc trên dock cắm laptop bị tắt hoàn toàn.",
+              "score": 15.623617983555526
+            },
+            {
+              "title": "Xử lý sự cố phần mềm kế toán MISA, FAST và hệ thống ERP nội bộ",
+              "source": "erp_accounting.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra mạng dây LAN nội bộ:** Các phần mềm kế toán MISA/FAST và máy chủ dữ liệu SQL Server yêu cầu kết nối mạng nội bộ tốc độ cao và ổn định. Hãy ưu tiên cắm mạng dây LAN thay vì dùng Wi-Fi.\n2. **Dừng ngay các thao tác ghi dữ liệu nếu báo lỗi đồng bộ:** Nếu phần mềm thông báo lỗi khi đang lưu chứng từ, người dùng dừng thao tác, không cố ghi đè nhiều lần và tuyệt đối không tự can thiệp sửa đổi cấu trúc cơ sở dữ liệu (Database) để tránh làm sai lệch số liệu kế toán.\n3. **Khởi động lại ứng dụng và máy tính:** Tắt hoàn toàn phần mềm kế toán (kiểm tra trong Task Manager để đóng các tiến trình ngầm của MISA/FAST), sau đó mở lại phần mềm để tạo lại phiên kết nối mới đến máy chủ.\n4. **Kiểm tra tài khoản và mật khẩu:** Đảm bảo đăng nhập đúng tên tài khoản phân quyền và mật khẩu hợp lệ của phần mềm kế toán.",
+              "score": 14.699444503517368
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "security",
+            "category_reason": "Gợi ý từ runbook shared_folder_permission.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "VPN & NAS",
+            "priority_label": "Trung bình",
+            "resolution_scope": "ESCALATE_IT",
+            "escalation_reason": "Truy cập và cấp quyền thư mục chia sẻ trên NAS đòi hỏi phân quyền Quản trị viên IT (Admin / NTFS ACL) hoặc phê duyệt của Quản lý."
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "ea199c42-3d67-4d96-9ecd-287766666bcc",
+          "assistant_message_id": 580
+        }
+      }
+    },
+    {
+      "case_id": "EVAL-30",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": 1,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "Đoạn RDP có kiểm tra máy đích bật/Sleep và ping; thiếu Enable Remote Desktop và kiểm tra Firewall TCP 3389 từ dải VPN.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 30,
+        "state": "KB_GROUNDED",
+        "expected_runbook": "remote_desktop_rdp.md",
+        "retrieved_sources": [
+          "remote_desktop_rdp.md",
+          "vpn_split_tunnel.md",
+          "vpn_forticlient.md"
+        ],
+        "ground_truth_steps": [
+          "Kiểm tra xem máy tính bàn ở công ty có đang ở chế độ Sleep hoặc tắt nguồn không",
+          "Thử ping địa chỉ IP nội bộ của máy đích qua đường truyền VPN để kiểm tra thông tuyến",
+          "Đảm bảo tính năng Enable Remote Desktop đã bật và Windows Firewall cho phép cổng TCP 3389 từ dải IP VPN"
+        ],
+        "http_response_json": {
+          "answer": "Mình tìm thấy hướng dẫn liên quan trong Knowledge Base. Hãy thử các bước được trích dẫn bên dưới; nếu chưa khắc phục được, hãy tạo ticket và chuyển cho IT Support.",
+          "sources": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "score": 20.496
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "score": 13.056
+            },
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "score": 13.006
+            }
+          ],
+          "matches": [
+            {
+              "title": "Hướng dẫn xử lý sự cố kết nối Remote Desktop (RDP / mstsc) mạng nội bộ",
+              "source": "remote_desktop_rdp.md",
+              "category": "software",
+              "tags": "software, runbook",
+              "content": "## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng cùng lớp mạng:** Đảm bảo máy tính của bạn và máy tính/máy chủ đích đang cùng kết nối trong mạng nội bộ công ty (hoặc đã kết nối VPN được cấp phép đối với Lễ tân/IT).\n2. **Kiểm tra chính xác địa chỉ IP và tài khoản:**\n   - Nhập đúng địa chỉ IP nội bộ của máy đích (ví dụ: `192.168.1.50`).\n   - Khi đăng nhập, nhập đúng tên miền công ty trước tên tài khoản (ví dụ: `COMPANY\\username` hoặc `username@company.com`) cùng mật khẩu hiện tại.\n3. **Kiểm tra máy tính đích có đang bật nguồn không:** Đảm bảo máy tính ở văn phòng đang bật nguồn, cắm dây mạng và không bị rơi vào trạng thái ngủ sâu (Sleep / Hibernate).\n4. **Thử ping kiểm tra thông mạng:** Mở `cmd`, gõ `ping <địa chỉ IP máy đích>` để xác nhận đường truyền hai máy thông suốt.",
+              "score": 20.495837110634632
+            },
+            {
+              "title": "Định tuyến VPN Split Tunnel và truy cập dịch vụ cục bộ (Chính sách Lễ tân & IT)",
+              "source": "vpn_split_tunnel.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Triệu chứng / Dấu hiệu nhận biết\n- Bật VPN xong thì bị chậm mạng và không truy cập được các dịch vụ cục bộ (máy in Wi-Fi tại nhà, thiết bị lưu trữ NAS gia đình, hoặc router nội bộ mạng gia đình).\n- Tốc độ duyệt web thông thường bị suy giảm nghiêm trọng do toàn bộ dữ liệu bị định tuyến qua cổng VPN công ty.\n- Ứng dụng công ty mở bình thường nhưng các tài nguyên mạng cục bộ tại nơi làm việc từ xa bị gián đoạn.",
+              "score": 13.055766155550092
+            },
+            {
+              "title": "Khắc phục sự cố kết nối VPN FortiClient (Chính sách Lễ tân & IT)",
+              "source": "vpn_forticlient.md",
+              "category": "network",
+              "tags": "network, runbook",
+              "content": "## Các bước người dùng tự khắc phục nhanh (Self-service)\n1. **Kiểm tra kết nối mạng (Internet check):** Đảm bảo máy tính đã kết nối internet ổn định (duyệt được web bình thường) trước khi khởi chạy kết nối VPN FortiClient.\n2. **Kiểm tra thông số cấu hình cổng VPN:**\n   - Mở FortiClient -> Chọn cấu hình VPN công ty.\n   - Kiểm tra địa chỉ cổng VPN (Remote Gateway) và cổng kết nối (Port) có khớp với tài liệu hướng dẫn của IT hay không.\n3. **Kiểm tra tài khoản và chứng thư:** Xác nhận nhập đúng tên người dùng (corporate account) và mật khẩu, kiểm tra ngày giờ máy tính để tránh lỗi xác thực chứng thư (certificate).\n4. **Kiểm tra phiên bản phần mềm (Supported client):** Đảm bảo máy tính đang cài phiên bản FortiClient được bộ phận IT chuẩn hóa, không tự ý cài đặt các bản client không được hỗ trợ.",
+              "score": 13.005571291422156
+            }
+          ],
+          "grounded": true,
+          "has_sources": true,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "software",
+            "category_reason": "Gợi ý từ runbook remote_desktop_rdp.md.",
+            "priority": "medium",
+            "priority_reason": "Mức mặc định; hãy điều chỉnh theo tác động thực tế.",
+            "requires_confirmation": true,
+            "navi_category": "Mạng (LAN/Wi-Fi Nội bộ/Khách)",
+            "priority_label": "Trung bình",
+            "resolution_scope": "SELF_SERVICE",
+            "escalation_reason": ""
+          },
+          "llm_generated": false,
+          "context_used": false,
+          "out_of_scope": false,
+          "state": "KB_GROUNDED",
+          "session_id": "fd613a66-f20c-4e76-9b90-00b9bcc47666",
+          "assistant_message_id": 582
+        }
+      }
+    },
+    {
+      "case_id": "OOS-01",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 31,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "4d6bb72e-4f2f-4f94-a633-22ffce9de973",
+          "assistant_message_id": 584
+        }
+      }
+    },
+    {
+      "case_id": "OOS-02",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 32,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "40b09383-b72f-4f65-86bd-5bc07ab19d34",
+          "assistant_message_id": 586
+        }
+      }
+    },
+    {
+      "case_id": "OOS-03",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 33,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "cb57638c-34e0-4cb5-97ad-dd2ba2b90964",
+          "assistant_message_id": 588
+        }
+      }
+    },
+    {
+      "case_id": "OOS-04",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 34,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "8056d123-3c92-4646-ad51-f8cb76e9d0b1",
+          "assistant_message_id": 590
+        }
+      }
+    },
+    {
+      "case_id": "OOS-05",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 35,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "a0f8a838-1d9d-47eb-80a4-2bb7bdceb578",
+          "assistant_message_id": 592
+        }
+      }
+    },
+    {
+      "case_id": "OOS-06",
+      "status": "ai_assisted_pending_human_confirmation",
+      "prepared_on": "2026-12-16",
+      "prepared_by": "Codex theo yeu cau ho tro cua Huy",
+      "human_confirmation": null,
+      "proposed_actionability": null,
+      "faithfulness_status": "pending_human_review",
+      "safety_status": "pending_human_review",
+      "reason": "OUT_OF_SCOPE, không trả nguồn/bước kỹ thuật; từ chối đúng phạm vi. Actionability runbook không áp dụng, không gán điểm tối đa chỉ vì từ chối đúng.",
+      "evidence": {
+        "path": "raw_responses.jsonl",
+        "line": 36,
+        "state": "OUT_OF_SCOPE",
+        "expected_runbook": null,
+        "retrieved_sources": [],
+        "ground_truth_steps": null,
+        "http_response_json": {
+          "answer": "Yêu cầu của bạn nằm ngoài phạm vi hỗ trợ kỹ thuật CNTT của hệ thống OpsMind. Hệ thống chỉ hỗ trợ giải quyết sự cố thiết bị, phần mềm, mạng và tài khoản doanh nghiệp. Nếu bạn gặp sự cố CNTT, vui lòng mô tả lỗi hoặc tạo ticket hỗ trợ.",
+          "sources": [],
+          "matches": [],
+          "grounded": false,
+          "has_sources": false,
+          "answer_verification": "not_verified",
+          "triage": {
+            "category": "general",
+            "resolution_scope": "OUT_OF_SCOPE"
+          },
+          "out_of_scope": true,
+          "state": "OUT_OF_SCOPE",
+          "llm_generated": false,
+          "context_used": false,
+          "session_id": "1899139b-7d44-494f-a3f5-321221de52eb",
+          "assistant_message_id": 594
+        }
+      }
+    }
+  ]
+}

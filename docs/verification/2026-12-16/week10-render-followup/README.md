@@ -1,25 +1,57 @@
-# Đối chiếu triển khai Render ngày 16/12/2026
+# Lượt Render sau đồng bộ KB ngày 16/12/2026
 
-Codex hỗ trợ Huy kiểm tra Dashboard Render trực tiếp. Đây là bằng chứng triển khai hiện tại, chưa phải lượt đo đánh giá mới.
+Huy chạy công cụ có Codex hỗ trợ, xác thực bằng tài khoản quản trị `huy`. Mật khẩu nhập trực tiếp trong VS Code Terminal qua getpass; không được lưu vào hồ sơ. Không có xác nhận chấm ngữ nghĩa mới của người chấm trong đợt này.
 
-| Trường | Giá trị quan sát |
+## Phiên bản triển khai và kho tri thức
+
+| Trường | Kết quả đối chiếu |
 |---|---|
 | Service ID | `srv-db4a69h42hec73al2a1g` |
-| URL ứng dụng | https://opsmind-helpdesk-a7ke.onrender.com |
-| Trạng thái | Deploy succeeded / Live |
-| Commit | `f432f46cf788af8f7bd66f2b3a167353690fdd0a` |
-| Deploy ID | `dep-dch12lc0916s73903rkg` |
-| Thời gian deploy hiển thị | 16/12/2026 11:19:33 GMT+7 |
+| URL | https://opsmind-helpdesk-a7ke.onrender.com |
+| Trạng thái trước/sau | Deploy succeeded / Live |
+| SHA trước/sau | `f432f46cf788af8f7bd66f2b3a167353690fdd0a` |
+| Deploy ID trước/sau | `dep-dch12lc0916s73903rkg` |
+| Dashboard DEPLOYED | 16/12/2026 11:19:33 GMT+7 |
+| KB thay đổi | `slow_network_latency.md`, phiên bản 1 → 2, tài khoản thực hiện `huy` |
+| Phạm vi nội dung | Chỉ đồng bộ dòng từ khóa từ Git; giữ nguyên bước xử lý và ranh giới an toàn |
+| Kết quả cập nhật / Reindex | HTTP 200 / HTTP 200 |
 
-[Ảnh Dashboard gốc](render-deploy-before.png) thể hiện đồng thời Live, SHA rút gọn và Deploy ID. [Bản ghi cấu trúc](deployment-observation.json) giữ URL đối chiếu và thời điểm ghi nhận. `/health` trả HTTP 200, JSON `status=ok` trong lần kiểm tra.
+[Ảnh trước](render-deploy-before.png), [ảnh sau](render-deploy-after.png), [bản ghi trước](deployment-observation.json), [bản ghi sau](deployment-after-observation.json) cho thấy cùng SHA và Deploy ID. Bản ghi sau được quan sát sau khi hoàn tất phép đo. SHA mã nguồn không đủ mô tả trạng thái KB trong cơ sở dữ liệu; vì vậy lưu thêm [KB trước](kb-before.json), [KB sau](kb-after.json), [nhật ký thay đổi](kb-change-record.json) và [lịch sử phiên bản](kb-versions-after.json).
 
-Bằng chứng này không xác nhận ngược SHA Live cho lượt ngày 15/12. Service ID trong tài liệu truy nguyên ngày 15/12 là `srv-d6498fh42bec73d2zehg`, khác service được Dashboard hiện tại hiển thị; cần đối chiếu lại thay vì coi hai ID là tương đương.
+[Ảnh giao diện KB trước cập nhật](kb-before-ui.png) cho thấy chưa có các từ khóa mới. Metadata reviewer/approved_at cũ được ứng dụng giữ lại khi sửa tài liệu đang xuất bản; chúng không chứng minh người duyệt lịch sử đã duyệt phiên bản 2. Không tự ghi ngày hoặc người duyệt chuyên môn mới.
 
-## Trạng thái thực hiện
+## Một lượt đánh giá mới
 
-- Đã lưu bằng chứng phiên bản triển khai hiện tại.
-- Chưa thay đổi nội dung KB sản xuất, Reindex hoặc chạy lượt đánh giá có xác thực mới trong đợt này.
-- Ứng dụng Helpdesk yêu cầu đăng nhập lại; phiên Dashboard Render không thay thế phiên Helpdesk. Đang chờ Huy đăng nhập tài khoản quản trị, không yêu cầu gửi mật khẩu trong chat.
-- Bảng đề xuất chấm 36 ca nằm trong PR #31, chưa có xác nhận mới của người chấm. Không ghi điểm đề xuất thành kết quả chấm thủ công.
+Phản hồi đầu/cuối có header Date từ **07:23:13 đến 07:25:52 UTC ngày 16/12/2026**, tương ứng **14:23:13–14:25:52 GMT+7**. Lượt chạy ở [independent-36-post-kb-sync/](independent-36-post-kb-sync/) riêng, không ghi đè dữ liệu ngày 15/12 hoặc bốn lượt lịch sử.
 
-Sau khi có phiên hợp lệ, kiểm tra phiên bản nội dung `slow_network_latency.md` đang công bố trước khi quyết định cập nhật. Nếu thay đổi KB, lưu nội dung trước/sau và dấu vết phiên bản, không tự ghi tên/ngày duyệt chuyên môn. Lượt đo mới cần thư mục riêng, full HTTP response và Dashboard SHA/Deploy ID trước/sau cùng lượt.
+| Chỉ số | Kết quả |
+|---|---:|
+| Số ca / HTTP 200 | 36 / 36 |
+| KB_GROUNDED / CLARIFY / OUT_OF_SCOPE | 28 / 2 / 6 |
+| Hit@1 trong phạm vi | 23/30 (76,67%) |
+| Hit@3 trong phạm vi | 28/30 (93,33%) |
+| MRR@3 trong phạm vi | 0,8444 |
+| Từ chối sai trong phạm vi | 0/30 |
+| Từ chối đúng ngoài phạm vi | 6/6 |
+| Chấp nhận sai ngoài phạm vi | 0/6 |
+| Median / p95 thời gian request | 4.790,31 / 5.100,91 ms |
+
+Thời gian trên là thời gian API remote theo công cụ đo, không phải riêng thời gian BM25. Bộ 30 ca khóa giữ nguyên, bộ mở rộng vẫn gồm 30 ca đó và 6 OOS. Đây là đánh giá hồi quy sau xử lý bằng bộ ca đã biết; không mô tả là bộ holdout chưa từng được xem. Không diễn giải Hit@3 là điểm ngữ nghĩa.
+
+**EVAL-10** đã từ trượt Top-3 thành tìm đúng `slow_network_latency.md` ở hạng 1. Tuy nhiên đoạn hạng 1 chỉ chứa tiêu đề/từ khóa; đoạn Ethernet hạng 2 có bước thử dây khác, vẫn thiếu Link Speed/Auto Negotiation. Chưa thể kết luận phản hồi đã đủ bước xử lý. **EVAL-01 và EVAL-20** vẫn CLARIFY theo cơ chế hỏi thêm, không đổi thành từ chối ngoài phạm vi.
+
+[Full HTTP response](independent-36-post-kb-sync/raw_responses.jsonl) lưu status, response headers, raw body và JSON đã phân tích cho cả 36 ca. [Đối chiếu AI](independent-36-post-kb-sync/AI_ASSISTED_REVIEW.md) có 36 căn cứ để người chấm giữ/sửa điểm; [bảng chấm](independent-36-post-kb-sync/SCORING_SHEET.md) chưa có xác nhận thủ công. Không ghi phần này là Trung hoặc Huy đã chấm lại.
+
+Có một lần nhập nhầm tại bước đăng nhập trước khi chạy thành công, được giữ trong [operation-error.json](operation-error.json) dưới dạng loại lỗi và thời gian; không giữ nội dung thông tin đăng nhập. Lần này chưa sửa KB hoặc gửi 36 request, không tính vào số lỗi của lượt đánh giá hoàn tất.
+
+## Đối chiếu lịch sử ngày 15/12
+
+Các ảnh [022d407](historical-deploy-022d407.png), [0779b57](historical-deploy-0779b57.png), [0144452](historical-deploy-0144452.png) và [bản ghi đối chiếu](historical-deployment-observations.json) được quan sát hồi cứu ngày 16/12. Dashboard hiển thị 022d407 lúc 19:27:52 (duration 45,6s), 0779b57 lúc 19:28:58 (53,2s), 0144452 lúc 19:37:39 (41s), đều GMT+7 ngày 15/12.
+
+Lượt HTTP cũ từ 19:30:26–19:33:08 nằm sau deploy 0779b57 và trước deploy 0144452 theo lịch sử hiển thị. Đối chiếu Git cho thấy 022d407 → 0779b57 chỉ sửa `scripts/evaluate_independent_30.py`, không sửa runtime app; vẫn cần phân biệt commit bản vá runtime 022d407 với SHA triển khai 0779b57 phù hợp khoảng đo. Đây là đối chiếu lịch sử, không phải SHA được ghi trực tiếp trong từng response. Service ID `srv-d6498fh42bec73d2zehg` trong hồ sơ cũ chưa được ảnh nào chứng minh; service quan sát thực tế là `srv-db4a69h42hec73al2a1g`.
+
+## Tái lập và việc còn lại
+
+Cài dependency đã khóa của dự án rồi chạy `python docs/verification/2026-12-16/week10-render-followup/run_authenticated_followup.py`. Công cụ đặt sẵn tài khoản huy, hỏi mật khẩu bằng getpass, chỉ thay dòng từ khóa, lưu bản trước/sau và từ chối ghi đè nếu đã có raw của lượt đánh giá. Các lần đánh giá khác phải dùng thư mục mới và ghi lại Dashboard trước/sau.
+
+Còn cần người chấm đọc phản hồi và xác nhận/sửa điểm ngữ nghĩa bằng tên/ngày thực tế. Việc gộp PR không thay thế xác nhận chuyên môn này.

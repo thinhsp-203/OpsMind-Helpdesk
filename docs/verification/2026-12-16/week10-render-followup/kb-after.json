@@ -1,0 +1,21 @@
+{
+  "captured_at_utc": "2026-12-16T07:23:01.149180+00:00",
+  "http_status": 200,
+  "document": {
+    "id": 23,
+    "slug": "slow_network_latency.md",
+    "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+    "category": "network",
+    "tags": "network, runbook",
+    "content": "# Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)\n\n**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng, tốc độ tải file, tải file chậm, tải chậm, băng thông thấp, 10MB/s, card mạng 100Mbps.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Duyệt web rất chậm, tải tài liệu trên mạng nội bộ hoặc Google Drive mất nhiều thời gian, video cuộc họp trên Teams bị giật hình hoặc mất tiếng.\n- Ứng dụng quản lý nghiệp vụ và phần mềm kế toán liên tục bị ngắt kết nối giữa chừng với máy chủ.\n- Chạy lệnh ping kiểm tra đến máy chủ thấy thời gian phản hồi (latency) rất cao (trên 150ms - 300ms) hoặc xuất hiện nhiều dòng \"Request timed out\" (rớt gói tin / packet loss).\n\n## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra các ứng dụng đang tải dữ liệu ngầm:**\n   - Mở *Task Manager* (`Ctrl + Shift + Esc`), xem cột *Network* để kiểm tra xem có ứng dụng nào đang tải tệp nặng (OneDrive, Torrent, cập nhật phần mềm, tải video) hay không.\n   - Tạm dừng các tiến trình đồng bộ dữ liệu nặng trong giờ làm việc cao điểm.\n2. **Kiểm tra ping tới Gateway mạng nội bộ:**\n   - Mở Command Prompt (`cmd`), gõ lệnh ping địa chỉ Default Gateway của phòng (ví dụ: `ping 192.168.1.1 -n 10`).\n   - Nếu ping mạng nội bộ dưới 5ms nhưng ping ra mạng ngoài bị chậm, nguyên nhân do đường truyền Internet của nhà mạng (ISP).\n3. **Chuyển sang cắm mạng dây LAN thay vì Wi-Fi:** Nếu đang dùng Wi-Fi ở vị trí xa cục phát hoặc có nhiều vật cản, hãy thử cắm dây mạng LAN trực tiếp vào máy để có đường truyền ổn định nhất.\n4. **Khởi động lại máy tính:** Tắt các ứng dụng chạy ngầm và khởi động lại máy để làm mới stack kết nối mạng TCP/IP.\n\n## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Toàn bộ công ty hoặc toàn bộ phòng ban đều bị chậm mạng đồng thời (nghi ngờ nghẽn băng thông đường truyền chính hoặc sự cố từ nhà cung cấp dịch vụ Internet ISP).\n- Tỷ lệ rớt gói tin ping (packet loss) vượt quá 10% trong mạng dây nội bộ (nghi ngờ lỗi cổng switch mạng hoặc vòng lặp mạng loop mạng).\n- Cần IT kiểm tra và điều chỉnh phân bổ băng thông (QoS) trên tường lửa trung tâm.",
+    "status": "published",
+    "author": "admin",
+    "reviewer": "trung",
+    "approved_at": "2026-10-20T03:00:36.444364+00:00",
+    "created_at": "2026-10-20T03:00:36.444364+00:00",
+    "updated_at": "2026-12-16T07:22:52.489172+00:00",
+    "is_builtin": true,
+    "version_count": 2,
+    "source": "slow_network_latency.md"
+  }
+}

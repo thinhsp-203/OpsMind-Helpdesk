@@ -7,6 +7,7 @@
   "deploy_id": "dep-dch12lc0916s73903rkg",
   "dashboard_url": "https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dch12lc0916s73903rkg",
   "evidence": "render-deploy-before.png",
-  "measurement_status": "not_started_pending_helpdesk_login",
-  "historical_run_note": "Does not prove SHA Live for the 2026-12-15 measurement."
+  "measurement_status": "completed_36_cases",
+  "historical_run_note": "Does not prove SHA Live for the 2026-12-15 measurement.",
+  "measurement_folder": "independent-36-post-kb-sync"
 }

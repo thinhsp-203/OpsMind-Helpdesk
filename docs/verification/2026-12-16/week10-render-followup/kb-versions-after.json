@@ -1,0 +1,26 @@
+[
+  {
+    "id": 33,
+    "document_id": 23,
+    "version_number": 2,
+    "title": "Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)",
+    "category": "network",
+    "tags": "network, runbook",
+    "content": "# Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)\n\n**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng, tốc độ tải file, tải file chậm, tải chậm, băng thông thấp, 10MB/s, card mạng 100Mbps.\n\n## Triệu chứng / Dấu hiệu nhận biết\n- Duyệt web rất chậm, tải tài liệu trên mạng nội bộ hoặc Google Drive mất nhiều thời gian, video cuộc họp trên Teams bị giật hình hoặc mất tiếng.\n- Ứng dụng quản lý nghiệp vụ và phần mềm kế toán liên tục bị ngắt kết nối giữa chừng với máy chủ.\n- Chạy lệnh ping kiểm tra đến máy chủ thấy thời gian phản hồi (latency) rất cao (trên 150ms - 300ms) hoặc xuất hiện nhiều dòng \"Request timed out\" (rớt gói tin / packet loss).\n\n## Các bước tự khắc phục nhanh (Self-service)\n1. **Kiểm tra các ứng dụng đang tải dữ liệu ngầm:**\n   - Mở *Task Manager* (`Ctrl + Shift + Esc`), xem cột *Network* để kiểm tra xem có ứng dụng nào đang tải tệp nặng (OneDrive, Torrent, cập nhật phần mềm, tải video) hay không.\n   - Tạm dừng các tiến trình đồng bộ dữ liệu nặng trong giờ làm việc cao điểm.\n2. **Kiểm tra ping tới Gateway mạng nội bộ:**\n   - Mở Command Prompt (`cmd`), gõ lệnh ping địa chỉ Default Gateway của phòng (ví dụ: `ping 192.168.1.1 -n 10`).\n   - Nếu ping mạng nội bộ dưới 5ms nhưng ping ra mạng ngoài bị chậm, nguyên nhân do đường truyền Internet của nhà mạng (ISP).\n3. **Chuyển sang cắm mạng dây LAN thay vì Wi-Fi:** Nếu đang dùng Wi-Fi ở vị trí xa cục phát hoặc có nhiều vật cản, hãy thử cắm dây mạng LAN trực tiếp vào máy để có đường truyền ổn định nhất.\n4. **Khởi động lại máy tính:** Tắt các ứng dụng chạy ngầm và khởi động lại máy để làm mới stack kết nối mạng TCP/IP.\n\n## Khi nào cần chuyển thẳng cho IT (Escalation)\n- Toàn bộ công ty hoặc toàn bộ phòng ban đều bị chậm mạng đồng thời (nghi ngờ nghẽn băng thông đường truyền chính hoặc sự cố từ nhà cung cấp dịch vụ Internet ISP).\n- Tỷ lệ rớt gói tin ping (packet loss) vượt quá 10% trong mạng dây nội bộ (nghi ngờ lỗi cổng switch mạng hoặc vòng lặp mạng loop mạng).\n- Cần IT kiểm tra và điều chỉnh phân bổ băng thông (QoS) trên tường lửa trung tâm.",
+    "change_summary": "Huy yeu cau Codex dong bo dong tu khoa tu Git f432f46; giu nguyen cac buoc xu ly, khong ghi nhan duyet chuyen mon moi.",
+    "author": "huy",
+    "created_at": "2026-12-16T07:22:52.489172+00:00"
+  },
+  {
+    "id": 23,
+    "document_id": 23,
+    "version_number": 1,
+    "title": "High Network Latency and Packet Loss Troubleshooting",
+    "category": "network",
+    "tags": "network, runbook",
+    "content": "# High Network Latency and Packet Loss Troubleshooting\n\n**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, đường truyền chậm, giật lag, mất gói tin, packet loss.\n\n## Symptoms\n- High ping times (> 150ms) to internal servers or gateways.\n- Video calls (Teams/Zoom) lag, drop audio, or disconnect frequently.\n- File transfer speeds to shared network drives are unusually slow (< 1 MB/s).\n\n## Checks\n1. Check continuous ping to local gateway: ping -t <gateway_ip>. Packet loss should be 0%.\n2. Run \tracert 8.8.8.8 to identify which network hop introduces high latency.\n3. Check Task Manager > Performance > Ethernet/Wi-Fi for background upload/download traffic.\n4. Verify if peer-to-peer applications, cloud sync (OneDrive/Google Drive), or Windows Updates are consuming bandwidth.\n\n## Resolution\n- Pause heavy background synchronization services (OneDrive, Dropbox, torrent clients).\n- Update network interface card (NIC) drivers via Device Manager.\n- Disable Energy Efficient Ethernet (Green Ethernet) in NIC advanced properties.\n- For Wi-Fi connections, switch from 2.4 GHz to 5 GHz frequency band for lower interference.\n- If using an Ethernet switch hub at the desk, bypass the hub and connect directly to the wall port.\n\n## Escalation\nIf packet loss occurs at the core switch or internet firewall gateway, escalate to Network Operations Center (NOC) with traceroute logs.\n\n## Hướng dẫn nhanh (Tiếng Việt)\n1. Mở Command Prompt gõ ping 8.8.8.8 -t để kiểm tra độ trễ và tỷ lệ rớt gói (packet loss).\n2. Mở Task Manager (Ctrl+Shift+Esc), kiểm tra xem có ứng dụng nào (OneDrive, Windows Update) đang chiếm dụng 100% băng thông mạng không.\n3. Nếu dùng Wi-Fi, ưu tiên kết nối vào băng tần 5GHz thay vì 2.4GHz để giảm nhiễu.\n4. Thử cắm trực tiếp dây mạng vào ổ mạng tường thay vì cắm qua các switch chia nhỏ tại bàn làm việc.\n\n## Source and scope\n- Cisco Networking Documentation, [Troubleshooting High Latency and Packet Loss](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13769-4.html), accessed 2026-10-06.\n",
+    "change_summary": "Khởi tạo từ runbook mặc định",
+    "author": "admin",
+    "created_at": "2026-10-20T03:00:36.444364+00:00"
+  }
+]

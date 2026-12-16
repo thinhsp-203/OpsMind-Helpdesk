@@ -259,6 +259,7 @@ def get_account_audit_logs(
 
 @router.post("/notifications/sla-scan")
 def trigger_sla_alert_scan(request: Request) -> dict:
+    require_admin(current_user(request))
     from app.notification_outbox import process_notification_outbox, scan_sla_alerts
 
     enqueued = scan_sla_alerts()

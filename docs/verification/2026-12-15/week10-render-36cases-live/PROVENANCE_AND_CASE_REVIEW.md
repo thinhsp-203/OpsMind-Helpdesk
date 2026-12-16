@@ -11,7 +11,8 @@
 | Thành phần đối chiếu | Giá trị xác thực | Ghi chú truy nguyên |
 | :--- | :--- | :--- |
 | **Môi trường đích** | `https://opsmind-helpdesk-a7ke.onrender.com` | Web Service trên Render (`srv-d6498fh42bec73d2zehg`) |
-| **Render Deploy ID** | `dep-dcgj94rtqb8s73au2t20` | Bản deploy của commit `0144452` (build `12:36:39 UTC`, Live `12:38:20 UTC` ngày `15/12/2026`); cùng runtime với commit `022d407` phục vụ lượt đo lúc `12:33:14 UTC` (`19:33:14 GMT+7`) |
+| **Bản triển khai lúc chạy đo (`12:33:14 UTC`)** | Runtime commit `022d407` *(đã cuộn khỏi cửa sổ log gần nhất trên Render)* | Xác thực trực tiếp qua HTTP response headers (`date`, `rndr-id`) lúc `2026-12-15T12:33:14Z` (`19:33:14 GMT+7`) trong `raw_responses.jsonl` |
+| **Render Deploy ID đối chiếu kế tiếp** | `dep-dcgj94rtqb8s73au2t20` | Bản deploy của commit `0144452` (build `12:36:39 UTC`, Live `12:38:20 UTC` ngày `15/12/2026`, sau lượt đo 5 phút; chỉ gộp `docs/` PR #26, giữ nguyên toàn bộ runtime code của `022d407`) |
 | **Thời điểm chạy đánh giá (UTC)** | `2026-12-15T12:33:14.154193+00:00` | Tương ứng `19:33:14` giờ Việt Nam (`UTC+7`) |
 | **Commit vá định tuyến 8 ca CLARIFY** | `022d407` | Sửa `app/assistant_policy.py`, `app/rag.py`, `app/routers/rag.py`, `data/assistant_runbooks.json` |
 | **Commit gộp PR #26 (mốc ngày chấm)** | `0144452` | Xác nhận mốc `10/12`, `11/12` và giữ mốc lịch sử Render cũ `07/12/2026` |

@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 import json
-from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 import pytest
@@ -91,3 +90,12 @@ def test_admin_sla_scan_endpoint_and_telegram_message_format(monkeypatch):
     assert len(captured) == 1
     assert 'CẢNH BÁO QUÁ HẠN SLA' in captured[0]['text']
     assert f"#{t_overdue['id']}" in captured[0]['text']
+
+
+def test_admin_sla_scan_requires_admin_auth():
+    assert client.post('/admin/notifications/sla-scan').status_code == 401
+    for role in ('user', 'agent'):
+        res = client.post('/auth/login', json={'username': role, 'password': role})
+        assert res.status_code == 200
+        tok = {'Authorization': 'Bearer ' + res.json()['token']}
+        assert client.post('/admin/notifications/sla-scan', headers=tok).status_code == 403

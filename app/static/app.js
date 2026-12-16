@@ -938,8 +938,8 @@ function updateSlaAlertBanner(tickets, now = Date.now()) {
     return;
   }
   const parts = [];
-  if (overdueCount > 0) parts.push(`${overdueCount} ticket đã quá hạn SLA`);
-  if (soonCount > 0) parts.push(`${soonCount} ticket sắp hết hạn trong 2 giờ`);
+  if (overdueCount > 0) parts.push(window.helpdeskI18n.translate(`${overdueCount} ticket đã quá hạn SLA`));
+  if (soonCount > 0) parts.push(window.helpdeskI18n.translate(`${soonCount} ticket sắp hết hạn trong 2 giờ`));
   const detailEl = byId("slaAlertDetail");
   if (detailEl) detailEl.textContent = parts.join(" • ");
   const overdueBtn = byId("slaFilterOverdueBtn");

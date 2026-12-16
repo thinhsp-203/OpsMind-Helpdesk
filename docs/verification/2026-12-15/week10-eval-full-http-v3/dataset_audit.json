@@ -110,7 +110,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "ipconfig"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-02",
@@ -120,7 +121,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 4,
       "keywords_total": 4,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-03",
@@ -130,7 +132,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-04",
@@ -140,7 +143,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-05",
@@ -152,7 +156,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "IP conflict"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-06",
@@ -164,7 +169,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "bandwidth"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-07",
@@ -174,7 +180,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-08",
@@ -187,7 +194,8 @@
       "keywords_missing_in_expected_runbook": [
         "802.1X",
         "profile"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-09",
@@ -202,7 +210,8 @@
         "APIPA",
         "VLAN",
         "port"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-10",
@@ -218,7 +227,8 @@
         "Duplex",
         "cáp mạng",
         "adapter"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-11",
@@ -228,7 +238,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-12",
@@ -240,7 +251,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Event Viewer"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-13",
@@ -252,7 +264,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "DISM"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-14",
@@ -262,7 +275,8 @@
       "case_category": "System",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-15",
@@ -274,7 +288,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Uninstall"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-16",
@@ -288,7 +303,8 @@
         "nhiệt độ",
         "chkdsk",
         "bộ nhớ"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-17",
@@ -301,7 +317,8 @@
       "keywords_missing_in_expected_runbook": [
         "Pending",
         "Update and restart"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-18",
@@ -315,7 +332,8 @@
         "Power Management",
         "dock",
         "Sleep"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-19",
@@ -329,7 +347,8 @@
         "0xC004F074",
         "VPN",
         "slmgr /ato"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-20",
@@ -339,7 +358,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-21",
@@ -349,7 +369,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-22",
@@ -362,7 +383,8 @@
       "keywords_missing_in_expected_runbook": [
         "0x0000011b",
         "shared printer"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-23",
@@ -376,7 +398,8 @@
         "Indexing",
         "Search",
         "Rebuild"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-24",
@@ -388,7 +411,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Print as Image"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-25",
@@ -401,7 +425,8 @@
       "keywords_missing_in_expected_runbook": [
         "font",
         "model"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-26",
@@ -414,7 +439,8 @@
       "keywords_missing_in_expected_runbook": [
         "Access is denied",
         "gpupdate"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-27",
@@ -427,7 +453,8 @@
       "keywords_missing_in_expected_runbook": [
         "shared folder",
         "credentials"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-28",
@@ -440,7 +467,8 @@
       "keywords_missing_in_expected_runbook": [
         "CredSSP",
         "Group Policy"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-29",
@@ -454,7 +482,8 @@
         "Map network drive",
         "Credential Manager",
         "Reconnect at sign-in"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-30",
@@ -464,7 +493,9 @@
       "case_category": "Security",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     }
-  ]
+  ],
+  "in_scope_cases": 30
 }

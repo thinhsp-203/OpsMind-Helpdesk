@@ -76,5 +76,8 @@
   "records_without_captured_passages": 120,
   "generic_cases_requiring_passages_to_review_guidance": 52,
   "reviewed_by": "Phạm Đức Trung",
-  "reviewed_on": "2026-12-15"
+  "reviewed_on": "2026-12-15",
+  "review_status": "reviewed_confirmed",
+  "historical_passages_recovered": false,
+  "review_scope_note": "Existing reviewer confirmation retains historical scores with evidence limitations; it does not recover missing historical passages or grade the new HTTP-complete run."
 }

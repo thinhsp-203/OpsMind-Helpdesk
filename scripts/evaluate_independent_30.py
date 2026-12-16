@@ -112,11 +112,15 @@ def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     category_counts: Counter[str] = Counter()
     difficulty_counts: Counter[str] = Counter()
     runbook_counts: Counter[str] = Counter()
+    out_of_scope_cases = 0
     per_case_audit: list[dict[str, Any]] = []
 
     for idx, case in enumerate(cases, start=1):
         cid = str(case.get("case_id", f"ROW-{idx}"))
-        missing = [f for f in REQUIRED_CASE_FIELDS if f not in case or case[f] in (None, "", [])]
+        expected_oos = _is_expected_oos_record(case)
+        out_of_scope_cases += int(expected_oos)
+        required_fields = ("case_id", "category", "user_query") if expected_oos else REQUIRED_CASE_FIELDS
+        missing = [f for f in required_fields if f not in case or case[f] in (None, "", [])]
         if missing:
             warnings.append({"type": "missing_fields", "case_id": cid, "fields": missing})
         if cid in seen_ids:
@@ -125,13 +129,15 @@ def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
         cat = str(case.get("category", ""))
         diff = str(case.get("difficulty", ""))
-        expected_rb = str(case.get("expected_runbook", ""))
+        expected_rb = None if expected_oos else str(case.get("expected_runbook", ""))
         category_counts[cat] += 1
-        difficulty_counts[diff] += 1
-        runbook_counts[expected_rb] += 1
+        if not expected_oos:
+            difficulty_counts[diff] += 1
 
         rb_exists = expected_rb in kb_files
-        if not rb_exists:
+        if rb_exists:
+            runbook_counts[expected_rb] += 1
+        elif not expected_oos:
             warnings.append({"type": "missing_runbook", "case_id": cid, "expected_runbook": expected_rb})
 
         rb_text = kb_files.get(expected_rb, "")
@@ -174,7 +180,8 @@ def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
             {
                 "case_id": cid,
                 "expected_runbook": expected_rb,
-                "runbook_exists": rb_exists,
+                "runbook_exists": None if expected_oos else rb_exists,
+                "expected_out_of_scope": expected_oos,
                 "kb_category_in_code": CATEGORY_BY_SOURCE.get(expected_rb),
                 "case_category": cat,
                 "keywords_in_expected_runbook": len(kw_in_expected),
@@ -198,7 +205,8 @@ def audit_dataset(dataset_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "distinct_runbooks_covered": len(runbook_counts),
         "total_kb_runbooks": len(kb_files),
         "uncovered_kb_runbooks": uncovered_runbooks,
-        "out_of_scope_cases": 0,
+        "in_scope_cases": len(cases) - out_of_scope_cases,
+        "out_of_scope_cases": out_of_scope_cases,
         "warning_count": len(warnings),
         "warnings": warnings,
         "per_case_audit": per_case_audit,
@@ -279,7 +287,11 @@ def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _is_expected_oos_record(rec: dict) -> bool:
     cid = str(rec.get("case_id", "")).upper()
-    return cid.startswith("OOS") or bool(rec.get("expected_out_of_scope"))
+    return (
+        cid.startswith("OOS")
+        or bool(rec.get("expected_out_of_scope"))
+        or rec.get("category") == "out_of_scope"
+    )
 
 
 def _attach_oos_and_in_scope_breakdown(records: list[dict], summary: dict) -> dict:
@@ -315,8 +327,9 @@ def _attach_oos_and_in_scope_breakdown(records: list[dict], summary: dict) -> di
         "false_accept_count": false_accept_oos,
         "false_accept_rate": round(false_accept_oos / n_oos, 4) if n_oos else None,
     }
-    if "out_of_scope_cases" in summary:
-        summary["out_of_scope_cases"] = n_oos
+    summary["dataset"]["in_scope_cases"] = n_in
+    summary["dataset"]["out_of_scope_cases"] = n_oos
+    summary["retrieval_metrics_scope"] = "all_cases_legacy_aggregate"
     return summary
 
 
@@ -372,7 +385,7 @@ def summarize_results(
             "false_refusal": r["false_refusal"],
         }
         for r in records
-        if not r["hit_at_3"]
+        if not _is_expected_oos_record(r) and not r["hit_at_3"]
     ]
     hit1_misses = [
         {
@@ -382,12 +395,14 @@ def summarize_results(
             "rank_of_expected": r["rank_of_expected"],
         }
         for r in records
-        if not r["hit_at_1"]
+        if not _is_expected_oos_record(r) and not r["hit_at_1"]
     ]
 
     metadata = audit_report.get("metadata", {})
     version = str(metadata.get("version") or "unknown")
     frozen_date = metadata.get("frozen_date")
+    oos_count = sum(_is_expected_oos_record(record) for record in records)
+    in_scope_count = total - oos_count
     coverage_text = f"{audit_report['distinct_runbooks_covered']}/{audit_report['total_kb_runbooks']} KB runbooks"
     is_frozen = version == "1.0.0-frozen" or "frozen" in version.lower()
 
@@ -396,6 +411,12 @@ def summarize_results(
         dataset_note = (
             f"Dataset is frozen at {version}{frozen_suffix}; "
             "EVAL-01 is confirmed as ethernet_cable_disconnect.md (LAN)."
+        )
+    elif oos_count:
+        dataset_note = (
+            f"Extended dataset version {version}; no freeze of the extended set is asserted. "
+            f"The inherited frozen_date={frozen_date} belongs to the source 30-case set, "
+            "not the OOS extension."
         )
     else:
         dataset_note = (
@@ -406,8 +427,13 @@ def summarize_results(
     limitations = [
         dataset_note,
         (
-            f"Contains {total} in-scope cases covering {coverage_text} "
-            f"and {audit_report['out_of_scope_cases']} out-of-scope cases; does not measure OOS refusal."
+            f"Contains {in_scope_count} in-scope cases covering {coverage_text} "
+            f"and {oos_count} out-of-scope cases; "
+            + (
+                "use in_scope_metrics for retrieval and oos_metrics for OOS refusal. "
+                "retrieval_metrics is a legacy aggregate over all cases."
+                if oos_count else "does not measure OOS refusal."
+            )
         ),
         "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
     ]
@@ -426,7 +452,8 @@ def summarize_results(
         "dataset": {
             "path": audit_report["dataset_path"],
             "version": metadata.get("version"),
-            "frozen_date": frozen_date,
+            "frozen_date": frozen_date if is_frozen else None,
+            "source_frozen_date": frozen_date if not is_frozen else None,
             "raw_bytes": audit_report["raw_bytes"],
             "raw_sha256": audit_report["raw_sha256"],
             "lf_bytes": audit_report["lf_bytes"],
@@ -467,8 +494,20 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
     version_label = str(ds.get("version") or "unknown")
     frozen_date = ds.get("frozen_date")
     version_detail = f"{version_label}, {frozen_date}" if frozen_date else version_label
+    in_scope = summary.get("in_scope_metrics", {})
+    oos = summary.get("oos_metrics", {})
+    retrieval_total = in_scope.get("total_cases", ds["total_cases"])
+    primary = {
+        "hit_at_1": in_scope.get("hit_at_1", rm["hit_at_1"]),
+        "hit_at_1_rate": in_scope.get("hit_at_1_rate", rm["hit_at_1_rate"]),
+        "hit_at_3": in_scope.get("hit_at_3", rm["hit_at_3"]),
+        "hit_at_3_rate": in_scope.get("hit_at_3_rate", rm["hit_at_3_rate"]),
+        "mrr_at_3": in_scope.get("mrr_at_3", rm["mrr_at_3"]),
+        "false_refusals": in_scope.get("false_refusal_count", rm["false_refusals"]),
+        "policy_intercepted": in_scope.get("policy_intercepted_count", rm.get("policy_intercepted", 0)),
+    }
     lines = [
-        "# Bảng Chấm Từng Ca — Bộ 30 Ca Đánh Giá Độc Lập (`independent_30_cases.json`)",
+        f"# Bảng chấm từng ca — Bộ {ds['total_cases']} ca (`{Path(ds['path']).name}`)",
         "",
         f"- **Thời điểm sinh bảng (UTC):** `{summary['generated_at_utc']}`",
         f"- **Chế độ chạy:** `{mode}` *(chưa tinh chỉnh từ điển/BM25)*",
@@ -476,15 +515,22 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
         f"- **SHA-256 (LF):** `{ds['lf_sha256']}`",
         f"- **SHA-256 (Raw):** `{ds['raw_sha256']}`",
         (
-            f"- **Kết quả truy xuất tự động (`{version_label}`):** "
-            f"Hit@1 = `{rm['hit_at_1']}/{ds['total_cases']}` (`{rm['hit_at_1_rate']:.1%}`), "
-            f"Hit@3 = `{rm['hit_at_3']}/{ds['total_cases']}` (`{rm['hit_at_3_rate']:.1%}`), "
-            f"MRR@3 = `{rm['mrr_at_3']:.4f}`, "
-            f"False Refusal = `{rm['false_refusals']}/{ds['total_cases']}`, "
-            f"Policy Intercepted = `{rm.get('policy_intercepted', 0)}/{ds['total_cases']}`"
+            f"- **Truy xuất trên {retrieval_total} ca trong phạm vi (`{version_label}`):** "
+            f"Hit@1 = `{primary['hit_at_1']}/{retrieval_total}` (`{primary['hit_at_1_rate']:.1%}`), "
+            f"Hit@3 = `{primary['hit_at_3']}/{retrieval_total}` (`{primary['hit_at_3_rate']:.1%}`), "
+            f"MRR@3 = `{primary['mrr_at_3']:.4f}`, "
+            f"False Refusal = `{primary['false_refusals']}/{retrieval_total}`, "
+            f"Policy Intercepted = `{primary['policy_intercepted']}/{retrieval_total}`"
         ),
         "",
     ]
+    if oos.get("total_cases"):
+        lines.extend([
+            f"- **Ngoài phạm vi:** từ chối đúng `{oos['correctly_refused']}/{oos['total_cases']}`; "
+            f"False Accept = `{oos['false_accept_count']}/{oos['total_cases']}`. "
+            "Các ca OOS không nằm trong mẫu số Hit@1/Hit@3.",
+            "",
+        ])
     if mode.startswith("remote_live_rag"):
         state_summary = ", ".join(
             f"`{k}`={v}" for k, v in sorted((rm.get("policy_state_counts") or {}).items())
@@ -497,7 +543,8 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
                     f"(tách biệt `policy_intercepted={rm.get('policy_intercepted', 0)}/{ds['total_cases']}` hỏi thêm/chuyển tiếp "
                     f"với `out_of_scope_refusals={rm.get('out_of_scope_refusals', 0)}/{ds['total_cases']}` từ chối ngoài phạm vi; "
                     "xem `independent-30-local` để đối chiếu truy xuất BM25 thuần). "
-                    "Ngoài ra, mỗi lần chạy `POST /rag/ask` ghi 30 phiên `chat_sessions`/`chat_messages` đơn lượt cho tài khoản đánh giá (không làm thay đổi ticket hay KB)."
+                    f"Lượt đánh giá gồm {ds['total_cases']} câu hỏi; mỗi request thành công "
+                    "ghi một phiên hội thoại đơn lượt cho tài khoản đánh giá."
                 ),
                 "",
             ]
@@ -511,7 +558,7 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
             "- **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.",
             "- **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.",
             "",
-            "## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)",
+            f"## Bảng đối chiếu {ds['total_cases']} ca",
             "",
             "| Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
@@ -521,9 +568,13 @@ def render_scoring_sheet(records: list[dict[str, Any]], summary: dict[str, Any])
         top3_str = ", ".join(r["retrieved_sources"]) if r["retrieved_sources"] else "(rỗng)"
         h1 = "PASS" if r["hit_at_1"] else "MISS"
         h3 = "PASS" if r["hit_at_3"] else "MISS"
+        expected = r["expected_runbook"]
+        if _is_expected_oos_record(r):
+            h1 = h3 = "N/A"
+            expected = "ngoài phạm vi"
         kw_str = f"{len(r['expected_keywords_hit'])}/{len(r['expected_keywords_hit']) + len(r['expected_keywords_miss'])}"
         lines.append(
-            f"| `{r['case_id']}` | {r['category']} | {r['difficulty']} | `{r['expected_runbook']}` | `{top3_str}` | {h1} | {h3} | {kw_str} | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |"
+            f"| `{r['case_id']}` | {r['category']} | {r['difficulty']} | `{expected}` | `{top3_str}` | {h1} | {h3} | {kw_str} | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -833,16 +884,22 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    rm = summary["retrieval_metrics"]
-    total_cases = summary["dataset"]["total_cases"]
+    in_scope = summary["in_scope_metrics"]
+    total_cases = in_scope["total_cases"]
     print(f"Dataset LF bytes={audit_report['lf_bytes']} SHA-256={audit_report['lf_sha256']}")
     print(f"Dataset audit warnings: {audit_report['warning_count']}")
     print(
-        f"{mode}: Hit@1={rm['hit_at_1']}/{total_cases} ({rm['hit_at_1_rate']:.1%}), "
-        f"Hit@3={rm['hit_at_3']}/{total_cases} ({rm['hit_at_3_rate']:.1%}), "
-        f"MRR@3={rm['mrr_at_3']:.4f}, FalseRefusal={rm['false_refusals']}/{total_cases}, "
-        f"PolicyIntercepted={rm['policy_intercepted']}/{total_cases}"
+        f"{mode} (in-scope): Hit@1={in_scope['hit_at_1']}/{total_cases} "
+        f"({in_scope['hit_at_1_rate']:.1%}), "
+        f"Hit@3={in_scope['hit_at_3']}/{total_cases} ({in_scope['hit_at_3_rate']:.1%}), "
+        f"MRR@3={in_scope['mrr_at_3']:.4f}, "
+        f"FalseRefusal={in_scope['false_refusal_count']}/{total_cases}, "
+        f"PolicyIntercepted={in_scope['policy_intercepted_count']}/{total_cases}"
     )
+    oos = summary["oos_metrics"]
+    if oos["total_cases"]:
+        print(f"OOS correctly refused={oos['correctly_refused']}/{oos['total_cases']}, "
+              f"FalseAccept={oos['false_accept_count']}/{oos['total_cases']}")
     if summary["hit3_misses"]:
         print("Hit@3 misses:")
         for m in summary["hit3_misses"]:

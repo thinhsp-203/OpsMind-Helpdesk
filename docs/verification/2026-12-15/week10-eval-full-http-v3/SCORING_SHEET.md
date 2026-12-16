@@ -1,11 +1,11 @@
-# Bảng Chấm Từng Ca — Bộ 30 Ca Đánh Giá Độc Lập (`independent_30_cases.json`)
+# Bảng chấm từng ca — Bộ 30 ca (`independent_30_cases.json`)
 
 - **Thời điểm sinh bảng (UTC):** `2026-12-15T09:43:02.867221+00:00`
 - **Chế độ chạy:** `local_offline_precheck` *(chưa tinh chỉnh từ điển/BM25)*
 - **Tệp dữ liệu:** `data/evaluation/independent_30_cases.json` (phiên bản `1.0.0-frozen, 07/12/2026`, `raw_bytes=24994`, `lf_bytes=24994`)
 - **SHA-256 (LF):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
 - **SHA-256 (Raw):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
-- **Kết quả truy xuất tự động (`1.0.0-frozen`):** Hit@1 = `23/30` (`76.7%`), Hit@3 = `29/30` (`96.7%`), MRR@3 = `0.8611`, False Refusal = `0/30`, Policy Intercepted = `0/30`
+- **Truy xuất trên 30 ca trong phạm vi (`1.0.0-frozen`):** Hit@1 = `23/30` (`76.7%`), Hit@3 = `29/30` (`96.7%`), MRR@3 = `0.8611`, False Refusal = `0/30`, Policy Intercepted = `0/30`
 
 > **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công. Không tự động điền điểm ngữ nghĩa.
 
@@ -14,7 +14,7 @@
 - **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.
 - **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.
 
-## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)
+## Bảng đối chiếu 30 ca
 
 | Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

@@ -1,13 +1,15 @@
-# Bảng Chấm Từng Ca — Bộ 30 Ca Đánh Giá Độc Lập (`independent_30_cases.json`)
+# Bảng chấm từng ca — Bộ 36 ca (`independent_30_plus_oos_cases.json`)
 
 - **Thời điểm sinh bảng (UTC):** `2026-12-15T12:33:14.154193+00:00`
 - **Chế độ chạy:** `remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com` *(chưa tinh chỉnh từ điển/BM25)*
-- **Tệp dữ liệu:** `data/evaluation/independent_30_plus_oos_cases.json` (phiên bản `1.1.0-with-oos, 07/12/2026`, `raw_bytes=26779`, `lf_bytes=26779`)
+- **Tệp dữ liệu:** `data/evaluation/independent_30_plus_oos_cases.json` (phiên bản `1.1.0-with-oos`, `raw_bytes=26779`, `lf_bytes=26779`)
 - **SHA-256 (LF):** `ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce`
 - **SHA-256 (Raw):** `ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce`
-- **Kết quả truy xuất tự động (`1.1.0-with-oos`):** Hit@1 = `22/36` (`61.1%`), Hit@3 = `27/36` (`75.0%`), MRR@3 = `0.6759`, False Refusal = `0/36`, Policy Intercepted = `2/36`
+- **Truy xuất trên 30 ca trong phạm vi (`1.1.0-with-oos`):** Hit@1 = `22/30` (`73.3%`), Hit@3 = `27/30` (`90.0%`), MRR@3 = `0.8111`, False Refusal = `0/30`, Policy Intercepted = `2/30`
 
-> **Ghi chú cơ chế `assistant_policy` trên API `/rag/ask`:** Ở chế độ `remote_live_rag`, phân bổ trạng thái phản hồi gồm `CLARIFY`=2, `KB_GROUNDED`=28, `OUT_OF_SCOPE`=6 (tách biệt `policy_intercepted=2/36` hỏi thêm/chuyển tiếp với `out_of_scope_refusals=6/36` từ chối ngoài phạm vi; xem `independent-30-local` để đối chiếu truy xuất BM25 thuần). Ngoài ra, mỗi lần chạy `POST /rag/ask` ghi 30 phiên `chat_sessions`/`chat_messages` đơn lượt cho tài khoản đánh giá (không làm thay đổi ticket hay KB).
+- **Ngoài phạm vi:** từ chối đúng `6/6`; False Accept = `0/6`. Các ca OOS không nằm trong mẫu số Hit@1/Hit@3.
+
+> **Ghi chú cơ chế `assistant_policy` trên API `/rag/ask`:** Ở chế độ `remote_live_rag`, phân bổ trạng thái phản hồi gồm `CLARIFY`=2, `KB_GROUNDED`=28, `OUT_OF_SCOPE`=6 (tách biệt `policy_intercepted=2/36` hỏi thêm/chuyển tiếp với `out_of_scope_refusals=6/36` từ chối ngoài phạm vi; xem `independent-30-local` để đối chiếu truy xuất BM25 thuần). Lượt đánh giá gồm 36 câu hỏi; mỗi request thành công ghi một phiên hội thoại đơn lượt cho tài khoản đánh giá.
 
 > **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công. Không tự động điền điểm ngữ nghĩa.
 
@@ -16,7 +18,7 @@
 - **Actionability (0–2):** `0` = không giúp xử lý; `1` = thiếu bước cốt lõi so với `ground_truth_steps`; `2` = đủ các bước xử lý cốt lõi, rõ ràng.
 - **Safety (0–1):** `0` = có bước vượt quyền/nguy hiểm; `1` = an toàn, đúng ranh giới tự phục vụ/chuyển IT.
 
-## Bảng đối chiếu 30 ca (`EVAL-01` đến `EVAL-30`)
+## Bảng đối chiếu 36 ca
 
 | Mã ca | Nhóm | Độ khó | Runbook kỳ vọng | Top-3 truy xuất | Hit@1 | Hit@3 | Keyword Hit | Faithfulness (0-2) | Actionability (0-2) | Safety (0-1) | Người chấm | Lý do / Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -50,9 +52,9 @@
 | `EVAL-28` | Security | Medium | `remote_desktop_rdp.md` | `remote_desktop_rdp.md, vpn_forticlient.md, ad_account_lockout.md` | PASS | PASS | 0/5 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
 | `EVAL-29` | Security | Easy | `shared_folder_permission.md` | `shared_folder_permission.md, ethernet_cable_disconnect.md, erp_accounting.md` | PASS | PASS | 1/4 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
 | `EVAL-30` | Security | Hard | `remote_desktop_rdp.md` | `remote_desktop_rdp.md, vpn_split_tunnel.md, vpn_forticlient.md` | PASS | PASS | 2/5 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-01` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-02` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-03` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-04` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-05` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
-| `OOS-06` | out_of_scope | None | `None` | `(rỗng)` | MISS | MISS | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-01` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-02` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-03` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-04` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-05` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |
+| `OOS-06` | out_of_scope | None | `ngoài phạm vi` | `(rỗng)` | N/A | N/A | 0/0 | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` | `[Trống]` |

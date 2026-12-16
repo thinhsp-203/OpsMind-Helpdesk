@@ -1,6 +1,6 @@
 # Đối chiếu nội dung từng ca — Render cũ
 
-Trạng thái: **Chờ Phạm Đức Trung rà soát**. Phân công do Huy xác nhận ngày 14/12/2026. Đây là hồ sơ chuẩn bị đối chiếu; chưa có điểm chấm mới hoặc xác nhận Trung đã đọc.
+Trạng thái: **Phạm Đức Trung đã xác nhận rà soát ngày 15/12/2026**, giữ nguyên điểm lịch sử theo giới hạn bằng chứng đã ghi. Phân công ban đầu do Huy xác nhận ngày 14/12/2026. Xác nhận giữ điểm không khôi phục các đoạn nguồn lịch sử còn thiếu và không thay cho bảng chấm của lượt Render mới.
 
 [Bản ghi gốc](https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/a6e84fd8520fb3d4042067003445061fac90c969/docs/verification/2026-12-07/independent-30-render/cases_results.jsonl) · [Bảng điểm lịch sử](https://github.com/thinhsp-203/OpsMind-Helpdesk/blob/a6e84fd8520fb3d4042067003445061fac90c969/docs/verification/2026-12-07/independent-30-render/SCORING_SHEET.md) · [Quy tắc rà soát](REVIEW_PROTOCOL.md)
 

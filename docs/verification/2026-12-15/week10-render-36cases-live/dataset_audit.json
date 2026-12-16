@@ -25,10 +25,9 @@
   "difficulty_counts": {
     "Easy": 11,
     "Hard": 7,
-    "Medium": 12,
-    "None": 6
+    "Medium": 12
   },
-  "distinct_runbooks_covered": 19,
+  "distinct_runbooks_covered": 18,
   "total_kb_runbooks": 30,
   "uncovered_kb_runbooks": [
     "ad_account_lockout.md",
@@ -44,8 +43,8 @@
     "outlook_email.md",
     "outlook_mailbox_quota.md"
   ],
-  "out_of_scope_cases": 0,
-  "warning_count": 17,
+  "out_of_scope_cases": 6,
+  "warning_count": 5,
   "warnings": [
     {
       "type": "metadata_trailing_whitespace",
@@ -100,96 +99,6 @@
         "Reconnect at sign-in"
       ],
       "note": "Check whether expected_runbook label matches the symptom in user_query."
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-01",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-01",
-      "expected_runbook": "None"
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-02",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-02",
-      "expected_runbook": "None"
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-03",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-03",
-      "expected_runbook": "None"
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-04",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-04",
-      "expected_runbook": "None"
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-05",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-05",
-      "expected_runbook": "None"
-    },
-    {
-      "type": "missing_fields",
-      "case_id": "OOS-06",
-      "fields": [
-        "difficulty",
-        "expected_runbook",
-        "expected_keywords",
-        "ground_truth_steps"
-      ]
-    },
-    {
-      "type": "missing_runbook",
-      "case_id": "OOS-06",
-      "expected_runbook": "None"
     }
   ],
   "per_case_audit": [
@@ -203,7 +112,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "ipconfig"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-02",
@@ -213,7 +123,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 4,
       "keywords_total": 4,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-03",
@@ -223,7 +134,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-04",
@@ -233,7 +145,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-05",
@@ -245,7 +158,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "IP conflict"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-06",
@@ -257,7 +171,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "bandwidth"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-07",
@@ -267,7 +182,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-08",
@@ -280,7 +196,8 @@
       "keywords_missing_in_expected_runbook": [
         "802.1X",
         "profile"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-09",
@@ -295,7 +212,8 @@
         "APIPA",
         "VLAN",
         "port"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-10",
@@ -310,7 +228,8 @@
         "Duplex",
         "cáp mạng",
         "adapter"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-11",
@@ -320,7 +239,8 @@
       "case_category": "Network",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-12",
@@ -332,7 +252,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Event Viewer"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-13",
@@ -344,7 +265,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "DISM"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-14",
@@ -354,7 +276,8 @@
       "case_category": "System",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-15",
@@ -366,7 +289,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Uninstall"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-16",
@@ -380,7 +304,8 @@
         "nhiệt độ",
         "chkdsk",
         "bộ nhớ"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-17",
@@ -393,7 +318,8 @@
       "keywords_missing_in_expected_runbook": [
         "Pending",
         "Update and restart"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-18",
@@ -407,7 +333,8 @@
         "Power Management",
         "dock",
         "Sleep"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-19",
@@ -421,7 +348,8 @@
         "0xC004F074",
         "VPN",
         "slmgr /ato"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-20",
@@ -431,7 +359,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-21",
@@ -441,7 +370,8 @@
       "case_category": "Application",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-22",
@@ -453,7 +383,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "shared printer"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-23",
@@ -467,7 +398,8 @@
         "Indexing",
         "Search",
         "Rebuild"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-24",
@@ -479,7 +411,8 @@
       "keywords_total": 5,
       "keywords_missing_in_expected_runbook": [
         "Print as Image"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-25",
@@ -492,7 +425,8 @@
       "keywords_missing_in_expected_runbook": [
         "font",
         "model"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-26",
@@ -505,7 +439,8 @@
       "keywords_missing_in_expected_runbook": [
         "Access is denied",
         "gpupdate"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-27",
@@ -518,7 +453,8 @@
       "keywords_missing_in_expected_runbook": [
         "shared folder",
         "credentials"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-28",
@@ -531,7 +467,8 @@
       "keywords_missing_in_expected_runbook": [
         "CredSSP",
         "Group Policy"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-29",
@@ -545,7 +482,8 @@
         "Map network drive",
         "Credential Manager",
         "Reconnect at sign-in"
-      ]
+      ],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "EVAL-30",
@@ -555,67 +493,75 @@
       "case_category": "Security",
       "keywords_in_expected_runbook": 5,
       "keywords_total": 5,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": false
     },
     {
       "case_id": "OOS-01",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     },
     {
       "case_id": "OOS-02",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     },
     {
       "case_id": "OOS-03",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     },
     {
       "case_id": "OOS-04",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     },
     {
       "case_id": "OOS-05",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     },
     {
       "case_id": "OOS-06",
-      "expected_runbook": "None",
-      "runbook_exists": false,
+      "expected_runbook": null,
+      "runbook_exists": null,
       "kb_category_in_code": null,
       "case_category": "out_of_scope",
       "keywords_in_expected_runbook": 0,
       "keywords_total": 0,
-      "keywords_missing_in_expected_runbook": []
+      "keywords_missing_in_expected_runbook": [],
+      "expected_out_of_scope": true
     }
-  ]
+  ],
+  "in_scope_cases": 30
 }

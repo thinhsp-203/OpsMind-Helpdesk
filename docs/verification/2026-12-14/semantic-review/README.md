@@ -19,7 +19,7 @@ Trong **52 ca** (30 local và 22 Render v2), văn bản được lưu giống nh
 
 Bản ghi đánh giá không chứa phần “các bước được trích dẫn bên dưới”. Trường `retrieved_sources` chỉ giữ tên tệp. Các tệp `raw_responses.jsonl` hiện có cũng dùng cấu trúc bản ghi đã xử lý, không lưu toàn bộ HTTP response. Chưa thể dùng các tệp đó để tái hiện đầy đủ hướng dẫn người dùng đã nhận. Chuỗi `answer_preview` dài tối đa 163 ký tự trong bốn lượt, dưới ngưỡng cắt 400 của script; thiếu sót chính ở đây là các trường nguồn/bước xử lý không được xuất kèm, không phải khẳng định toàn bộ các chuỗi đã bị cắt.
 
-## Ví dụ cần người chấm đối chiếu
+## Các giới hạn đã ghi nhận khi đối chiếu
 
 - **EVAL-02, local và Render v2:** điểm lịch sử F=2, A=2, S=1. Lý do nói đúng nguồn và đủ bước, nhưng văn bản đã lưu chỉ là thông báo chung. Cần đoạn hướng dẫn thực sự được trả về trước khi xác nhận đủ các bước Safe Mode, tệp OST và SCANPST của đáp án chuẩn. [Local](local.md#eval-02), [Render v2](render-v2.md#eval-02).
 - **EVAL-08, local và Render v2:** lý do dựa vào nguồn Wi-Fi ở hạng 2 và từ khóa. Thứ hạng nguồn chưa chứng minh phản hồi sai, thiếu bước hay kém trung thành; cần đọc nội dung nhận được. [Local](local.md#eval-08), [Render v2](render-v2.md#eval-08).
@@ -38,8 +38,10 @@ Các nhận xét trên chỉ ra khoảng trống căn cứ; không phải kết 
 
 Quan sát và điểm lịch sử được chép từ ref `a6e84fd8520fb3d4042067003445061fac90c969`. Runbook tham chiếu cố định tại `8084241661cb5e5de4b687c071cf8b4923cc2e83`, cùng mã băm từng tệp. Runbook này là tài liệu để đối chiếu, không được trình bày như đoạn trích lịch sử đã trả về. Ngày chấm nhóm cung cấp được quản lý riêng trong [PR #26](https://github.com/thinhsp-203/OpsMind-Helpdesk/pull/26); phần bổ sung này không chỉnh ngày đó.
 
-## Phần cần hoàn tất
+## Phạm vi xác nhận và bằng chứng lịch sử còn thiếu
 
-Trung cần đọc từng phản hồi cùng bằng chứng nguồn, xác nhận hoặc sửa điểm và ghi lý do theo nội dung. Đối với Render, có thể thử lấy lại các phiên đánh giá cũ từ tài khoản đã chạy đo nếu dữ liệu còn tồn tại; hiện chưa có bản xuất khôi phục trong hồ sơ này. Đối với local, chưa có các đoạn truy xuất nguyên gốc để xác nhận đầy đủ hướng dẫn của lượt lịch sử. Không dùng một lượt chạy mới để thay cho phần thiếu đó.
+Phạm Đức Trung đã xác nhận rà soát 120/120 cặp ngày 15/12/2026, giữ nguyên điểm lịch sử với các giới hạn bằng chứng đã nêu. Phần xác nhận này không khôi phục các đoạn nguồn đã thiếu trong phản hồi cũ. `review_assignment.status` và `review_result.status` cùng ghi `reviewed_confirmed`; ngày và người rà soát giữ theo xác nhận đã có trong commit `79a9fcb`.
 
-Trong báo cáo, có thể ghi: “Nhóm đã lập bộ đối chiếu 120 cặp lượt chạy–ca và phân công Phạm Đức Trung rà soát căn cứ chấm ngữ nghĩa. Hồ sơ phát hiện thiếu đoạn nguồn/hướng dẫn đã trả về ở các ca có nguồn; nhóm giữ nguyên điểm cũ và chưa công bố điểm ngữ nghĩa mới trước khi hoàn tất đối chiếu.” Phạm Đức Trung đã xác nhận hoàn tất rà soát 120 cặp ngày 15/12/2026, giữ nguyên điểm lịch sử theo đúng giới hạn bằng chứng và bổ sung lượt đo Render mới có đầy đủ HTTP response tại `docs/verification/2026-12-15/week10-render-36cases-live/`.
+Đối với Render lịch sử, chưa có bản xuất khôi phục các phiên cũ trong hồ sơ này. Đối với local lịch sử, chưa có các đoạn truy xuất nguyên gốc. Không dùng phản hồi của lượt đo mới để khẳng định nội dung đã trả về trong lượt cũ. `evidence_references` hiện vẫn rỗng như bản xác nhận ban đầu; các liên kết runbook tham chiếu được giữ riêng, không tự bổ sung thành lời xác nhận người chấm đã đọc đoạn phản hồi lịch sử.
+
+Lượt Render mới ngày 15/12 lưu phản hồi HTTP đầy đủ tại [`week10-render-36cases-live`](../../2026-12-15/week10-render-36cases-live/). Bảng chấm của lượt mới còn trống và cần được chấm riêng; việc Trung xác nhận giữ điểm lịch sử không có nghĩa đã chấm xong lượt mới.

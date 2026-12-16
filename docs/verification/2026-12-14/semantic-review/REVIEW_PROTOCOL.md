@@ -2,7 +2,7 @@
 
 ## Người phụ trách và trạng thái
 
-Huy chỉ định **Phạm Đức Trung** rà soát trong phiên làm việc ngày **14/12/2026**. Đây là phân công, chưa phải xác nhận Trung đã đọc hồ sơ hoặc chấp nhận điểm. Hồ sơ này do công cụ hỗ trợ sắp xếp và kiểm tra cấu trúc; không thay thế lượt chấm của người phụ trách.
+Huy chỉ định **Phạm Đức Trung** rà soát trong phiên làm việc ngày **14/12/2026**. Sau phân công, hồ sơ tại commit `79a9fcb` ghi Phạm Đức Trung xác nhận rà soát 120/120 cặp ngày 15/12/2026 và giữ nguyên điểm lịch sử theo giới hạn bằng chứng. Các bước dưới đây là quy trình đối chiếu, không phải trạng thái đang chờ của lượt xác nhận đó. Hồ sơ này do công cụ hỗ trợ sắp xếp và kiểm tra cấu trúc; không thay thế lượt chấm của người phụ trách.
 
 ## Đối tượng được chấm
 
@@ -39,8 +39,8 @@ Giữ thang điểm lịch sử khi đối chiếu, nhưng không tự động c
 
 Một bản rà soát hoàn tất cần có: lượt chạy và mã ca; phiên bản dữ liệu; nguồn phản hồi/đoạn trích được đọc; nguồn runbook đối chiếu; điểm từng tiêu chí và lý do dựa trên nội dung; quyết định giữ hoặc sửa điểm; người rà soát; ngày rà soát thực tế. Ngày rà soát bổ sung phải tách với ngày chấm ban đầu Huy đã cung cấp trong PR #26.
 
-Trong `case_evidence.jsonl`, `historical_scores` là bản chép để đối chiếu. `review_result.accepted_scores=null`, `reason=null`, `reviewed_at=null` và `status=awaiting_human_review` biểu thị chưa có kết luận mới, không phải các trường được bỏ quên. Chỉ người rà soát xác nhận mới điền kết quả và căn cứ. Giữ bản gốc và công bố bản đính chính riêng khi có sửa đổi.
+Trong `case_evidence.jsonl`, `historical_scores` là bản chép để đối chiếu. Lượt xác nhận ngày 15/12/2026 đã có `accepted_scores`, `reason`, `reviewed_at` và người rà soát; cả `review_assignment.status` và `review_result.status` ghi `reviewed_confirmed`. Đây là xác nhận giữ điểm lịch sử theo giới hạn đã ghi, không phải bằng chứng đã khôi phục nguồn còn thiếu. Các lượt rà soát tương lai chưa có xác nhận phải giữ trạng thái chờ và không tự điền điểm hoặc ngày. Giữ bản gốc và công bố bản đính chính riêng khi có sửa đổi.
 
 ## Điều kiện đóng mục 3
 
-Đóng khi Trung đã xác nhận phạm vi thực sự đọc, hoàn thành kết luận cho từng ca hoặc đánh dấu trường hợp chưa đủ bằng chứng, và báo cáo phân biệt được kết quả truy xuất với chất lượng hướng dẫn. Không yêu cầu phải giữ điểm cao; trường hợp không thể khôi phục nội dung phải được nêu trong giới hạn của kết quả. Chưa tính trung bình hoặc tỷ lệ đạt ngữ nghĩa mới từ bộ hồ sơ chờ rà soát này.
+Đóng khi Trung đã xác nhận phạm vi thực sự đọc, hoàn thành kết luận cho từng ca hoặc đánh dấu trường hợp chưa đủ bằng chứng, và báo cáo phân biệt được kết quả truy xuất với chất lượng hướng dẫn. Không yêu cầu phải giữ điểm cao; trường hợp không thể khôi phục nội dung phải được nêu trong giới hạn của kết quả. Không tính điểm trung bình hoặc tỷ lệ đạt ngữ nghĩa mới từ việc chỉ xác nhận giữ điểm lịch sử theo giới hạn bằng chứng. Lượt Render mới có HTTP response đầy đủ cần bảng chấm riêng.

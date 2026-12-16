@@ -18,17 +18,28 @@ LEASE_SECONDS = 120
 logger = logging.getLogger(__name__)
 
 
+ALLOWED_EVENT_TYPES_SQL = (
+    "'created', 'escalated', 'sla_due_soon', 'sla_overdue', "
+    "'assigned', 'p1_critical', 'p1_ack_reminder'"
+)
+ALLOWED_CHANNELS_SQL = "'telegram', 'discord', 'email'"
+ALLOWED_STATUSES_SQL = (
+    "'pending', 'processing', 'accepted', 'failed', "
+    "'not_configured', 'config_changed', 'skipped'"
+)
+
+
 def initialize(connection) -> None:
-    connection.execute("""CREATE TABLE IF NOT EXISTS notification_outbox (
+    connection.execute(f"""CREATE TABLE IF NOT EXISTS notification_outbox (
         id TEXT PRIMARY KEY,
         event_id TEXT NOT NULL,
         ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
-        event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue')),
-        channel TEXT NOT NULL CHECK (channel IN ('telegram', 'discord')),
+        event_type TEXT NOT NULL CHECK (event_type IN ({ALLOWED_EVENT_TYPES_SQL})),
+        channel TEXT NOT NULL CHECK (channel IN ({ALLOWED_CHANNELS_SQL})),
+        recipient TEXT NOT NULL DEFAULT '',
         payload TEXT NOT NULL,
         target_fingerprint TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN
-            ('pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed')),
+        status TEXT NOT NULL CHECK (status IN ({ALLOWED_STATUSES_SQL})),
         attempts INTEGER NOT NULL DEFAULT 0,
         max_attempts INTEGER NOT NULL DEFAULT 3,
         next_attempt_at DOUBLE PRECISION NOT NULL,
@@ -38,34 +49,63 @@ def initialize(connection) -> None:
         created_at DOUBLE PRECISION NOT NULL,
         updated_at DOUBLE PRECISION NOT NULL,
         accepted_at DOUBLE PRECISION,
-        UNIQUE (event_id, channel)
-    )""")
-    _migrate_event_type_check(connection)
+        UNIQUE (event_id, channel, recipient)
+    )""")  # noqa: S608 -- fixed schema literals
+    _migrate_schema(connection)
     connection.execute('CREATE INDEX IF NOT EXISTS idx_notification_due ON notification_outbox(status, next_attempt_at)')
     connection.execute('CREATE INDEX IF NOT EXISTS idx_notification_history ON notification_outbox(created_at, id)')
 
 
-def _migrate_event_type_check(connection) -> None:
+def _migrate_schema(connection) -> None:
     from app import store
     if store._database_url:
+        connection.execute("ALTER TABLE notification_outbox ADD COLUMN IF NOT EXISTS recipient TEXT NOT NULL DEFAULT ''")
         connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_event_type_check')
-        connection.execute("""ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_event_type_check
-            CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue'))""")
+        connection.execute(
+            f'ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_event_type_check '  # noqa: S608
+            f'CHECK (event_type IN ({ALLOWED_EVENT_TYPES_SQL}))'
+        )
+        connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_channel_check')
+        connection.execute(
+            f'ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_channel_check '  # noqa: S608
+            f'CHECK (channel IN ({ALLOWED_CHANNELS_SQL}))'
+        )
+        connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_status_check')
+        connection.execute(
+            f'ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_status_check '  # noqa: S608
+            f'CHECK (status IN ({ALLOWED_STATUSES_SQL}))'
+        )
+        connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_event_id_channel_key')
+        connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_event_id_channel_recipient_key')
+        connection.execute(
+            'ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_event_id_channel_recipient_key '
+            'UNIQUE (event_id, channel, recipient)'
+        )
         return
     row = connection.execute(
         "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'notification_outbox'"
     ).fetchone()
-    if row and row['sql'] and 'sla_due_soon' not in row['sql']:
-        connection.execute("""CREATE TABLE notification_outbox_new (
+    ddl = row['sql'] if row and row['sql'] else ''
+    needs_rebuild = any(
+        token not in ddl
+        for token in ('p1_critical', 'p1_ack_reminder', 'recipient', "'email'", "'skipped'")
+    )
+    if ddl and needs_rebuild:
+        existing_cols = {
+            info['name']
+            for info in connection.execute('PRAGMA table_info(notification_outbox)').fetchall()
+        }
+        recipient_expr = 'recipient' if 'recipient' in existing_cols else "''"
+        connection.execute(f"""CREATE TABLE notification_outbox_new (
             id TEXT PRIMARY KEY,
             event_id TEXT NOT NULL,
             ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
-            event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue')),
-            channel TEXT NOT NULL CHECK (channel IN ('telegram', 'discord')),
+            event_type TEXT NOT NULL CHECK (event_type IN ({ALLOWED_EVENT_TYPES_SQL})),
+            channel TEXT NOT NULL CHECK (channel IN ({ALLOWED_CHANNELS_SQL})),
+            recipient TEXT NOT NULL DEFAULT '',
             payload TEXT NOT NULL,
             target_fingerprint TEXT NOT NULL,
-            status TEXT NOT NULL CHECK (status IN
-                ('pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed')),
+            status TEXT NOT NULL CHECK (status IN ({ALLOWED_STATUSES_SQL})),
             attempts INTEGER NOT NULL DEFAULT 0,
             max_attempts INTEGER NOT NULL DEFAULT 3,
             next_attempt_at DOUBLE PRECISION NOT NULL,
@@ -75,43 +115,228 @@ def _migrate_event_type_check(connection) -> None:
             created_at DOUBLE PRECISION NOT NULL,
             updated_at DOUBLE PRECISION NOT NULL,
             accepted_at DOUBLE PRECISION,
-            UNIQUE (event_id, channel)
-        )""")
-        connection.execute('INSERT INTO notification_outbox_new SELECT * FROM notification_outbox')
+            UNIQUE (event_id, channel, recipient)
+        )""")  # noqa: S608 -- fixed schema literals
+        connection.execute(
+            f"""INSERT INTO notification_outbox_new
+                (id, event_id, ticket_id, event_type, channel, recipient, payload, target_fingerprint,
+                 status, attempts, max_attempts, next_attempt_at, lease_until, lease_token,
+                 last_error, created_at, updated_at, accepted_at)
+                SELECT id, event_id, ticket_id, event_type, channel, {recipient_expr}, payload, target_fingerprint,
+                       status, attempts, max_attempts, next_attempt_at, lease_until, lease_token,
+                       last_error, created_at, updated_at, accepted_at
+                FROM notification_outbox"""  # noqa: S608 -- fixed column projection
+        )
         connection.execute('DROP TABLE notification_outbox')
         connection.execute('ALTER TABLE notification_outbox_new RENAME TO notification_outbox')
 
 
-def target_fingerprint(channel: str) -> str:
-    def setting(key):
-        return os.getenv(key, '').strip().strip("'\"")
+def _email_config_fingerprint() -> str:
+    from app import config, email_sender
+
+    try:
+        email_sender.validate_email_configuration()
+    except ValueError:
+        return ''
+    fields = (
+        'EMAIL_PROVIDER', 'EMAIL_FROM', 'RESEND_API_KEY', 'BREVO_API_KEY', 'EMAIL_WEBHOOK_URL',
+        'SMTP_ENABLED', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD',
+        'SMTP_USE_TLS', 'SMTP_SSL_VERIFY', 'PUBLIC_BASE_URL', 'DEMO_MODE',
+    )
+    return hashlib.sha256(json.dumps([getattr(config, name) for name in fields]).encode()).hexdigest()
+
+
+def target_fingerprint(channel: str, event_type: str = '') -> str:
     if channel == 'telegram':
-        token, chat = setting('TELEGRAM_BOT_TOKEN'), setting('TELEGRAM_CHAT_ID')
+        from app.notifications import resolve_telegram_chat_id
+
+        token = os.getenv('TELEGRAM_BOT_TOKEN', '').strip().strip("'\"")
+        chat = resolve_telegram_chat_id(event_type)
         target = token + '\0' + chat if token and chat else ''
+        return hashlib.sha256(target.encode()).hexdigest() if target else ''
+    if channel == 'email':
+        return _email_config_fingerprint()
+    return ''  # Retired/unknown channels must never resolve a target.
+
+
+def _insert_outbox_row(
+    connection,
+    *,
+    event_id: str,
+    ticket_id: int,
+    event_type: str,
+    channel: str,
+    recipient: str,
+    payload: dict,
+    fingerprint: str,
+    status: str,
+    now_ts: float,
+    last_error: str,
+) -> bool:
+    from app import store
+
+    serialized = json.dumps(payload, ensure_ascii=False)
+    params = (
+        uuid.uuid4().hex, event_id, ticket_id, event_type, channel, recipient,
+        serialized, fingerprint, status, now_ts, now_ts, now_ts, last_error,
+    )
+    if store._database_url:
+        cursor = connection.execute(
+            """INSERT INTO notification_outbox
+               (id, event_id, ticket_id, event_type, channel, recipient, payload, target_fingerprint,
+                status, next_attempt_at, created_at, updated_at, last_error)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (event_id, channel, recipient) DO NOTHING""",
+            params,
+        )
     else:
-        return ''  # Retired/unknown channels must never resolve a target.
-    return hashlib.sha256(target.encode()).hexdigest() if target else ''
+        cursor = connection.execute(
+            """INSERT OR IGNORE INTO notification_outbox
+               (id, event_id, ticket_id, event_type, channel, recipient, payload, target_fingerprint,
+                status, next_attempt_at, created_at, updated_at, last_error)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            params,
+        )
+    return cursor.rowcount == 1
 
 
-def enqueue(connection, ticket: dict, event_type: str) -> None:
+def _build_payload(ticket: dict, event_type: str, event_id: str, channel: str, extra_payload: dict | None = None) -> dict:
+    if channel == 'email':
+        # Data minimization: never store ticket description, requester, or raw email address in email outbox payloads.
+        payload = {
+            'id': ticket.get('id'),
+            'title': ' '.join(str(ticket.get('title') or '').split())[:120],
+            'category': ticket.get('category'),
+            'priority': ticket.get('priority'),
+            'created_at': ticket.get('created_at'),
+            'sla_deadline': ticket.get('sla_deadline'),
+            'status': ticket.get('status'),
+        }
+    else:
+        payload = {
+            key: ticket.get(key)
+            for key in (
+                'id', 'title', 'category', 'priority', 'requester', 'assignee',
+                'created_at', 'sla_deadline', 'status',
+            )
+        }
+    if extra_payload:
+        payload.update(extra_payload)
+    payload.update(notification_event=event_type, notification_event_id=event_id)
+    return payload
+
+
+def _resolve_email_recipient_status(connection, username: str, fingerprint: str) -> tuple[str, str, str]:
+    row = connection.execute(
+        'SELECT email, is_active, is_deleted FROM users WHERE username = ?',
+        (username,),
+    ).fetchone()
+    if row is None or row['is_deleted']:
+        return 'skipped', 'recipient_deleted', ''
+    if not row['is_active']:
+        return 'skipped', 'recipient_inactive', ''
+    email_addr = (row['email'] or '').strip()
+    if not email_addr or '@' not in email_addr:
+        return 'skipped', 'recipient_missing_email', ''
+    if not fingerprint:
+        return 'not_configured', 'not_configured', ''
+    return 'pending', '', fingerprint
+
+
+def enqueue(
+    connection,
+    ticket: dict,
+    event_type: str,
+    *,
+    channels: tuple[str, ...] = ('telegram',),
+    recipients: list[str] | tuple[str, ...] | None = None,
+    event_id: str | None = None,
+    extra_payload: dict | None = None,
+) -> int:
     """Caller owns the ticket transaction. No network or independent commit."""
     now = time.time()
-    event_id = uuid.uuid4().hex
-    payload = {key: ticket.get(key) for key in (
-        'id', 'title', 'description', 'category', 'priority', 'requester',
-        'created_at', 'sla_deadline', 'status',
-    )}
-    payload.update(notification_event=event_type, notification_event_id=event_id)
-    for channel in ('telegram',):
-        fingerprint = target_fingerprint(channel)
-        connection.execute("""INSERT INTO notification_outbox
-            (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
-             status, next_attempt_at, created_at, updated_at, last_error)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (uuid.uuid4().hex, event_id, ticket['id'], event_type, channel,
-             json.dumps(payload, ensure_ascii=False), fingerprint,
-             'pending' if fingerprint else 'not_configured', now, now, now,
-             '' if fingerprint else 'not_configured'))
+    resolved_event_id = event_id or uuid.uuid4().hex
+    inserted = 0
+
+    for channel in channels:
+        fingerprint = target_fingerprint(channel, event_type)
+        payload = _build_payload(ticket, event_type, resolved_event_id, channel, extra_payload)
+        if channel == 'email':
+            for username in recipients or ():
+                clean_user = (username or '').strip()
+                if not clean_user:
+                    continue
+                row_status, last_error, row_fp = _resolve_email_recipient_status(connection, clean_user, fingerprint)
+                if _insert_outbox_row(
+                    connection,
+                    event_id=resolved_event_id,
+                    ticket_id=ticket['id'],
+                    event_type=event_type,
+                    channel='email',
+                    recipient=clean_user,
+                    payload=payload,
+                    fingerprint=row_fp,
+                    status=row_status,
+                    now_ts=now,
+                    last_error=last_error,
+                ):
+                    inserted += 1
+        else:
+            if _insert_outbox_row(
+                connection,
+                event_id=resolved_event_id,
+                ticket_id=ticket['id'],
+                event_type=event_type,
+                channel=channel,
+                recipient='',
+                payload=payload,
+                fingerprint=fingerprint,
+                status='pending' if fingerprint else 'not_configured',
+                now_ts=now,
+                last_error='' if fingerprint else 'not_configured',
+            ):
+                inserted += 1
+    return inserted
+
+
+def enqueue_assignment_email(
+    connection,
+    ticket: dict,
+    *,
+    assignee: str,
+    actor: str,
+    assigned_at: str,
+) -> int:
+    """Enqueue an assignment email for the new assignee (deduplicated per assignment timestamp)."""
+    event_id = f"assigned:{ticket['id']}:{assignee}:{assigned_at}"
+    return enqueue(
+        connection,
+        ticket,
+        'assigned',
+        channels=('email',),
+        recipients=[assignee],
+        event_id=event_id,
+        extra_payload={'assigned_by': actor},
+    )
+
+
+def enqueue_p1_critical(connection, ticket: dict, *, actor: str = '') -> int:
+    """Enqueue a single P1 critical Telegram alert + email to every active admin (excluding actor)."""
+    admin_rows = connection.execute(
+        "SELECT username FROM users WHERE role = 'admin' AND is_active = 1 AND is_deleted = 0 "
+        "AND username != ? ORDER BY username",
+        (actor,),
+    ).fetchall()
+    admin_usernames = [row['username'] for row in admin_rows]
+    event_id = f"p1:{ticket['id']}"
+    return enqueue(
+        connection,
+        ticket,
+        'p1_critical',
+        channels=('telegram', 'email'),
+        recipients=admin_usernames,
+        event_id=event_id,
+    )
 
 
 def claim(now: float | None = None) -> dict | None:
@@ -125,7 +350,7 @@ def claim(now: float | None = None) -> dict | None:
             last_error = 'lease_expired_delivery_unknown', updated_at = ?, lease_token = '', lease_until = 0
             WHERE status = 'processing' AND lease_until <= ? AND attempts >= max_attempts""", (now, now))
         # Keep legacy Discord history, but never claim it for delivery.
-        query = """SELECT * FROM notification_outbox WHERE channel = 'telegram' AND attempts < max_attempts AND
+        query = """SELECT * FROM notification_outbox WHERE channel IN ('telegram', 'email') AND attempts < max_attempts AND
             ((status = 'pending' AND next_attempt_at <= ?) OR (status = 'processing' AND lease_until <= ?))
             ORDER BY next_attempt_at, id LIMIT 1"""
         if store._database_url:
@@ -142,40 +367,92 @@ def claim(now: float | None = None) -> dict | None:
         return claimed
 
 
-def finish(item: dict, outcome: str, now: float | None = None) -> bool:
+def finish(item: dict, outcome: str, now: float | None = None, *, error_detail: str | None = None) -> bool:
     from app import store
     now = time.time() if now is None else now
     accepted = outcome == 'accepted'
     if accepted:
         status = 'accepted'
+        last_error = ''
+    elif outcome == 'skipped':
+        status = 'skipped'
+        last_error = error_detail or 'recipient_skipped'
     elif outcome in {'not_configured', 'config_changed'}:
         status = outcome
+        last_error = outcome
     else:
         status = 'failed' if item['attempts'] >= item['max_attempts'] else 'pending'
+        last_error = outcome
     attempt_in_cycle = MAX_ATTEMPTS - item['max_attempts'] + item['attempts']
     with store._connect() as connection:
         result = connection.execute("""UPDATE notification_outbox SET status = ?, last_error = ?,
             next_attempt_at = ?, lease_until = 0, lease_token = '', updated_at = ?, accepted_at = ?
             WHERE id = ? AND status = 'processing' AND lease_token = ? AND lease_until > ?""",
-            (status, '' if accepted else outcome, now + min(300, 5 * 2 ** max(0, min(6, attempt_in_cycle - 1))),
+            (status, last_error, now + min(300, 5 * 2 ** max(0, min(6, attempt_in_cycle - 1))),
              now, now if accepted else None, item['id'], item['lease_token'], now))
         return result.rowcount == 1
 
 
+def _lookup_email_recipient(username: str) -> tuple[str | None, str]:
+    """Fetch fresh recipient email at send time without holding a DB connection during network I/O."""
+    from app import store
+
+    if not username:
+        return None, 'recipient_missing_email'
+    with store._connect() as connection:
+        row = connection.execute(
+            'SELECT email, is_active, is_deleted FROM users WHERE username = ?',
+            (username,),
+        ).fetchone()
+    if row is None or row['is_deleted']:
+        return None, 'recipient_deleted'
+    if not row['is_active']:
+        return None, 'recipient_inactive'
+    email_addr = (row['email'] or '').strip()
+    if not email_addr or '@' not in email_addr:
+        return None, 'recipient_missing_email'
+    return email_addr, ''
+
+
 def process_notification_outbox(limit: int = 10) -> int:
     """Short bounded batches; never hold a DB connection while calling a provider."""
-    from app.notifications import notify_telegram
+    from app import email_sender
+    from app.notifications import format_notification_email, notify_telegram
 
     processed = 0
     for _ in range(limit):
         item = claim()
         if item is None:
             break
-        fingerprint = target_fingerprint(item['channel'])
+        fingerprint = target_fingerprint(item['channel'], item['event_type'])
+        error_detail: str | None = None
         if not fingerprint:
             outcome = 'not_configured'
         elif fingerprint != item['target_fingerprint']:
             outcome = 'config_changed'
+        elif item['channel'] == 'email':
+            to_email, skip_reason = _lookup_email_recipient(item.get('recipient', ''))
+            if not to_email:
+                outcome = 'skipped'
+                error_detail = skip_reason
+            else:
+                try:
+                    payload = json.loads(item['payload'])
+                    subject, body = format_notification_email(item['event_type'], payload)
+                    ok = email_sender.dispatch_email(
+                        to_email,
+                        subject,
+                        body,
+                        extra_record={
+                            'type': item['event_type'],
+                            'ticket_id': item['ticket_id'],
+                            'recipient': item.get('recipient', ''),
+                        },
+                    )
+                    outcome = 'accepted' if ok else 'provider_rejected'
+                except Exception:
+                    # Persist only an enum, never exception messages containing URLs/tokens.
+                    outcome = 'provider_exception'
         else:
             try:
                 payload = json.loads(item['payload'])
@@ -183,7 +460,7 @@ def process_notification_outbox(limit: int = 10) -> int:
             except Exception:
                 # Persist only an enum, never exception messages containing URLs/tokens.
                 outcome = 'provider_exception'
-        finish(item, outcome)
+        finish(item, outcome, error_detail=error_detail)
         processed += 1
     return processed
 
@@ -196,7 +473,7 @@ def wake_notification_worker() -> None:
         logger.warning('Notification wake-up failed: %s', type(exc).__name__)
 
 
-PUBLIC_COLUMNS = ('id, event_id, ticket_id, event_type, channel, status, attempts, max_attempts, '
+PUBLIC_COLUMNS = ('id, event_id, ticket_id, event_type, channel, recipient, status, attempts, max_attempts, '
                   'next_attempt_at, last_error, created_at, updated_at, accepted_at')
 
 
@@ -233,11 +510,17 @@ def retry_delivery(delivery_id: str, actor: str) -> None:
         row = connection.execute(query, (delivery_id,)).fetchone()
         if row is None:
             raise LookupError('Delivery not found')
-        if row['status'] not in {'failed', 'not_configured', 'config_changed'}:
-            raise ValueError('Only terminal failed or unconfigured deliveries can be retried')
-        fingerprint = target_fingerprint(row['channel'])
+        if row['status'] not in {'failed', 'not_configured', 'config_changed', 'skipped'}:
+            raise ValueError('Only terminal failed, skipped, or unconfigured deliveries can be retried')
+        fingerprint = target_fingerprint(row['channel'], row['event_type'])
         if not fingerprint:
             raise ValueError('Channel is not configured')
+        if row['channel'] == 'email':
+            recipient_status, skip_reason, _ = _resolve_email_recipient_status(
+                connection, row['recipient'], fingerprint
+            )
+            if recipient_status == 'skipped':
+                raise ValueError(f'Recipient cannot receive email ({skip_reason})')
         now = time.time()
         connection.execute("""UPDATE notification_outbox SET status = 'pending',
             target_fingerprint = ?, max_attempts = attempts + ?, next_attempt_at = ?,
@@ -318,35 +601,21 @@ def scan_sla_alerts(
             )
 
             for channel in ('telegram',):
-                fingerprint = target_fingerprint(channel)
-                if store._database_url:
-                    cursor = connection.execute(
-                        """INSERT INTO notification_outbox
-                           (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
-                            status, next_attempt_at, created_at, updated_at, last_error)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                           ON CONFLICT (event_id, channel) DO NOTHING""",
-                        (
-                            uuid.uuid4().hex, event_id, ticket['id'], event_type, channel,
-                            json.dumps(payload, ensure_ascii=False), fingerprint,
-                            'pending' if fingerprint else 'not_configured', now_ts, now_ts, now_ts,
-                            '' if fingerprint else 'not_configured',
-                        ),
-                    )
-                else:
-                    cursor = connection.execute(
-                        """INSERT OR IGNORE INTO notification_outbox
-                           (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
-                            status, next_attempt_at, created_at, updated_at, last_error)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                        (
-                            uuid.uuid4().hex, event_id, ticket['id'], event_type, channel,
-                            json.dumps(payload, ensure_ascii=False), fingerprint,
-                            'pending' if fingerprint else 'not_configured', now_ts, now_ts, now_ts,
-                            '' if fingerprint else 'not_configured',
-                        ),
-                    )
-                if cursor.rowcount == 1:
+                fingerprint = target_fingerprint(channel, event_type)
+                inserted_row = _insert_outbox_row(
+                    connection,
+                    event_id=event_id,
+                    ticket_id=ticket['id'],
+                    event_type=event_type,
+                    channel=channel,
+                    recipient='',
+                    payload=payload,
+                    fingerprint=fingerprint,
+                    status='pending' if fingerprint else 'not_configured',
+                    now_ts=now_ts,
+                    last_error='' if fingerprint else 'not_configured',
+                )
+                if inserted_row:
                     enqueued += 1
                     store._record_audit(
                         connection,

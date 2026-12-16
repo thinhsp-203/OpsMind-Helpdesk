@@ -293,7 +293,13 @@ function setSignedIn(user) {
     ? "Theo dõi hàng đợi, ưu tiên và thời hạn xử lý."
     : "Mọi yêu cầu hỗ trợ của bạn, được theo dõi rõ ràng.";
   configureWorkspaceNavigation(user.role);
-  setWorkspaceView(user.role === "admin" || user.role === "agent" ? "dashboard" : "dashboard");
+  const hashTicketId = parseTicketIdFromHash();
+  if (hashTicketId) {
+    state.focusedTicketId = hashTicketId;
+    setWorkspaceView("tickets");
+  } else {
+    setWorkspaceView("dashboard");
+  }
   byId("statTotalLabel").textContent = isStaff ? "Tổng ticket" : "Ticket của bạn";
   refreshWorkspace().catch((error) => {
     if (error?.sessionExpired || state.token === "") return;
@@ -771,6 +777,14 @@ async function handleResetPassword(event) {
   }
 }
 
+function parseTicketIdFromHash() {
+  const hash = window.location.hash || "";
+  const match = hash.match(/^#?ticket-(\d+)$/);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1], 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 function checkResetPasswordTokenInUrl() {
   const hash = window.location.hash || "";
   const match = hash.match(/reset-token=([^&]+)/);
@@ -778,6 +792,16 @@ function checkResetPasswordTokenInUrl() {
     signOut();
     const token = decodeURIComponent(match[1]);
     openResetPasswordModal(token);
+    return;
+  }
+  const hashTicketId = parseTicketIdFromHash();
+  if (hashTicketId && state.user && state.token) {
+    state.focusedTicketId = hashTicketId;
+    setWorkspaceView("tickets");
+    loadTickets().catch((error) => {
+      if (error?.sessionExpired || state.token === "") return;
+      console.error("Không thể mở ticket theo liên kết:", error);
+    });
   }
 }
 

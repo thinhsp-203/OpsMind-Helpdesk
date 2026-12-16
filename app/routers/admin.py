@@ -212,7 +212,7 @@ def test_notification_channel(
 def notification_deliveries(request: Request, status: str | None = None, limit: int = 50, before_id: str | None = None) -> list[dict]:
     from app.notification_outbox import list_deliveries
     require_admin(current_user(request))
-    if status not in {None, 'pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed'}:
+    if status not in {None, 'pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed', 'skipped'}:
         raise HTTPException(status_code=422, detail="Invalid delivery status")
     try:
         return list_deliveries(status, limit, before_id)

@@ -629,7 +629,7 @@
     "Tạo ticket": "Create a ticket",
     "Theo dõi yêu cầu": "Track requests",
     "🚨 P1 · Khẩn cấp": "🚨 P1 · Urgent",
-    "Tạo ticket ưu tiên P1; chưa có xác nhận nhân viên tiếp nhận.": "Create a P1 ticket; staff acknowledgement is not confirmed.",
+    "Tạo ticket ưu tiên P1 (gửi cảnh báo Telegram và email Admin theo cấu hình kênh); chưa có xác nhận nhân viên tiếp nhận.": "Create a P1 ticket (sends Telegram and Admin email alerts based on channel configuration); staff acknowledgement is not confirmed.",
     "Thông báo phụ thuộc cấu hình kênh; chưa có xác nhận gửi.": "Notifications depend on channel configuration; delivery is not confirmed.",
     "🚨 Tạo ticket P1": "🚨 Create P1 ticket",
     "Đang tạo ticket P1...": "Creating P1 ticket...",
@@ -737,6 +737,11 @@
     "Đã tạo tài liệu thành công.": "Document created successfully.",
     "Không có tóm tắt": "No summary",
     "Xem nội dung phiên bản này": "View this version content",
+    "Bỏ qua (không đủ điều kiện gửi)": "Skipped (no eligible recipient)",
+    "Đang chờ gửi": "Pending delivery",
+    "Giao việc (Email)": "Assignment (Email)",
+    "Cảnh báo khẩn cấp P1": "P1 critical alert",
+    "Nhắc tiếp nhận P1": "P1 acknowledgement reminder",
   };
 
   const englishToVietnamese = Object.fromEntries(
@@ -843,6 +848,13 @@
           [/^Liên kết đặt lại mật khẩu cho (.*) \(hiệu lực (\d+) phút\):$/, "Password reset link for $1 (valid for $2 minutes):"],
           [/^Mã token: (.*)$/, "Token code: $1"],
           [/^\(Đã sao chép liên kết vào clipboard\)$/, "(Link copied to clipboard)"],
+          [/^Ticket #(\d+) — Giao việc \(Email\)$/, "Ticket #$1 — Assignment (Email)"],
+          [/^Ticket #(\d+) — Cảnh báo khẩn cấp P1$/, "Ticket #$1 — P1 critical alert"],
+          [/^Ticket #(\d+) — Nhắc tiếp nhận P1$/, "Ticket #$1 — P1 acknowledgement reminder"],
+          [/^Ticket #(\d+) — Tạo ticket mới$/, "Ticket #$1 — New ticket"],
+          [/^Ticket #(\d+) — Chuyển cấp sự cố$/, "Ticket #$1 — Escalated incident"],
+          [/^Ticket #(\d+) — Cảnh báo sắp hết hạn SLA$/, "Ticket #$1 — SLA due-soon alert"],
+          [/^Ticket #(\d+) — Cảnh báo quá hạn SLA$/, "Ticket #$1 — SLA overdue alert"],
         ]
         : [
           [/^Hello, (.*)$/, "Xin chào, $1"],
@@ -929,6 +941,13 @@
           [/^Password reset link for (.*) \(valid for (\d+) minutes\):$/, "Liên kết đặt lại mật khẩu cho $1 (hiệu lực $2 phút):"],
           [/^Token code: (.*)$/, "Mã token: $1"],
           [/^\(Link copied to clipboard\)$/, "(Đã sao chép liên kết vào clipboard)"],
+          [/^Ticket #(\d+) — Assignment \(Email\)$/, "Ticket #$1 — Giao việc (Email)"],
+          [/^Ticket #(\d+) — P1 critical alert$/, "Ticket #$1 — Cảnh báo khẩn cấp P1"],
+          [/^Ticket #(\d+) — P1 acknowledgement reminder$/, "Ticket #$1 — Nhắc tiếp nhận P1"],
+          [/^Ticket #(\d+) — New ticket$/, "Ticket #$1 — Tạo ticket mới"],
+          [/^Ticket #(\d+) — Escalated incident$/, "Ticket #$1 — Chuyển cấp sự cố"],
+          [/^Ticket #(\d+) — SLA due-soon alert$/, "Ticket #$1 — Cảnh báo sắp hết hạn SLA"],
+          [/^Ticket #(\d+) — SLA overdue alert$/, "Ticket #$1 — Cảnh báo quá hạn SLA"],
         ];
       for (const [pattern, replacement] of rules) {
         if (pattern.test(result)) {

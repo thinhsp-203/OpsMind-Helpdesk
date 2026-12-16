@@ -122,6 +122,15 @@ const roundtripPairs = [
   ["Mật khẩu mới thinh", "New password thinh"],
   ["CỔNG HỖ TRỢ NỘI BỘ", "INTERNAL IT SUPPORT"],
   ["Đã giải quyết và đã đóng", "Resolved and closed"],
+  ["Bỏ qua (không đủ điều kiện gửi)", "Skipped (no eligible recipient)"],
+  ["Đang chờ gửi", "Pending delivery"],
+  ["Ticket #12 — Giao việc (Email)", "Ticket #12 — Assignment (Email)"],
+  ["Ticket #12 — Cảnh báo khẩn cấp P1", "Ticket #12 — P1 critical alert"],
+  ["Ticket #12 — Nhắc tiếp nhận P1", "Ticket #12 — P1 acknowledgement reminder"],
+  [
+    "Tạo ticket ưu tiên P1 (gửi cảnh báo Telegram và email Admin theo cấu hình kênh); chưa có xác nhận nhân viên tiếp nhận.",
+    "Create a P1 ticket (sends Telegram and Admin email alerts based on channel configuration); staff acknowledgement is not confirmed.",
+  ],
 ];
 
 for (const [vi, en] of roundtripPairs) {

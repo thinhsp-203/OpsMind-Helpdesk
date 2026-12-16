@@ -9,7 +9,7 @@ Hỗ trợ:
 from __future__ import annotations
 
 import contextlib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 import os
@@ -64,20 +64,165 @@ def get_notification_history() -> list[dict[str, Any]]:
         'accepted': 'Provider accepted',
         'failed': 'Failed; review required', 'not_configured': 'Not configured',
         'config_changed': 'Config changed; review required',
+        'skipped': 'Skipped (no eligible recipient)',
+    }
+    event_titles = {
+        'created': 'Tạo ticket mới',
+        'escalated': 'Chuyển cấp sự cố',
+        'sla_due_soon': 'Cảnh báo sắp hết hạn SLA',
+        'sla_overdue': 'Cảnh báo quá hạn SLA',
+        'assigned': 'Giao việc (Email)',
+        'p1_critical': 'Cảnh báo khẩn cấp P1',
+        'p1_ack_reminder': 'Nhắc tiếp nhận P1',
+    }
+    channel_labels = {
+        'telegram': 'Telegram Bot',
+        'email': 'Email',
+        'discord': 'Discord (retired)',
     }
     persisted = [{
-        'id': row['id'], 'channel': row['channel'], 'channel_label': row['channel'],
-        'event_type': f"Ticket #{row['ticket_id']} — {row['event_type']}",
-        'recipient': 'Not configured' if row['status'] == 'not_configured' else 'Channel snapshot',
+        'id': row['id'],
+        'channel': row['channel'],
+        'channel_label': channel_labels.get(row['channel'], row['channel']),
+        'event_type': f"Ticket #{row['ticket_id']} — {event_titles.get(row['event_type'], row['event_type'])}",
+        'recipient': (
+            row['recipient']
+            if row.get('recipient')
+            else ('Not configured' if row['status'] == 'not_configured' else 'Channel snapshot')
+        ),
         'timestamp': datetime.fromtimestamp(row['updated_at'], timezone.utc).isoformat(),
         'status': 'success' if row['status'] == 'accepted' else row['status'],
-        'status_label': labels[row['status']],
+        'status_label': labels.get(row['status'], row['status']),
         'message': f"Event {row['event_id']} | attempts {row['attempts']}/{row['max_attempts']} | {row['last_error']} | Staff acknowledgement unknown",
     } for row in list_deliveries()]
     return persisted + list(NOTIFICATION_HISTORY)
 
 # Danh sách tên miền được phép gửi thông báo (phòng vệ SSRF)
 ALLOWED_TELEGRAM_DOMAINS = {"api.telegram.org"}
+
+VIETNAM_TZ = timezone(timedelta(hours=7))
+
+PRIORITY_LABELS_FULL_VI = {
+    "urgent": "P1 · Khẩn cấp",
+    "high": "P2 · Cao",
+    "medium": "P3 · Thông thường",
+    "low": "P4 · Thấp",
+}
+
+CATEGORY_NAMES_VI = {
+    "network": "Mạng & VPN",
+    "hardware": "Phần cứng & Máy in",
+    "software": "Phần mềm & Email",
+    "security": "Tài khoản & Bảo mật",
+    "general": "Hỗ trợ chung",
+}
+
+
+def resolve_telegram_chat_id(event_type: str = "") -> str:
+    """Resolve target Telegram chat ID; P1 critical events prefer TELEGRAM_CRITICAL_CHAT_ID."""
+    if event_type in {"p1_critical", "p1_ack_reminder"}:
+        critical_chat = os.environ.get("TELEGRAM_CRITICAL_CHAT_ID", "").strip().strip("'\"")
+        if critical_chat:
+            return critical_chat
+    return os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip("'\"")
+
+
+def format_vietnam_time(iso_str: str | None) -> str:
+    """Format ISO-8601 timestamp into GMT+7 human-readable string."""
+    if not iso_str:
+        return "—"
+    try:
+        dt = datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        vn_dt = dt.astimezone(VIETNAM_TZ)
+        return vn_dt.strftime("%H:%M %d/%m/%Y (GMT+7)")
+    except (TypeError, ValueError):
+        return str(iso_str)[:50]
+
+
+def build_ticket_link(ticket_id: Any, base_url: str = "") -> str:
+    """Build deep link to a ticket using PUBLIC_BASE_URL when configured."""
+    from app import config
+
+    clean_base = (config.PUBLIC_BASE_URL or base_url or "").strip().rstrip("/")
+    if not clean_base:
+        return ""
+    return f"{clean_base}/#ticket-{ticket_id}"
+
+
+def format_assignment_email(payload: dict) -> tuple[str, str]:
+    """Build minimal-PII subject & plain-text body for ticket assignment emails."""
+    ticket_id = payload.get("id", "—")
+    title = " ".join(str(payload.get("title") or "—").split())[:120]
+    prio_raw = str(payload.get("priority", "medium")).lower()
+    prio_vi = PRIORITY_LABELS_FULL_VI.get(prio_raw, prio_raw.title())
+    cat_raw = str(payload.get("category", "general")).lower()
+    cat_vi = CATEGORY_NAMES_VI.get(cat_raw, cat_raw)
+    sla_vn = format_vietnam_time(payload.get("sla_deadline"))
+    assigned_by = " ".join(str(payload.get("assigned_by") or "Quản trị viên").split())[:80]
+    link = build_ticket_link(ticket_id, str(payload.get("base_url") or ""))
+
+    subject = f"[OpsMind] Bạn được giao ticket #{ticket_id} · {prio_vi}"
+    lines = [
+        "Xin chào kỹ thuật viên,",
+        "",
+        "Bạn vừa được phân công xử lý một yêu cầu hỗ trợ CNTT trên hệ thống OpsMind Helpdesk:",
+        f"- Mã ticket: #{ticket_id}",
+        f"- Tiêu đề: {title}",
+        f"- Danh mục: {cat_vi}",
+        f"- Mức ưu tiên: {prio_vi}",
+        f"- Hạn xử lý (SLA): {sla_vn}",
+        f"- Người giao việc: {assigned_by}",
+    ]
+    if link:
+        lines.append(f"- Mở trực tiếp: {link}")
+    lines.extend([
+        "",
+        "Vui lòng đăng nhập OpsMind Helpdesk để xem chi tiết đầy đủ và tiếp nhận xử lý.",
+        "(Nội dung mô tả sự cố và thông tin người yêu cầu không được đính kèm trong email nhằm bảo vệ dữ liệu nội bộ.)",
+    ])
+    return subject, "\n".join(lines)
+
+
+def format_p1_admin_email(payload: dict) -> tuple[str, str]:
+    """Build minimal-PII subject & plain-text body for P1 critical admin alerts."""
+    ticket_id = payload.get("id", "—")
+    title = " ".join(str(payload.get("title") or "—").split())[:120]
+    cat_raw = str(payload.get("category", "general")).lower()
+    cat_vi = CATEGORY_NAMES_VI.get(cat_raw, cat_raw)
+    sla_vn = format_vietnam_time(payload.get("sla_deadline"))
+    link = build_ticket_link(ticket_id, str(payload.get("base_url") or ""))
+
+    subject = f"[OpsMind] 🚨 Cảnh báo sự cố NGHIÊM TRỌNG P1 · Ticket #{ticket_id}"
+    lines = [
+        "Xin chào Quản trị viên,",
+        "",
+        "Hệ thống OpsMind Helpdesk vừa ghi nhận một sự cố mức độ NGHIÊM TRỌNG (P1 · Khẩn cấp):",
+        f"- Mã ticket: #{ticket_id}",
+        f"- Tiêu đề: {title}",
+        f"- Danh mục: {cat_vi}",
+        "- Mức ưu tiên: P1 · Khẩn cấp",
+        f"- Hạn xử lý (SLA): {sla_vn}",
+        "- Trạng thái tiếp nhận: Chưa có xác nhận nhân viên tiếp nhận.",
+    ]
+    if link:
+        lines.append(f"- Mở trực tiếp: {link}")
+    lines.extend([
+        "",
+        "Vui lòng đăng nhập hệ thống ngay để kiểm tra và điều phối xử lý sự cố.",
+        "(Mô tả chi tiết và thông tin người yêu cầu chỉ hiển thị trên cổng nội bộ sau khi đăng nhập.)",
+    ])
+    return subject, "\n".join(lines)
+
+
+def format_notification_email(event_type: str, payload: dict) -> tuple[str, str]:
+    """Dispatch email formatter by notification event type."""
+    if event_type == "assigned":
+        return format_assignment_email(payload)
+    if event_type == "p1_critical":
+        return format_p1_admin_email(payload)
+    raise ValueError(f"Unsupported email notification event_type: {event_type}")
 
 PRIORITY_NAMES_VI = {
     "low": "Thấp",
@@ -108,9 +253,10 @@ def _is_safe_url(url: str, allowed_domains: set[str]) -> bool:
 def notify_telegram_result(
     ticket: dict, bot_token: str | None = None, chat_id: str | None = None
 ) -> tuple[bool, str]:
-    """Gửi thông báo tạo ticket mới tới nhóm Telegram kèm thông báo chi tiết."""
+    """Gửi thông báo sự cố tới nhóm Telegram kèm thông tin chi tiết."""
+    notif_event = str(ticket.get("notification_event") or "created")
     token = (bot_token or os.environ.get("TELEGRAM_BOT_TOKEN", "")).strip().strip("'\"")
-    target_chat = (chat_id or os.environ.get("TELEGRAM_CHAT_ID", "")).strip().strip("'\"")
+    target_chat = (chat_id or resolve_telegram_chat_id(notif_event)).strip().strip("'\"")
 
     if not token or not target_chat:
         return False, "Chưa cấu hình TELEGRAM_BOT_TOKEN hoặc TELEGRAM_CHAT_ID."
@@ -127,12 +273,13 @@ def notify_telegram_result(
     prio_vi = PRIORITY_NAMES_VI.get(prio_raw, prio_raw.title())
     is_test = str(ticket.get("id")) == "TEST"
 
-    notif_event = str(ticket.get("notification_event") or "created")
     event_labels = {
         "created": ("🔔", "Có yêu cầu hỗ trợ mới"),
         "escalated": ("🔔", "Ticket được chuyển cấp"),
         "sla_due_soon": ("⏰", "CẢNH BÁO SẮP HẾT HẠN SLA"),
         "sla_overdue": ("🚨", "CẢNH BÁO QUÁ HẠN SLA"),
+        "p1_critical": ("🚨🚨", "SỰ CỐ NGHIÊM TRỌNG · P1"),
+        "p1_ack_reminder": ("🚨", "NHẮC TIẾP NHẬN SỰ CỐ P1"),
     }
     icon_prefix, event_label = event_labels.get(notif_event, ("🔔", "Thông báo sự cố"))
     if is_test:
@@ -140,6 +287,23 @@ def notify_telegram_result(
             "🔔 [OpsMind Helpdesk] Kiểm tra kết nối Telegram Bot\n\n"
             "Hệ thống kiểm tra kết nối cảnh báo tự động thành công.\n"
             f"🕒 Thời gian: {field('created_at', 50)}"
+        )
+    elif notif_event == "p1_critical":
+        cat_raw = str(ticket.get("category", "general")).lower()
+        cat_vi = CATEGORY_NAMES_VI.get(cat_raw, field("category", 80))
+        sla_vn = format_vietnam_time(ticket.get("sla_deadline"))
+        link = build_ticket_link(ticket.get("id", ""), str(ticket.get("base_url") or ""))
+        link_line = f"🔗 Chi tiết: {link}\n" if link else ""
+        text = (
+            f"{icon_prefix} {event_label} [OpsMind Helpdesk]\n\n"
+            f"Sự kiện: {field('notification_event_id', 40)}\n"
+            f"🎫 Mã sự cố: #{field('id', 30)}\n"
+            f"📌 Tiêu đề: {field('title', 120)}\n"
+            f"📂 Danh mục: {cat_vi}\n"
+            "⚡ Mức ưu tiên: P1 · Khẩn cấp\n"
+            f"⏳ Hạn xử lý (SLA): {sla_vn}\n"
+            f"{link_line}\n"
+            "⚠️ Chưa có xác nhận nhân viên tiếp nhận. Vui lòng tiếp nhận và xử lý ngay lập tức!"
         )
     elif notif_event in {"sla_due_soon", "sla_overdue"}:
         assignee_text = field("assignee", 80) if ticket.get("assignee") else "Chưa phân công"
@@ -310,13 +474,21 @@ def get_notification_channels_status() -> dict[str, dict[str, Any]]:
 
     tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip().strip("'\"")
     tg_chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip().strip("'\"")
+    tg_critical_chat = os.environ.get("TELEGRAM_CRITICAL_CHAT_ID", "").strip().strip("'\"")
 
     masked_chat = f"...{tg_chat[-4:]}" if len(tg_chat) >= 4 else ("Bật" if tg_chat else "Chưa cấu hình")
+    masked_critical = (
+        f"...{tg_critical_chat[-4:]}"
+        if len(tg_critical_chat) >= 4
+        else ("Bật" if tg_critical_chat else "Dùng chung nhóm mặc định")
+    )
 
     return {
         "telegram": {
             "enabled": bool(tg_token and tg_chat),
             "target": masked_chat,
+            "critical_chat_configured": bool(tg_token and tg_critical_chat),
+            "critical_target": masked_critical,
         },
         "email": email_sender.get_email_status(),
         "history": get_notification_history(),

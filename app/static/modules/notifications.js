@@ -92,8 +92,22 @@ function renderNotificationHistory(history) {
 
     const badge = document.createElement("span");
     const isSuccess = item.status === "success" || item.status === "active";
-    badge.className = `tag ${isSuccess ? "tag-status-published" : "tag-status-draft"}`;
-    badge.textContent = translateText(item.status_label || (isSuccess ? "Thành công" : "Lỗi"));
+    const isSkipped = item.status === "skipped";
+    const isPending = item.status === "pending" || item.status === "processing";
+    let tagClass = "tag-status-draft";
+    let defaultLabel = "Lỗi";
+    if (isSuccess) {
+      tagClass = "tag-status-published";
+      defaultLabel = "Thành công";
+    } else if (isSkipped) {
+      tagClass = "tag-status-pending";
+      defaultLabel = "Bỏ qua (không đủ điều kiện gửi)";
+    } else if (isPending) {
+      tagClass = "tag-status-pending";
+      defaultLabel = "Đang chờ gửi";
+    }
+    badge.className = `tag ${tagClass}`;
+    badge.textContent = translateText(item.status_label || defaultLabel);
 
     row.append(left, badge);
     container.append(row);

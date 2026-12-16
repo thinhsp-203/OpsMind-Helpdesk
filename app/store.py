@@ -1180,22 +1180,43 @@ def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
         connection.execute("UPDATE tickets SET assignee = NULL WHERE assignee = ?", (username,))
         connection.execute("DELETE FROM chat_sessions WHERE user_id = ?", (username,))
 
-        # Snapshots must not keep the deleted requester's or assignee's identifier.
-        rows = connection.execute("SELECT id, payload FROM notification_outbox").fetchall()
+        # Snapshots must not keep the deleted requester's, assignee's, or recipient's identifier.
+        rows = connection.execute("SELECT id, recipient, status, payload FROM notification_outbox").fetchall()
+        now_ts = datetime.now(timezone.utc).timestamp()
         for row in rows:
             payload = json.loads(row["payload"])
-            changed = False
+            payload_changed = False
             if payload.get("requester") == username:
                 payload["requester"] = anonymous
-                changed = True
+                payload_changed = True
             if payload.get("assignee") == username:
                 payload["assignee"] = None
-                changed = True
-            if changed:
-                connection.execute(
-                    "UPDATE notification_outbox SET payload = ? WHERE id = ?",
-                    (json.dumps(payload, ensure_ascii=False), row["id"]),
-                )
+                payload_changed = True
+            if payload.get("assigned_by") == username:
+                payload["assigned_by"] = anonymous
+                payload_changed = True
+            recipient_match = row["recipient"] == username
+            if payload_changed or recipient_match:
+                new_payload = json.dumps(payload, ensure_ascii=False) if payload_changed else row["payload"]
+                if recipient_match:
+                    anon_recipient = f"{anonymous}:{row['id'][:8]}"
+                    if row["status"] in {"pending", "processing"}:
+                        connection.execute(
+                            "UPDATE notification_outbox SET payload = ?, recipient = ?, status = 'skipped', "
+                            "last_error = 'recipient_deleted', lease_until = 0, lease_token = '', updated_at = ? "
+                            "WHERE id = ?",
+                            (new_payload, anon_recipient, now_ts, row["id"]),
+                        )
+                    else:
+                        connection.execute(
+                            "UPDATE notification_outbox SET payload = ?, recipient = ?, updated_at = ? WHERE id = ?",
+                            (new_payload, anon_recipient, now_ts, row["id"]),
+                        )
+                else:
+                    connection.execute(
+                        "UPDATE notification_outbox SET payload = ? WHERE id = ?",
+                        (new_payload, row["id"]),
+                    )
 
         # Revoke tokens and jobs
         connection.execute("DELETE FROM password_reset_tokens WHERE username = ?", (username,))
@@ -1475,8 +1496,11 @@ def create_ticket(
                                (ticket_id, requester, request_key))
         _record_audit(connection, ticket_id, requester, "created", None, "new")
         row = connection.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
-        from app.notification_outbox import enqueue
-        enqueue(connection, dict(row), 'created')
+        from app.notification_outbox import enqueue, enqueue_p1_critical
+        if priority == "urgent":
+            enqueue_p1_critical(connection, dict(row), actor=requester)
+        else:
+            enqueue(connection, dict(row), 'created')
         return _ticket_dict(connection, row)
 
 
@@ -1576,6 +1600,9 @@ def update_ticket_fields(
         updated = connection.execute(
             "SELECT * FROM tickets WHERE id = ?", (ticket_id,)
         ).fetchone()
+        if updates.get("priority") == "urgent" and row["priority"] != "urgent":
+            from app.notification_outbox import enqueue_p1_critical
+            enqueue_p1_critical(connection, dict(updated), actor=actor)
         return _ticket_dict(connection, updated)
 
 
@@ -1655,6 +1682,15 @@ def assign_ticket(ticket_id: int, assignee: str, actor: str) -> dict[str, Any]:
         )
         _record_audit(connection, ticket_id, actor, "assigned", row["status"], row["status"], assignee)
         updated = connection.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
+        if assignee != row["assignee"] and assignee != actor:
+            from app.notification_outbox import enqueue_assignment_email
+            enqueue_assignment_email(
+                connection,
+                dict(updated),
+                assignee=assignee,
+                actor=actor,
+                assigned_at=timestamp,
+            )
         return _ticket_dict(connection, updated)
 
 

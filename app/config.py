@@ -98,3 +98,7 @@ if (not EMAIL_FROM or EMAIL_FROM == "noreply@opsmind.internal") and SMTP_USER an
 RESET_TOKEN_EXPIRE_MINUTES = int(os.getenv("RESET_TOKEN_EXPIRE_MINUTES", "15"))
 if RESET_TOKEN_EXPIRE_MINUTES < 1:
     raise RuntimeError("RESET_TOKEN_EXPIRE_MINUTES must be positive.")
+
+# Optional dedicated Telegram group for P1 critical alerts (falls back to TELEGRAM_CHAT_ID)
+TELEGRAM_CRITICAL_CHAT_ID = os.getenv("TELEGRAM_CRITICAL_CHAT_ID", "").strip().strip("'\"")
+P1_ACK_TIMEOUT_MINUTES = max(1, int(os.getenv("P1_ACK_TIMEOUT_MINUTES", "15")))

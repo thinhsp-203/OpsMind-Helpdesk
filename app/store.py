@@ -231,6 +231,7 @@ def seed_builtin_knowledge(
             )
 
 ANONYMIZED_USER = "Người dùng đã xóa"
+SYSTEM_USER = "system"
 
 
 def _ensure_anonymized_user(connection) -> str:
@@ -245,6 +246,20 @@ def _ensure_anonymized_user(connection) -> str:
             (ANONYMIZED_USER, secrets.token_hex(32)),
         )
     return ANONYMIZED_USER
+
+
+def _ensure_system_user(connection) -> str:
+    row = connection.execute(
+        "SELECT username FROM users WHERE username = ?",
+        (SYSTEM_USER,),
+    ).fetchone()
+    if not row:
+        connection.execute(
+            "INSERT INTO users (username, password_hash, role, full_name, is_active, is_deleted, session_epoch) "
+            "VALUES (?, '!', 'user', 'Hệ thống', 0, 1, ?)",
+            (SYSTEM_USER, secrets.token_hex(32)),
+        )
+    return SYSTEM_USER
 
 
 INSECURE_ADMIN_PASSWORDS: set[str] = {
@@ -613,6 +628,7 @@ def initialize_store() -> None:
                 )
         _ensure_session_epochs(connection)
         _ensure_anonymized_user(connection)
+        _ensure_system_user(connection)
         seed_builtin_knowledge(connection)
         from app.notification_outbox import initialize
         initialize(connection)
@@ -647,6 +663,8 @@ def reset_store() -> None:
                     (admin_name, _password_hash(admin_pwd)),
                 )
             _ensure_session_epochs(connection)
+            _ensure_anonymized_user(connection)
+            _ensure_system_user(connection)
             seed_builtin_knowledge(connection)
             return
         connection.execute("DELETE FROM email_deliveries")
@@ -1121,8 +1139,8 @@ def _lock_admin_membership(connection) -> None:
 
 def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
     """Permanently delete a user account and anonymize their tickets, comments, and history."""
-    if username == ANONYMIZED_USER or username.startswith("nguoi_dung_da_xoa_"):
-        raise ValueError("Không thể xóa tài khoản ẩn danh hệ thống.")
+    if username in {ANONYMIZED_USER, SYSTEM_USER} or username.startswith("nguoi_dung_da_xoa_"):
+        raise ValueError("Không thể xóa tài khoản hệ thống.")
 
     with _connect() as connection:
         _begin_credential_write(connection)
@@ -1162,12 +1180,18 @@ def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
         connection.execute("UPDATE tickets SET assignee = NULL WHERE assignee = ?", (username,))
         connection.execute("DELETE FROM chat_sessions WHERE user_id = ?", (username,))
 
-        # Snapshots must not keep the deleted requester's identifier or be sent later.
+        # Snapshots must not keep the deleted requester's or assignee's identifier.
         rows = connection.execute("SELECT id, payload FROM notification_outbox").fetchall()
         for row in rows:
             payload = json.loads(row["payload"])
+            changed = False
             if payload.get("requester") == username:
                 payload["requester"] = anonymous
+                changed = True
+            if payload.get("assignee") == username:
+                payload["assignee"] = None
+                changed = True
+            if changed:
                 connection.execute(
                     "UPDATE notification_outbox SET payload = ? WHERE id = ?",
                     (json.dumps(payload, ensure_ascii=False), row["id"]),

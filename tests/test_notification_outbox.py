@@ -7,20 +7,27 @@ from unittest.mock import Mock
 from fastapi.testclient import TestClient
 import pytest
 
-from app import store
+from app import config, store
 from app.main import app
 
 client = TestClient(app)
 
 
-@pytest.fixture(autouse=True)
-def isolated_outbox(tmp_path, monkeypatch):
+@pytest.fixture(autouse=True, params=['sqlite', 'postgres'])
+def isolated_outbox(request, tmp_path, monkeypatch):
+    database_url = os.getenv('DATABASE_URL', '') if request.param == 'postgres' else ''
+    if request.param == 'postgres' and not database_url:
+        pytest.skip('DATABASE_URL is not configured for PostgreSQL outbox tests')
+    monkeypatch.setattr(store, '_database_url', database_url)
     monkeypatch.setattr(store, '_database_path', tmp_path / 'db.sqlite3')
-    monkeypatch.setattr(store, '_database_url', '')
+    monkeypatch.setattr(store, 'DEMO_MODE', True)
+    monkeypatch.setattr(config, 'DEMO_MODE', True)
     for key in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'DISCORD_WEBHOOK_URL'):
         monkeypatch.delenv(key, raising=False)
     store.initialize_store()
     store.reset_store()
+    yield
+    store.close_database_pool()
 
 
 def headers(role='admin'):
@@ -197,7 +204,7 @@ def test_pending_and_claimed_work_survive_new_process(monkeypatch):
     first = outbox.claim()
     with store._connect() as connection:
         connection.execute('UPDATE notification_outbox SET lease_until = 0 WHERE id = ?', (first['id'],))
-    environment = {**os.environ, 'DATABASE_URL': '', 'HELPDESK_DB_PATH': str(store._database_path),
+    environment = {**os.environ, 'DATABASE_URL': store._database_url, 'HELPDESK_DB_PATH': str(store._database_path),
                    'DEMO_MODE': 'true', 'SECRET_KEY': 'AUD13-synthetic-secret-more-than-32-characters'}
     code = """
 from app import notifications, notification_outbox as outbox

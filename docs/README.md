@@ -9,9 +9,9 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 | 1–3 | Phiếu đăng ký, sổ tiến độ tuần, cam kết sản phẩm & metric | Bước 1–3; TC1, TC2.2 | [Báo cáo tuần 30/11](reports/BAO_CAO_TIEN_DO_TUAN_2026-11-30.md), [Tuần 6](reports/WEEK6_RESUBMISSION_2026-11-20.md), [SRS](SRS.md), [Bối cảnh](BAO_CAO_BOI_CANH.md) *(kèm bản ký GVHD)* |
 | 4 | Link Git repository có lịch sử commit suốt kỳ | TC2.2, TC2.4 | `https://github.com/thinhsp-203/OpsMind-Helpdesk` (`155+` commit `05/10`–`07/12`) |
 | 5 | Nhật ký sử dụng AI (AI Usage Log) | **TC2.3** | [AI_USAGE_LOG.md](AI_USAGE_LOG.md), [Hồ sơ Thịnh chuẩn TC2.3](verification/2026-12-04/thinh-prompt-log/THINH_AI_USAGE_LOG_RUBRIC_TC2_3.md), [Thịnh Antigravity `04/12 chiều–07/12`](verification/2026-12-07/thinh-prompt-log/README.md), [HUY_PROMPT_LOG.txt](verification/2026-12-03/huy-prompt-log/HUY_PROMPT_LOG.txt) *(đã gộp PR #24 tại `1a3bfd0`)*, [TRUNG_PROMPT_LOG.txt](verification/2026-12-03/trung-prompt-log/TRUNG_PROMPT_LOG.txt), [Trung Prompt `07/12`](verification/2026-12-07/trung_prompt.md) |
-| 6 | SRS/SDD kèm các sơ đồ thiết kế | **TC2.1** | [SRS.md](SRS.md), [SDD.md](SDD.md) *(gồm 6 sơ đồ + Từ điển 16 bảng ở Mục 12)*, [ASSISTANT_SPEC_V1.md](ASSISTANT_SPEC_V1.md) |
+| 6 | SRS/SDD kèm các sơ đồ thiết kế | **TC2.1** | [SRS.md](SRS.md), [SDD.md](SDD.md) *(gồm 6 sơ đồ + Từ điển 17 bảng ở Mục 12)*, [ASSISTANT_SPEC_V1.md](ASSISTANT_SPEC_V1.md) |
 | 7 | Phân tích tĩnh, quét secret, coding convention | **TC2.4** | [CODING_CONVENTION.md](CODING_CONVENTION.md), [Phân tích tĩnh](verification/2026-12-04/static-analysis-report.md), [Quét secret](verification/2026-12-04/secret-scan-report.md), [`scripts/scan_secrets.py`](../scripts/scan_secrets.py) |
-| 8 | Kế hoạch kiểm thử, bộ test, độ phủ, defect | **TC2.5** | [KE_HOACH_THUC_NGHIEM.md](KE_HOACH_THUC_NGHIEM.md) *(Mục 6: coverage cập nhật 05/12, 46 tệp test: 29 Python + 17 JS)*, [TEST_TRACEABILITY.md](TEST_TRACEABILITY.md), [DEFECT_TECH_DEBT_LOG.md](DEFECT_TECH_DEBT_LOG.md), [`tests/`](../tests/), [Log coverage `04/12`](verification/2026-12-04/pytest-coverage-2026-12-04.txt), [E2E trình duyệt thật `05/12`](verification/2026-12-05/README.md) |
+| 8 | Kế hoạch kiểm thử, bộ test, độ phủ, defect | **TC2.5** | [KE_HOACH_THUC_NGHIEM.md](KE_HOACH_THUC_NGHIEM.md) *(Mục 6: coverage cập nhật 05/12; hiện có 50 tệp test: 33 Python + 17 JS, 24 subtests JS)*, [TEST_TRACEABILITY.md](TEST_TRACEABILITY.md), [DEFECT_TECH_DEBT_LOG.md](DEFECT_TECH_DEBT_LOG.md), [`tests/`](../tests/), [Log coverage `04/12`](verification/2026-12-04/pytest-coverage-2026-12-04.txt), [E2E trình duyệt thật `05/12`](verification/2026-12-05/README.md) |
 | 9 | Pipeline CI/CD, lịch sử chạy & triển khai, link môi trường | **TC2.6** | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), [`Dockerfile`](../Dockerfile), [`render.yaml`](../render.yaml), [DEPLOYMENT.md](DEPLOYMENT.md) *(Hồ sơ 108 CI runs & 7 mốc Render)*, [github-actions-runs.json](verification/2026-12-04/github-actions-runs.json) |
 | 10 | Báo cáo thực nghiệm người dùng (kịch bản, ẩn danh, SUS) | **TC2.7** | [KE_HOACH_THUC_NGHIEM.md](KE_HOACH_THUC_NGHIEM.md) *(Mục 4–5: 5 kịch bản T1–T5, SUS Brooke 1996, bảng trống chờ đo thật)* |
 | 11 | Báo cáo trùng lặp & danh mục TLTK đánh dấu ngoại ngữ | **TC4** | [REFERENCES.md](REFERENCES.md) *(14 TLTK gồm 12 `[Ngoại ngữ]` + Phiếu chờ PDF Turnitin)* |
@@ -20,7 +20,7 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 
 - [Bối cảnh đề tài](BAO_CAO_BOI_CANH.md): Bài toán, phạm vi và đối tượng sử dụng.
 - [Yêu cầu phần mềm — SRS](SRS.md): Chức năng, tiêu chí chấp nhận và yêu cầu phi chức năng.
-- [Thiết kế hệ thống — SDD](SDD.md): Kiến trúc, 6 sơ đồ thiết kế khớp mã nguồn (Context, Component, ERD 16 bảng, 2 Sequence, FSM Ticket, Deployment) và Từ điển dữ liệu.
+- [Thiết kế hệ thống — SDD](SDD.md): Kiến trúc, 6 sơ đồ thiết kế khớp mã nguồn (Context, Component, ERD 17 bảng, 2 Sequence, FSM Ticket, Deployment) và Từ điển dữ liệu.
 - [Đặc tả trợ lý — phiên bản 1](ASSISTANT_SPEC_V1.md): Phạm vi, dữ kiện, hành động, quyền và thiết kế đánh giá độc lập.
 - [RAG baseline](RAG_BASELINE.md): Phương pháp và kết quả truy xuất trong phạm vi tài liệu.
 
@@ -48,6 +48,17 @@ Chọn tài liệu theo nhu cầu bên dưới. Báo cáo và minh chứng có n
 
 ## 4. Kiểm thử, thực nghiệm, tài liệu tham khảo và minh chứng
 
+- Hồ sơ Tuần 10 (`16/12/2026`):
+  - [Lượt Render sau đồng bộ KB (`week10-render-followup/`)](verification/2026-12-16/week10-render-followup/README.md): Đối chiếu Dashboard trước/sau (`f432f46`, `dep-dch12lc0916s73903rkg`), cập nhật từ khóa `slow_network_latency.md` v1 → v2 + Reindex, lượt chạy 36 ca mới ([`independent-36-post-kb-sync/`](verification/2026-12-16/week10-render-followup/independent-36-post-kb-sync/), Hit@1 `23/30`, Hit@3 `28/30`, OOS `6/6`) và đề xuất chấm ngữ nghĩa có AI hỗ trợ (chờ người chấm xác nhận).
+  - [Đính chính trạng thái và metadata tuần 10 — 16/12/2026](verification/2026-12-16/METADATA_CORRECTION.md): Chuẩn hóa `in_scope_metrics` (30 trong phạm vi) / `oos_metrics` (6 OOS) trên kết quả đã lưu mà không chạy lại đánh giá hay tự điền điểm chấm mới.
+- Hồ sơ Tuần 10 (`15/12/2026`):
+  - [Lượt đo Render 36 ca (`week10-render-36cases-live/`)](verification/2026-12-15/week10-render-36cases-live/) — dữ liệu phản hồi HTTP đầy đủ ([`summary.json`](verification/2026-12-15/week10-render-36cases-live/summary.json)), [bảng chấm `SCORING_SHEET.md`](verification/2026-12-15/week10-render-36cases-live/SCORING_SHEET.md) và [công bố đối chiếu SHA/Deploy & cảnh báo rà soát `PROVENANCE_AND_CASE_REVIEW.md`](verification/2026-12-15/week10-render-36cases-live/PROVENANCE_AND_CASE_REVIEW.md).
+  - [Lượt đo Local đầy đủ đầu ra (`week10-eval-full-http-v3/`)](verification/2026-12-15/week10-eval-full-http-v3/) — [`summary.json`](verification/2026-12-15/week10-eval-full-http-v3/summary.json) và [`SCORING_SHEET.md`](verification/2026-12-15/week10-eval-full-http-v3/SCORING_SHEET.md).
+- Hồ sơ đối chiếu bổ sung (`14/12/2026`):
+  - [Xác nhận ngày chấm ngữ nghĩa (`grading-dates/`)](verification/2026-12-14/grading-dates/README.md) — đối chiếu ngày chấm `10/12` và `11/12` do Huy cung cấp cùng các commit Git lịch sử.
+  - [Đối chiếu deploy Render v2 (`render-v2-deployment/`)](verification/2026-12-14/render-v2-deployment/README.md) — bằng chứng deploy `8084241` (`dep-dce143gae00c73frq940`) trước lượt đo `11/12`.
+  - [Rà soát căn cứ chấm ngữ nghĩa 120 cặp (`semantic-review/`)](verification/2026-12-14/semantic-review/README.md) — [`REVIEW_PROTOCOL.md`](verification/2026-12-14/semantic-review/REVIEW_PROTOCOL.md) và [`audit_summary.json`](verification/2026-12-14/semantic-review/audit_summary.json) xác nhận rà soát 120/120 cặp bởi Phạm Đức Trung ngày `15/12/2026`.
+- [Đánh giá bộ 30 ca độc lập trên Render v2 — 11/12/2026 (`independent-30-render-v2/`)](verification/2026-12-11/independent-30-render-v2/): [`summary.json`](verification/2026-12-11/independent-30-render-v2/summary.json) (Hit@1 `17/30`, Hit@3 `22/30`), [`SCORING_SHEET.md`](verification/2026-12-11/independent-30-render-v2/SCORING_SHEET.md) và [`MANIFEST_SHA256.json`](verification/2026-12-11/independent-30-render-v2/MANIFEST_SHA256.json).
 - [Hồ sơ bổ sung Tuần 7 — 07/12/2026](verification/2026-12-07/README.md):
   - [Benchmark Render có xác thực trên `e9a7a85` (`dep-dcb2sq49v7es738ecaq0`)](verification/2026-12-07/render-benchmark/) — đo lại đọc ticket sau bản sửa N+1 Issue #17 (`results.json`, `requests.jsonl`, `deployment.json`, `MANIFEST_SHA256.json`).
   - [Nhật ký prompt bổ sung `07/12/2026`](verification/2026-12-07/thinh-prompt-log/README.md) — của Thịnh (`15` lượt `A009`–`A023`) và [Trung (`trung_prompt.md`)](verification/2026-12-07/trung_prompt.md).

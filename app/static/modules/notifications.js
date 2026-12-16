@@ -12,13 +12,19 @@ function getAppById(id) {
   return window.byId ? window.byId(id) : document.getElementById(id);
 }
 
+function translateText(text) {
+  return typeof window !== "undefined" && window.helpdeskI18n?.translate
+    ? window.helpdeskI18n.translate(text)
+    : text;
+}
+
 function setAppMessage(id, text, isError = true) {
   if (window.setMessage) {
     window.setMessage(id, text, isError);
   } else {
     const el = document.getElementById(id);
     if (el) {
-      el.textContent = text;
+      el.textContent = translateText(text);
       el.className = isError ? "form-message error" : "form-message success";
     }
   }
@@ -31,15 +37,15 @@ function renderNotificationHistory(history) {
   container.replaceChildren();
 
   const items = Array.isArray(history) ? history : [];
-  if (countEl) countEl.textContent = `${items.length} bản ghi`;
+  if (countEl) countEl.textContent = translateText(`${items.length} bản ghi`);
 
   if (items.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
     const strong = document.createElement("strong");
-    strong.textContent = "Chưa có sự kiện thông báo";
+    strong.textContent = translateText("Chưa có sự kiện thông báo");
     const span = document.createElement("span");
-    span.textContent = "Các thông báo sự cố P1/P2 và thông báo thử nghiệm sẽ tự động hiển thị tại đây.";
+    span.textContent = translateText("Các thông báo sự cố P1/P2 và thông báo thử nghiệm sẽ tự động hiển thị tại đây.");
     empty.append(strong, span);
     container.append(empty);
     return;
@@ -67,17 +73,18 @@ function renderNotificationHistory(history) {
     textDiv.className = "notification-history-text";
 
     const titleStrong = document.createElement("strong");
-    titleStrong.textContent = item.event_type || "Thông báo";
+    titleStrong.textContent = translateText(item.event_type || "Thông báo");
 
     const sub = document.createElement("span");
     sub.className = "notification-history-sub";
-    sub.textContent = `${item.channel_label || item.channel || "Kênh"} • Đích: ${item.recipient || "—"} • ${item.timestamp || ""}`;
+    const channelLabel = translateText(item.channel_label || item.channel || "Kênh");
+    sub.textContent = translateText(`${channelLabel} • Đích: ${item.recipient || "—"} • ${item.timestamp || ""}`);
 
     textDiv.append(titleStrong, sub);
     if (item.message) {
       const msg = document.createElement("small");
       msg.className = "notification-history-msg";
-      msg.textContent = item.message;
+      msg.textContent = translateText(item.message);
       textDiv.append(msg);
     }
 
@@ -86,7 +93,7 @@ function renderNotificationHistory(history) {
     const badge = document.createElement("span");
     const isSuccess = item.status === "success" || item.status === "active";
     badge.className = `tag ${isSuccess ? "tag-status-published" : "tag-status-draft"}`;
-    badge.textContent = item.status_label || (isSuccess ? "Thành công" : "Lỗi");
+    badge.textContent = translateText(item.status_label || (isSuccess ? "Thành công" : "Lỗi"));
 
     row.append(left, badge);
     container.append(row);
@@ -107,11 +114,11 @@ async function loadNotificationStatus() {
     const tgUser = byId("telegramBotUsername");
     const tgChat = byId("telegramChatId");
     if (tgBadge) {
-      tgBadge.textContent = tg.enabled ? "Đã cấu hình" : "Chưa cấu hình";
+      tgBadge.textContent = translateText(tg.enabled ? "Đã cấu hình" : "Chưa cấu hình");
       tgBadge.className = `tag ${tg.enabled ? "tag-status-published" : "tag-status-draft"}`;
     }
-    if (tgUser) tgUser.textContent = tg.enabled ? "Đã cấu hình" : "Chưa cấu hình";
-    if (tgChat) tgChat.textContent = tg.target || "Chưa cấu hình";
+    if (tgUser) tgUser.textContent = translateText(tg.enabled ? "Đã cấu hình" : "Chưa cấu hình");
+    if (tgChat) tgChat.textContent = tg.target || translateText("Chưa cấu hình");
 
     const em = data.email || {};
     const emBadge = byId("emailStatusBadge");
@@ -120,19 +127,19 @@ async function loadNotificationStatus() {
     const emSender = byId("emailSenderFrom");
     if (emBadge) {
       if (!em.enabled) {
-        emBadge.textContent = "Chưa kết nối";
+        emBadge.textContent = translateText("Chưa kết nối");
         emBadge.className = "tag tag-status-draft";
       } else if (em.is_mock) {
         emBadge.textContent = "Mock Outbox (RAM)";
         emBadge.className = "tag tag-status-pending";
       } else {
-        emBadge.textContent = "Đang hoạt động";
+        emBadge.textContent = translateText("Đang hoạt động");
         emBadge.className = "tag tag-status-published";
       }
     }
     if (emProvider) emProvider.textContent = (em.provider || "none").toUpperCase();
-    if (emServer) emServer.textContent = em.target || "Chưa cấu hình";
-    if (emSender) emSender.textContent = em.from_email || "Chưa cấu hình";
+    if (emServer) emServer.textContent = em.target || translateText("Chưa cấu hình");
+    if (emSender) emSender.textContent = em.from_email || translateText("Chưa cấu hình");
 
     renderNotificationHistory(data.history || []);
   } catch (error) {

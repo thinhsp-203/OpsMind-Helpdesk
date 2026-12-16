@@ -38,7 +38,7 @@ docker compose logs -f helpdesk
 
 Mở `http://127.0.0.1:8000`. Compose chạy PostgreSQL 16 cho ứng dụng và chỉ bind web/API vào loopback. Hai named volume lưu PostgreSQL (`postgres-data`) và tệp runtime/attachment (`helpdesk-runtime`); nội dung KB nằm trong database. `docker compose down` giữ dữ liệu; không chạy `docker compose down -v` nếu muốn giữ các volume.
 
-Compose mặc định `DEMO_MODE=false`; mật khẩu PostgreSQL fallback chỉ dành cho demo local. Non-demo thiếu `SECRET_KEY` sẽ dừng khởi động. Trước lệnh `docker compose up`, cấu hình secret và bootstrap admin theo phần bên dưới; hoặc đặt tường minh `DEMO_MODE=true` khi chỉ dùng dữ liệu demo. Đặt `POSTGRES_PASSWORD` mạnh và `SECRET_KEY` riêng trong môi trường trước khi chạy trên máy chia sẻ. Có thể đặt `DATABASE_URL` để ứng dụng kết nối PostgreSQL bên ngoài; giá trị URI cần URL-encode thông tin đăng nhập có ký tự đặc biệt. Compose vẫn khởi động service PostgreSQL cục bộ.
+Trong `app/config.py`, `DEMO_MODE` có giá trị `false`; riêng `docker-compose.yml` ghi đè cục bộ `DEMO_MODE=${DEMO_MODE:-true}` (cùng `PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}` và Mailpit SMTP cổng `1025`, `SMTP_USE_TLS=false`) để stack dev/demo local khởi động được khi chưa có tệp `.env`, và mật khẩu PostgreSQL fallback chỉ dành cho demo local. Với mọi môi trường non-demo hoặc máy chia sẻ, phải đặt tường minh `DEMO_MODE=false` cùng `SECRET_KEY` mạnh, `POSTGRES_PASSWORD` mạnh, `PUBLIC_BASE_URL=https://...`, nhà cung cấp email có TLS và bootstrap admin theo phần bên dưới. Non-demo thiếu `SECRET_KEY` hoặc cấu hình email/HTTPS không hợp lệ sẽ dừng khởi động. Có thể đặt `DATABASE_URL` để ứng dụng kết nối PostgreSQL bên ngoài; giá trị URI cần URL-encode thông tin đăng nhập có ký tự đặc biệt. Compose vẫn khởi động service PostgreSQL cục bộ.
 
 Đối với **database mới** ở chế độ non-demo, đặt `DEMO_MODE=false`, secret riêng, username Admin bootstrap và mật khẩu duy nhất ít nhất 12 ký tự:
 
@@ -51,7 +51,7 @@ $env:INITIAL_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $securePas
 docker compose up --build -d
 ```
 
-Nhập mật khẩu riêng tại prompt; không lưu secret vào Git hoặc gõ mật khẩu rõ vào lệnh trong shell dùng chung. Ứng dụng từ chối khởi động non-demo nếu DB còn hash mật khẩu demo mặc định; không đổi mode trên DB demo rồi kỳ vọng tự chuyển đổi. Prototype chưa có luồng đổi/reset mật khẩu.
+Nhập mật khẩu riêng tại prompt; không lưu secret vào Git hoặc gõ mật khẩu rõ vào lệnh trong shell dùng chung. Ứng dụng từ chối khởi động non-demo nếu DB còn hash mật khẩu demo mặc định; không đổi mode trên DB demo rồi kỳ vọng tự chuyển đổi. Hệ thống hỗ trợ tự đổi mật khẩu (`POST /auth/change-password`), quên/đặt lại mật khẩu qua liên kết Email (`POST /auth/forgot-password`, `POST /auth/reset-password`) và Admin đặt lại mật khẩu kèm cờ `force_password_change`.
 
 ## Cấu hình
 
@@ -335,8 +335,8 @@ giữ bảng/history, không drop để che mất pending jobs hoặc delivery u
 ### 1. Các chặng tự động trong `.github/workflows/ci.yml`
 1. **Dependency Security Audit (`ubuntu-latest` + `windows-latest`):** `pip-audit==2.10.1` quét lockfile `requirements.txt`, upload artifact `dependency-audit-{os}.json`.
 2. **Build & Hash Verification:** `pip install --require-hashes -r requirements.txt` và `pip check`.
-3. **Static Analysis & Lint:** `ruff check app tests scripts` (gồm nhóm bảo mật Bandit `S`), `node --check app/static/app.js` và `i18n.js`.
-4. **Automated Tests + PostgreSQL 16 Service:** `node --test tests/test_*.js` (15 tệp), `pytest --cov=app --cov-report=xml --junitxml=pytest-results.xml`, và suite PostgreSQL (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`).
+3. **Static Analysis & Lint:** `ruff check app tests scripts` (gồm nhóm bảo mật Bandit `S`), `node --check app/static/app.js`, `app/static/i18n.js` và `app/static/modules/*.js`.
+4. **Automated Tests + PostgreSQL 16 Service:** `node --test tests/test_*.js` (17 tệp, 24 subtests), `pytest --cov=app --cov-report=xml --junitxml=pytest-results.xml`, và suite PostgreSQL (`test_postgres.py`, `test_system_audit_regressions.py`, `test_postgres_pool.py`, `test_sla_alerts.py`, `test_notification_outbox.py`).
 5. **RAG Quality Gate:** `python -m scripts.evaluate_rag` (kiểm tra khóa SHA-256 dataset và ngưỡng Hit@1/Hit@3/MRR@3/OOS).
 6. **Container Packaging & Auto-Deploy:** `docker build -t helpdesk-rag:${{ github.sha }} .`, upload artifact kiểm thử, và Render tự động deploy Docker image khi push lên `main` (trừ `[skip render]`).
 

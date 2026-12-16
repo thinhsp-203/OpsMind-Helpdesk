@@ -331,14 +331,17 @@ def test_published_week10_metadata_and_review_states_are_consistent() -> None:
     assert summary['in_scope_metrics']['hit_at_3_rate'] == 0.9
     assert summary['oos_metrics']['correctly_refused'] == 6
     assert summary['metadata_correction']['request_records_sha256'] == hashlib.sha256(
-        (live / 'raw_responses.jsonl').read_bytes()
+        (live / 'raw_responses.jsonl').read_bytes().replace(b'\r\n', b'\n')
     ).hexdigest()
 
     for folder in [review, live, verification / '2026-12-15/week10-eval-full-http-v3']:
         manifest = json.loads((folder / 'MANIFEST_SHA256.json').read_text())
         for name, entry in manifest.items():
-            content = (folder / name).read_bytes()
+            content = (folder / name).read_bytes().replace(b'\r\n', b'\n')
             assert len(content) == entry['bytes']
             assert hashlib.sha256(content).hexdigest() == entry['sha256']
         if folder != review:
-            assert (folder / 'summary.json').read_bytes() == (folder / 'results.json').read_bytes()
+            assert (
+                (folder / 'summary.json').read_bytes().replace(b'\r\n', b'\n')
+                == (folder / 'results.json').read_bytes().replace(b'\r\n', b'\n')
+            )

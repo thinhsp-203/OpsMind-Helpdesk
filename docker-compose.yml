@@ -35,7 +35,12 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       SECRET_KEY: ${SECRET_KEY:-}
-      DEMO_MODE: ${DEMO_MODE:-false}
+      # Defaults to true for local Compose + Mailpit dev/demo startup without a .env file.
+      # For any non-demo or production deployment, override DEMO_MODE=false along with a
+      # strong SECRET_KEY, POSTGRES_PASSWORD, PUBLIC_BASE_URL=https://..., and a TLS email provider.
+      DEMO_MODE: ${DEMO_MODE:-true}
+      # Optional in DEMO_MODE=true; MUST be set to an https:// URL when DEMO_MODE=false.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
       DATABASE_URL: ${DATABASE_URL:-postgresql://helpdesk:${POSTGRES_PASSWORD:-helpdesk-local-demo-password}@postgres:5432/helpdesk}
       HELPDESK_DB_PATH: /app/runtime/helpdesk.sqlite3
       HELPDESK_STORAGE_PATH: /app/runtime

@@ -1,23 +1,33 @@
 from datetime import datetime, timedelta, timezone
 import json
+import os
 
 from fastapi.testclient import TestClient
 import pytest
 
-from app import notification_outbox as outbox, store
+from app import config, notification_outbox as outbox, store
 from app.main import app
+from app.routers.admin import _sla_scan_attempts
 
 client = TestClient(app)
 
 
-@pytest.fixture(autouse=True)
-def isolated_sla_store(tmp_path, monkeypatch):
+@pytest.fixture(autouse=True, params=['sqlite', 'postgres'])
+def isolated_sla_store(request, tmp_path, monkeypatch):
+    database_url = os.getenv('DATABASE_URL', '') if request.param == 'postgres' else ''
+    if request.param == 'postgres' and not database_url:
+        pytest.skip('DATABASE_URL is not configured for PostgreSQL SLA tests')
     monkeypatch.setattr(store, '_database_path', tmp_path / 'sla.sqlite3')
-    monkeypatch.setattr(store, '_database_url', '')
+    monkeypatch.setattr(store, '_database_url', database_url)
+    monkeypatch.setattr(store, 'DEMO_MODE', True)
+    monkeypatch.setattr(config, 'DEMO_MODE', True)
     monkeypatch.setenv('TELEGRAM_BOT_TOKEN', 'sla-test-token')
     monkeypatch.setenv('TELEGRAM_CHAT_ID', 'sla-test-chat')
+    _sla_scan_attempts.clear()
     store.initialize_store()
     store.reset_store()
+    yield
+    _sla_scan_attempts.clear()
 
 
 def _admin_headers():
@@ -31,6 +41,8 @@ def test_sla_scan_enqueues_due_soon_and_overdue_once_and_skips_closed(monkeypatc
     t_soon = store.create_ticket('Soon SLA ticket', '20 minutes left', 'software', 'urgent', 'user')
     t_overdue = store.create_ticket('Overdue SLA ticket', 'Already late', 'security', 'urgent', 'user')
     t_closed = store.create_ticket('Resolved SLA ticket', 'Already resolved', 'hardware', 'urgent', 'user')
+    store.assign_ticket(t_soon['id'], 'agent', 'admin')
+    store.assign_ticket(t_overdue['id'], 'agent', 'admin')
 
     now = datetime.now(timezone.utc)
     with store._connect() as conn:
@@ -52,6 +64,15 @@ def test_sla_scan_enqueues_due_soon_and_overdue_once_and_skips_closed(monkeypatc
     assert set(by_ticket.keys()) == {t_soon['id'], t_overdue['id']}
     assert by_ticket[t_soon['id']]['event_type'] == 'sla_due_soon'
     assert by_ticket[t_overdue['id']]['event_type'] == 'sla_overdue'
+
+    for ticket_id, expected_event in ((t_soon['id'], 'sla_due_soon'), (t_overdue['id'], 'sla_overdue')):
+        sla_audits = [row for row in store.get_ticket_audit(ticket_id) if row['event'] == expected_event]
+        assert len(sla_audits) == 1
+        assert sla_audits[0]['actor'] == 'system'
+
+    assert 'system' not in {u['username'] for u in store.list_users()}
+    with pytest.raises(ValueError):
+        store.delete_user_and_anonymize('system')
 
     sent_texts = []
     def fake_send(payload):
@@ -91,6 +112,10 @@ def test_admin_sla_scan_endpoint_and_telegram_message_format(monkeypatch):
     assert 'CẢNH BÁO QUÁ HẠN SLA' in captured[0]['text']
     assert f"#{t_overdue['id']}" in captured[0]['text']
 
+    sla_audits = [row for row in store.get_ticket_audit(t_overdue['id']) if row['event'] == 'sla_overdue']
+    assert len(sla_audits) == 1
+    assert sla_audits[0]['actor'] == 'system'
+
 
 def test_admin_sla_scan_requires_admin_auth():
     assert client.post('/admin/notifications/sla-scan').status_code == 401
@@ -99,3 +124,18 @@ def test_admin_sla_scan_requires_admin_auth():
         assert res.status_code == 200
         tok = {'Authorization': 'Bearer ' + res.json()['token']}
         assert client.post('/admin/notifications/sla-scan', headers=tok).status_code == 403
+
+
+def test_admin_sla_scan_rate_limit():
+    headers = _admin_headers()
+    for _ in range(5):
+        resp = client.post('/admin/notifications/sla-scan', headers=headers)
+        assert resp.status_code == 200
+    limited = client.post('/admin/notifications/sla-scan', headers=headers)
+    assert limited.status_code == 429
+
+    store.create_user('admin2', 'AdminTwoPassword123!', 'admin')
+    login2 = client.post('/auth/login', json={'username': 'admin2', 'password': 'AdminTwoPassword123!'})
+    assert login2.status_code == 200
+    headers2 = {'Authorization': 'Bearer ' + login2.json()['token']}
+    assert client.post('/admin/notifications/sla-scan', headers=headers2).status_code == 200

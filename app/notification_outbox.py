@@ -257,7 +257,11 @@ def _format_sla_delta(seconds: float) -> str:
     return f"{minutes} phút"
 
 
-def scan_sla_alerts(now_dt: datetime | None = None, soon_window_seconds: int = SLA_SOON_WINDOW_SECONDS) -> int:
+def scan_sla_alerts(
+    now_dt: datetime | None = None,
+    soon_window_seconds: int = SLA_SOON_WINDOW_SECONDS,
+    actor: str = "system",
+) -> int:
     """Quét các ticket đang mở sắp hết hạn hoặc đã quá hạn SLA và đưa vào outbox chống trùng."""
     from app import store
 
@@ -270,6 +274,7 @@ def scan_sla_alerts(now_dt: datetime | None = None, soon_window_seconds: int = S
     with store._connect() as connection:
         if not store._database_url:
             connection.execute('BEGIN IMMEDIATE')
+        audit_actor = store._ensure_system_user(connection) if actor == store.SYSTEM_USER else actor
         rows = connection.execute(
             """SELECT id, title, description, category, priority, requester, assignee,
                       created_at, sla_deadline, status
@@ -346,7 +351,7 @@ def scan_sla_alerts(now_dt: datetime | None = None, soon_window_seconds: int = S
                     store._record_audit(
                         connection,
                         ticket['id'],
-                        ticket.get('assignee') or ticket['requester'],
+                        audit_actor,
                         event_type,
                         None,
                         None,

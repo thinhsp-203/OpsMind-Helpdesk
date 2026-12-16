@@ -137,3 +137,12 @@ def test_forced_password_change_supports_both_auth_prefixes(isolated_store):
                                  ['/auth/me', '/api/auth/me']))
     assert statuses == [200, 200]
     assert isolated_store.get('/knowledge', headers=headers).status_code == 403
+    for method, path in [
+        ('DELETE', '/auth/me'),
+        ('DELETE', '/api/auth/me'),
+        ('POST', '/auth/delete-account'),
+        ('POST', '/api/auth/delete-account'),
+    ]:
+        blocked = isolated_store.request(method, path, headers=headers)
+        assert blocked.status_code == 403, f'{method} {path} unexpectedly returned {blocked.status_code}'
+    assert store.get_user_credentials('user') is not None

@@ -14,12 +14,14 @@ from app.dependencies import (
     _check_change_password_rate_limit,
     _check_forgot_password_rate_limit,
     _check_login_rate_limit,
+    _check_reset_password_rate_limit,
     _clear_change_password_attempts,
     _clear_failed_login,
     _forgot_password_target_cooldown,
     _record_change_password_attempt,
     _record_failed_login,
     _record_forgot_password_attempt,
+    _record_reset_password_attempt,
     current_user,
 )
 from app.schemas import (
@@ -231,10 +233,7 @@ def forgot_password(
 
     user = store.find_user_for_password_reset(payload.identifier)
     if user is None or not user.get("is_active"):
-        logger.warning(
-            "Password reset requested for '%s' but no matching active user was found in database.",
-            payload.identifier,
-        )
+        logger.info("Password reset requested for an unrecognized or inactive account.")
         return {"status": "success", "message": uniform_message}
 
     user_email = user.get("email", "").strip()
@@ -271,7 +270,12 @@ def forgot_password(
 
 
 @router.post("/reset-password")
-def reset_password(payload: ResetPasswordRequest) -> dict[str, Any]:
+def reset_password(request: Request, payload: ResetPasswordRequest) -> dict[str, Any]:
+    client_ip = request.client.host if request.client else "unknown"
+    ip_key = f"ip:{client_ip}"
+    _check_reset_password_rate_limit(ip_key)
+    _record_reset_password_attempt(ip_key)
+
     if len(payload.new_password) < 12:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

@@ -392,6 +392,7 @@ function signOut() {
   byId("workspaceSidebar").classList.add("hidden");
   byId("workspacePageLabel").classList.add("hidden");
   byId("ticketReceipt")?.classList.add("hidden");
+  byId("slaAlertBanner")?.classList.add("hidden");
   byId("ragResult").replaceChildren();
   byId("ragResult").classList.add("hidden");
   byId("ragQuestion").value = "";
@@ -423,17 +424,25 @@ function signOut() {
 }
 
 async function deleteAccount() {
-  const confirmMsg = window.helpdeskI18n.t(
+  const confirmMsg = window.helpdeskI18n.translate(
     "Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản của mình? Toàn bộ phiên đăng nhập sẽ bị thu hồi. Các ticket và trao đổi cũ sẽ được lưu dưới dạng ẩn danh."
   );
   if (!window.confirm(confirmMsg)) return;
 
   try {
     const res = await api("/auth/me", { method: "DELETE" });
-    alert(res.message || window.helpdeskI18n.t("Tài khoản của bạn đã được xóa vĩnh viễn và thông tin cá nhân đã được ẩn danh."));
+    window.alert(
+      window.helpdeskI18n.translate(
+        res?.message || "Tài khoản của bạn đã được xóa vĩnh viễn và thông tin cá nhân đã được ẩn danh."
+      )
+    );
   } catch (err) {
     if (err?.sessionExpired || state.token === "") return;
-    alert(err.message || window.helpdeskI18n.t("Không thể xóa tài khoản vào lúc này."));
+    window.alert(
+      window.helpdeskI18n.translate(
+        err?.message || "Không thể xóa tài khoản vào lúc này."
+      )
+    );
     return;
   }
   closeUserProfileModal();
@@ -920,18 +929,27 @@ function setWorkspaceView(view) {
 }
 
 
+// Proactive 2-hour UI triage window (matches #queueFilter "soon" in index.html);
+// intentionally distinct from backend SLA_SOON_WINDOW_SECONDS (30 min Telegram push alert).
+const SLA_UI_SOON_WINDOW_MS = 2 * 60 * 60 * 1000;
+
 function updateSlaAlertBanner(tickets, now = Date.now()) {
   const banner = byId("slaAlertBanner");
   if (!banner) return;
+  if (!state.user || state.user.role === "user") {
+    banner.classList.add("hidden");
+    return;
+  }
   const list = Array.isArray(tickets) ? tickets : [];
   let overdueCount = 0;
   let soonCount = 0;
   for (const ticket of list) {
     if (["resolved", "closed"].includes(ticket.status)) continue;
+    if (!ticket.sla_deadline) continue;
     const remaining = new Date(ticket.sla_deadline).getTime() - now;
     if (Number.isNaN(remaining)) continue;
     if (remaining < 0) overdueCount += 1;
-    else if (remaining <= 2 * 60 * 60 * 1000) soonCount += 1;
+    else if (remaining <= SLA_UI_SOON_WINDOW_MS) soonCount += 1;
   }
   if (overdueCount === 0 && soonCount === 0) {
     banner.classList.add("hidden");
@@ -953,10 +971,10 @@ function updateSlaAlertBanner(tickets, now = Date.now()) {
 function filterQueueTickets(tickets, mode, username, now = Date.now()) {
   return tickets.filter((ticket) => {
     const active = !["resolved", "closed"].includes(ticket.status);
-    const remaining = new Date(ticket.sla_deadline).getTime() - now;
+    const remaining = ticket.sla_deadline ? new Date(ticket.sla_deadline).getTime() - now : Number.NaN;
     if (mode === "unassigned") return active && !ticket.assignee;
     if (mode === "mine") return active && ticket.assignee === username;
-    if (mode === "soon") return active && remaining >= 0 && remaining <= 2 * 60 * 60 * 1000;
+    if (mode === "soon") return active && remaining >= 0 && remaining <= SLA_UI_SOON_WINDOW_MS;
     if (mode === "overdue") return active && remaining < 0;
     return true;
   });
@@ -1005,6 +1023,7 @@ async function loadTickets() {
       : await api(`/tickets?${params.toString()}`);
     if (requestId !== state.ticketRequestId || !state.user) return;
     state.tickets = loadedTickets;
+    if (typeof updateSlaAlertBanner === "function") updateSlaAlertBanner(state.tickets);
     if (state.user.role === "user") {
       const tickets = search || status || category || fromDate || toDate
         ? await api("/tickets")
@@ -2468,6 +2487,20 @@ byId("popularQuestions").addEventListener("click", (event) => {
 byId("clearFiltersBtn").addEventListener("click", () => {
   window.clearTimeout(searchTimer);
   clearTicketFilters();
+  loadTickets();
+});
+byId("slaFilterOverdueBtn")?.addEventListener("click", () => {
+  window.clearTimeout(searchTimer);
+  if (typeof clearTicketFilters === "function") clearTicketFilters();
+  else state.focusedTicketId = null;
+  byId("queueFilter").value = "overdue";
+  loadTickets();
+});
+byId("slaFilterSoonBtn")?.addEventListener("click", () => {
+  window.clearTimeout(searchTimer);
+  if (typeof clearTicketFilters === "function") clearTicketFilters();
+  else state.focusedTicketId = null;
+  byId("queueFilter").value = "soon";
   loadTickets();
 });
 byId("queueFilter").addEventListener("change", loadTickets);

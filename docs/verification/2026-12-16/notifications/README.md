@@ -1,8 +1,10 @@
-# Minh chứng vận hành thực tế: Email giao việc & Cảnh báo P1 nghiêm trọng (16/12/2026)
+# Minh chứng vận hành thực tế: Email giao việc, Cảnh báo P1 & Xác nhận tiếp nhận P1 (16/12/2026)
 
-- **Ngày kiểm chứng:** 16/12/2026 (16:30–16:34 GMT+7)
+- **Ngày kiểm chứng:** 16/12/2026 (16:30–17:00 GMT+7)
 - **Người thực hiện kiểm chứng:** Nguyễn Tấn Thịnh (`MSSV: 24TX810029`)
-- **Commit triển khai trên `origin/main`:** `27cd8b5` (`feat(notifications): add assignment email (A) and P1 critical alerts (B) via durable outbox`)
+- **Commit triển khai trên `origin/main`:**
+  - `27cd8b5` — A (Email giao việc) + B (Cảnh báo P1 nghiêm trọng qua Telegram & Email Admin)
+  - `5f91480` — C (Xác nhận tiếp nhận P1 `POST /tickets/{id}/acknowledge` + nhắc lại sau 15 phút trên Telegram + nút UI)
 - **Môi trường triển khai công khai:** `https://opsmind-helpdesk-a7ke.onrender.com`
 - **Kênh phát tin thực tế:** Telegram Bot API (`api.telegram.org`) & Brevo HTTP API (`brevosend.com`) thông qua bảng hàng đợi bền vững `notification_outbox` (tách biệt hoàn toàn với `email_deliveries` của luồng đặt lại mật khẩu)
 
@@ -37,8 +39,23 @@
 
 ---
 
-## 3. Giới hạn trung thực được ghi nhận
+## 3. Minh chứng C — Nhắc tiếp nhận P1 quá hạn 15 phút & Xác nhận tiếp nhận trên giao diện
+
+### 3.1. Tin nhắc tự động trên Telegram (`p1_ack_reminder:11`, `p1_ack_reminder:12`)
+- **Thời điểm nhận tin:** `16:56` (`4:56 CH`) ngày `16/12/2026` (GMT+7) sau khi `5f91480` lên Live trên Render và worker nền `scan_sla_alerts()` quét định kỳ.
+- **Kiểm tra đạt yêu cầu:** Cả Ticket `#11` (quá `1 giờ 12 phút`) và Ticket `#12` (quá `22 phút`) chưa có nhân viên xác nhận tiếp nhận đều tự động đẩy **tối đa 1** tin `🚨 NHẮC TIẾP NHẬN SỰ CỐ P1` kèm liên kết mở thẳng ticket và nhắc bấm `"Đã tiếp nhận"`.
+
+![Minh chứng Telegram nhắc tiếp nhận P1 cho Ticket #11 và #12](p1_ack_reminder_telegram_tickets11_12.jpg)
+
+### 3.2. Xác nhận tiếp nhận P1 trực tiếp trên giao diện Ticket `HD-0012`
+- **Kết quả sau khi bấm nút `✓ Đã tiếp nhận` (`POST /tickets/12/acknowledge`):** Giao diện hiển thị nhãn xác nhận màu xanh **`✓ Đã tiếp nhận P1: thinh`** ngay trên thẻ `HD-0012` (cùng cột mốc SLA `Còn 1h 34p`), khóa nguyên tử không cho ghi đè lần 2 và lưu vết `p1_acknowledged` trong Audit Log.
+
+![Minh chứng nhãn xác nhận tiếp nhận P1 trên giao diện cho HD-0012](p1_acknowledged_ui_ticket12.png)
+
+---
+
+## 4. Giới hạn trung thực được ghi nhận
 
 1. **Giới hạn hạ tầng Render Free:** Dịch vụ miễn phí tự ngủ khi không có truy cập, khi đó worker nền tạm dừng; các bản ghi tồn trong `notification_outbox` sẽ được phát tiếp khi dịch vụ thức dậy (không cam kết thời gian thực tuyệt đối).
-2. **Phân biệt phát tin với tiếp nhận:** Trạng thái `accepted` trên outbox chỉ xác nhận nhà cung cấp (Telegram/Brevo) đã chấp nhận yêu cầu gửi, **chưa** xác nhận kỹ thuật viên đã đọc hay tiếp nhận xử lý sự cố.
-3. **Phạm vi kiểm chứng:** Ảnh chụp xác nhận đường đi thực tế End-to-End của A (email giao việc) và B (cảnh báo P1 Telegram + email Admin) trên Render sau commit `27cd8b5`; tính năng xác nhận tiếp nhận P1 (C) được tách ở giai đoạn tiếp theo.
+2. **Phân biệt phát tin với tiếp nhận:** Trạng thái `accepted` trên outbox chỉ xác nhận nhà cung cấp (Telegram/Brevo) đã chấp nhận yêu cầu gửi; chỉ thao tác bấm **`✓ Đã tiếp nhận`** (`p1_acknowledged_by` / `p1_acknowledged_at`) mới xác nhận có nhân viên IT/Admin tiếp nhận sự cố P1.
+3. **Phạm vi kiểm chứng:** Toàn bộ 5 ảnh chụp xác nhận đường đi thực tế End-to-End của **A** (email giao việc), **B** (cảnh báo P1 Telegram + email Admin) và **C** (nhắc tiếp nhận P1 sau 15 phút + xác nhận tiếp nhận trên UI) trực tiếp trên môi trường Render live (`27cd8b5`–`5f91480`).

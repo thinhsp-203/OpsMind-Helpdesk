@@ -1,11 +1,19 @@
 {
   "README.md": {
-    "bytes": 4234,
-    "sha256": "9aceab5c36ab62aae4fa78da8e39b63d4c0764b69d0c2a9fe48d9aaeaf54e0ef"
+    "bytes": 5903,
+    "sha256": "d878161eb54b7da796f56173032209f2e8ed12c376e369585a7da4ee04e2baf3"
   },
   "assignment_email_ticket11.jpg": {
     "bytes": 60230,
     "sha256": "a8baeecac658555ebcf5b9c76b15d46f7ed6fa4b68716e8ce04cdc8650794ece"
+  },
+  "p1_ack_reminder_telegram_tickets11_12.jpg": {
+    "bytes": 87886,
+    "sha256": "d657189c55899a6ce440d32dc4fc3ed8a82162521ebbd77248c3c824f2381de9"
+  },
+  "p1_acknowledged_ui_ticket12.png": {
+    "bytes": 36858,
+    "sha256": "e1db10a09c2ba167fa33145f56fca7a4a17cd7ee9976548f69d74884673b68fd"
   },
   "p1_admin_email_ticket12.png": {
     "bytes": 174281,

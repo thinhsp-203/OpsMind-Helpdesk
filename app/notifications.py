@@ -127,16 +127,37 @@ def notify_telegram_result(
     prio_vi = PRIORITY_NAMES_VI.get(prio_raw, prio_raw.title())
     is_test = str(ticket.get("id")) == "TEST"
 
-    event_label = "Ticket được chuyển cấp" if ticket.get("notification_event") == "escalated" else "Có yêu cầu hỗ trợ mới"
+    notif_event = str(ticket.get("notification_event") or "created")
+    event_labels = {
+        "created": ("🔔", "Có yêu cầu hỗ trợ mới"),
+        "escalated": ("🔔", "Ticket được chuyển cấp"),
+        "sla_due_soon": ("⏰", "CẢNH BÁO SẮP HẾT HẠN SLA"),
+        "sla_overdue": ("🚨", "CẢNH BÁO QUÁ HẠN SLA"),
+    }
+    icon_prefix, event_label = event_labels.get(notif_event, ("🔔", "Thông báo sự cố"))
     if is_test:
         text = (
             "🔔 [OpsMind Helpdesk] Kiểm tra kết nối Telegram Bot\n\n"
             "Hệ thống kiểm tra kết nối cảnh báo tự động thành công.\n"
             f"🕒 Thời gian: {field('created_at', 50)}"
         )
+    elif notif_event in {"sla_due_soon", "sla_overdue"}:
+        assignee_text = field("assignee", 80) if ticket.get("assignee") else "Chưa phân công"
+        sla_note = field("sla_status_text", 80)
+        text = (
+            f"{icon_prefix} [OpsMind Helpdesk] {event_label}\n\n"
+            f"Sự kiện: {field('notification_event_id', 40)}\n"
+            f"🎫 Mã sự cố: #{field('id', 30)}\n"
+            f"📌 Tiêu đề: {field('title')}\n"
+            f"⚠️ Cảnh báo SLA: {sla_note}\n"
+            f"⚡ Mức ưu tiên: {prio_vi}\n"
+            f"🛠 Người phụ trách: {assignee_text}\n"
+            f"⏳ Hạn xử lý (SLA): {field('sla_deadline', 50)}\n\n"
+            "Vui lòng ưu tiên xử lý sự cố trên hệ thống ngay."
+        )
     else:
         text = (
-            f"🔔 [OpsMind Helpdesk] {event_label}\n\n"
+            f"{icon_prefix} [OpsMind Helpdesk] {event_label}\n\n"
             f"Sự kiện: {field('notification_event_id', 40)}\n"
             f"🎫 Mã sự cố: #{field('id', 30)}\n"
             f"📌 Tiêu đề: {field('title')}\n"

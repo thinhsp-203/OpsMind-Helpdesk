@@ -67,12 +67,13 @@ async def lifespan(app: FastAPI):
     except RuntimeError:
         cleanup_task = None
 
-    from app.notification_outbox import process_notification_outbox
+    from app.notification_outbox import process_notification_outbox, scan_sla_alerts
     from app.email_outbox import wake_email_worker
 
     async def _notification_worker():
         while True:
             try:
+                await run_in_threadpool(scan_sla_alerts)
                 await run_in_threadpool(process_notification_outbox)
             except Exception as exc:
                 logger.warning("Notification worker failed: %s", type(exc).__name__)

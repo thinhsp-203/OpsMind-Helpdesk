@@ -255,3 +255,12 @@ def get_account_audit_logs(
         action=action,
         limit=limit,
     )
+
+
+@router.post("/notifications/sla-scan")
+def trigger_sla_alert_scan(request: Request) -> dict:
+    from app.notification_outbox import process_notification_outbox, scan_sla_alerts
+
+    enqueued = scan_sla_alerts()
+    processed = process_notification_outbox()
+    return {"enqueued": enqueued, "processed": processed}

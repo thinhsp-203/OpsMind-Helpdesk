@@ -5,6 +5,7 @@ but before its DB acknowledgement can cause a duplicate when a lease expires.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import logging
@@ -22,7 +23,7 @@ def initialize(connection) -> None:
         id TEXT PRIMARY KEY,
         event_id TEXT NOT NULL,
         ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
-        event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated')),
+        event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue')),
         channel TEXT NOT NULL CHECK (channel IN ('telegram', 'discord')),
         payload TEXT NOT NULL,
         target_fingerprint TEXT NOT NULL,
@@ -39,8 +40,46 @@ def initialize(connection) -> None:
         accepted_at DOUBLE PRECISION,
         UNIQUE (event_id, channel)
     )""")
+    _migrate_event_type_check(connection)
     connection.execute('CREATE INDEX IF NOT EXISTS idx_notification_due ON notification_outbox(status, next_attempt_at)')
     connection.execute('CREATE INDEX IF NOT EXISTS idx_notification_history ON notification_outbox(created_at, id)')
+
+
+def _migrate_event_type_check(connection) -> None:
+    from app import store
+    if store._database_url:
+        connection.execute('ALTER TABLE notification_outbox DROP CONSTRAINT IF EXISTS notification_outbox_event_type_check')
+        connection.execute("""ALTER TABLE notification_outbox ADD CONSTRAINT notification_outbox_event_type_check
+            CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue'))""")
+        return
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'notification_outbox'"
+    ).fetchone()
+    if row and row['sql'] and 'sla_due_soon' not in row['sql']:
+        connection.execute("""CREATE TABLE notification_outbox_new (
+            id TEXT PRIMARY KEY,
+            event_id TEXT NOT NULL,
+            ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+            event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue')),
+            channel TEXT NOT NULL CHECK (channel IN ('telegram', 'discord')),
+            payload TEXT NOT NULL,
+            target_fingerprint TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN
+                ('pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed')),
+            attempts INTEGER NOT NULL DEFAULT 0,
+            max_attempts INTEGER NOT NULL DEFAULT 3,
+            next_attempt_at DOUBLE PRECISION NOT NULL,
+            lease_until DOUBLE PRECISION NOT NULL DEFAULT 0,
+            lease_token TEXT NOT NULL DEFAULT '',
+            last_error TEXT NOT NULL DEFAULT '',
+            created_at DOUBLE PRECISION NOT NULL,
+            updated_at DOUBLE PRECISION NOT NULL,
+            accepted_at DOUBLE PRECISION,
+            UNIQUE (event_id, channel)
+        )""")
+        connection.execute('INSERT INTO notification_outbox_new SELECT * FROM notification_outbox')
+        connection.execute('DROP TABLE notification_outbox')
+        connection.execute('ALTER TABLE notification_outbox_new RENAME TO notification_outbox')
 
 
 def target_fingerprint(channel: str) -> str:
@@ -205,3 +244,113 @@ def retry_delivery(delivery_id: str, actor: str) -> None:
             updated_at = ?, lease_until = 0, lease_token = '', last_error = '' WHERE id = ?""",
             (fingerprint, MAX_ATTEMPTS, now, now, delivery_id))
         store._record_audit(connection, row['ticket_id'], actor, 'notification_retry', None, None, delivery_id)
+
+
+SLA_SOON_WINDOW_SECONDS = 30 * 60
+
+
+def _format_sla_delta(seconds: float) -> str:
+    total_minutes = max(1, int(abs(seconds) // 60))
+    hours, minutes = divmod(total_minutes, 60)
+    if hours > 0:
+        return f"{hours} giờ {minutes} phút" if minutes else f"{hours} giờ"
+    return f"{minutes} phút"
+
+
+def scan_sla_alerts(now_dt: datetime | None = None, soon_window_seconds: int = SLA_SOON_WINDOW_SECONDS) -> int:
+    """Quét các ticket đang mở sắp hết hạn hoặc đã quá hạn SLA và đưa vào outbox chống trùng."""
+    from app import store
+
+    current_dt = datetime.now(timezone.utc) if now_dt is None else now_dt
+    if current_dt.tzinfo is None:
+        current_dt = current_dt.replace(tzinfo=timezone.utc)
+    now_ts = current_dt.timestamp()
+    enqueued = 0
+
+    with store._connect() as connection:
+        if not store._database_url:
+            connection.execute('BEGIN IMMEDIATE')
+        rows = connection.execute(
+            """SELECT id, title, description, category, priority, requester, assignee,
+                      created_at, sla_deadline, status
+               FROM tickets
+               WHERE archived_at IS NULL
+                 AND status NOT IN ('resolved', 'closed')"""
+        ).fetchall()
+
+        for row in rows:
+            ticket = dict(row)
+            try:
+                deadline_dt = datetime.fromisoformat(ticket['sla_deadline'])
+                if deadline_dt.tzinfo is None:
+                    deadline_dt = deadline_dt.replace(tzinfo=timezone.utc)
+            except (TypeError, ValueError):
+                continue
+
+            remaining_seconds = (deadline_dt - current_dt).total_seconds()
+            if remaining_seconds < 0:
+                event_type = 'sla_overdue'
+                sla_status_text = f"Đã quá hạn {_format_sla_delta(remaining_seconds)}"
+            elif remaining_seconds <= soon_window_seconds:
+                event_type = 'sla_due_soon'
+                sla_status_text = f"Sắp hết hạn (còn {_format_sla_delta(remaining_seconds)})"
+            else:
+                continue
+
+            event_key_raw = f"sla:{event_type}:{ticket['id']}:{ticket['sla_deadline']}"
+            event_id = hashlib.sha256(event_key_raw.encode('utf-8')).hexdigest()[:32]
+            payload = {
+                key: ticket.get(key)
+                for key in (
+                    'id', 'title', 'description', 'category', 'priority',
+                    'requester', 'assignee', 'created_at', 'sla_deadline', 'status',
+                )
+            }
+            payload.update(
+                notification_event=event_type,
+                notification_event_id=event_id,
+                sla_status_text=sla_status_text,
+            )
+
+            for channel in ('telegram',):
+                fingerprint = target_fingerprint(channel)
+                if store._database_url:
+                    cursor = connection.execute(
+                        """INSERT INTO notification_outbox
+                           (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
+                            status, next_attempt_at, created_at, updated_at, last_error)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                           ON CONFLICT (event_id, channel) DO NOTHING""",
+                        (
+                            uuid.uuid4().hex, event_id, ticket['id'], event_type, channel,
+                            json.dumps(payload, ensure_ascii=False), fingerprint,
+                            'pending' if fingerprint else 'not_configured', now_ts, now_ts, now_ts,
+                            '' if fingerprint else 'not_configured',
+                        ),
+                    )
+                else:
+                    cursor = connection.execute(
+                        """INSERT OR IGNORE INTO notification_outbox
+                           (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
+                            status, next_attempt_at, created_at, updated_at, last_error)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            uuid.uuid4().hex, event_id, ticket['id'], event_type, channel,
+                            json.dumps(payload, ensure_ascii=False), fingerprint,
+                            'pending' if fingerprint else 'not_configured', now_ts, now_ts, now_ts,
+                            '' if fingerprint else 'not_configured',
+                        ),
+                    )
+                if cursor.rowcount == 1:
+                    enqueued += 1
+                    store._record_audit(
+                        connection,
+                        ticket['id'],
+                        ticket.get('assignee') or ticket['requester'],
+                        event_type,
+                        None,
+                        None,
+                        sla_status_text,
+                    )
+
+    return enqueued

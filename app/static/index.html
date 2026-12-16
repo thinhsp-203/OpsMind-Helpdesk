@@ -158,6 +158,16 @@
                   <div><span id="ticketEyebrow" class="eyebrow">THEO DÕI</span><h2 id="ticketHeading">Yêu cầu của tôi</h2></div>
                   <span id="ticketCount" class="count-pill">0 yêu cầu</span>
                 </div>
+                <div id="slaAlertBanner" class="sla-alert-banner hidden" role="status" aria-live="polite">
+                  <div class="sla-alert-copy">
+                    <strong id="slaAlertTitle">Cảnh báo hạn xử lý SLA</strong>
+                    <span id="slaAlertDetail"></span>
+                  </div>
+                  <div class="sla-alert-actions">
+                    <button id="slaFilterOverdueBtn" class="button button-quiet" type="button">Xem quá hạn</button>
+                    <button id="slaFilterSoonBtn" class="button button-quiet" type="button">Xem sắp hết hạn</button>
+                  </div>
+                </div>
                 <div class="filters">
                   <label class="search-box"><span>⌕</span><input id="ticketSearch" type="search" placeholder="Tìm yêu cầu..." aria-label="Tìm yêu cầu" /></label>
                   <select id="queueFilter" class="hidden" aria-label="Lọc công việc IT">
@@ -390,7 +400,7 @@
                   </div>
                   <button id="refreshNotificationsBtn" class="button button-quiet" type="button">Làm mới trạng thái</button>
                 </div>
-                <p class="muted">Gửi thông báo khi tạo ticket hoặc chuyển cấp qua kênh đã cấu hình. Chưa có cảnh báo tự động khi quá hạn SLA.</p>
+                <p class="muted">Tự động gửi thông báo khi tạo ticket, chuyển cấp và cảnh báo định kỳ khi ticket sắp hết hạn (≤ 30 phút) hoặc quá hạn SLA.</p>
 
                 <div class="notification-channels-grid">
                   <article class="channel-card">

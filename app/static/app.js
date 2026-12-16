@@ -919,6 +919,37 @@ function setWorkspaceView(view) {
   }
 }
 
+
+function updateSlaAlertBanner(tickets, now = Date.now()) {
+  const banner = byId("slaAlertBanner");
+  if (!banner) return;
+  const list = Array.isArray(tickets) ? tickets : [];
+  let overdueCount = 0;
+  let soonCount = 0;
+  for (const ticket of list) {
+    if (["resolved", "closed"].includes(ticket.status)) continue;
+    const remaining = new Date(ticket.sla_deadline).getTime() - now;
+    if (Number.isNaN(remaining)) continue;
+    if (remaining < 0) overdueCount += 1;
+    else if (remaining <= 2 * 60 * 60 * 1000) soonCount += 1;
+  }
+  if (overdueCount === 0 && soonCount === 0) {
+    banner.classList.add("hidden");
+    return;
+  }
+  const parts = [];
+  if (overdueCount > 0) parts.push(`${overdueCount} ticket đã quá hạn SLA`);
+  if (soonCount > 0) parts.push(`${soonCount} ticket sắp hết hạn trong 2 giờ`);
+  const detailEl = byId("slaAlertDetail");
+  if (detailEl) detailEl.textContent = parts.join(" • ");
+  const overdueBtn = byId("slaFilterOverdueBtn");
+  const soonBtn = byId("slaFilterSoonBtn");
+  if (overdueBtn) overdueBtn.classList.toggle("hidden", overdueCount === 0);
+  if (soonBtn) soonBtn.classList.toggle("hidden", soonCount === 0);
+  banner.classList.toggle("is-overdue", overdueCount > 0);
+  banner.classList.remove("hidden");
+}
+
 function filterQueueTickets(tickets, mode, username, now = Date.now()) {
   return tickets.filter((ticket) => {
     const active = !["resolved", "closed"].includes(ticket.status);
@@ -935,6 +966,7 @@ const auditEventLabels = {
   created: "Tạo ticket", assigned: "Phân công", status_changed: "Thay đổi trạng thái",
   comment_added: "Thêm phản hồi", ticket_updated: "Cập nhật ticket",
   archived: "Lưu trữ ticket", attachment_added: "Thêm tệp đính kèm",
+  sla_due_soon: "Cảnh báo sắp hết hạn SLA", sla_overdue: "Cảnh báo quá hạn SLA",
 };
 
 function hasTicketFilters() {

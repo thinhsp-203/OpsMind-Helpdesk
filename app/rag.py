@@ -232,7 +232,9 @@ def load_rag_dictionary(dict_file: Path | None = None) -> tuple[
                     tuple(k.split()): v for k, v in compounds_raw.items()
                 }
             else:
-                compounds = DEFAULT_COMPOUNDS
+                compounds = dict(DEFAULT_COMPOUNDS)
+            compounds.setdefault(("may", "pho", "to"), "printer")
+            compounds.setdefault(("pho", "to"), "printer")
 
             category_by_source = raw.get("category_by_source", {}) or DEFAULT_CATEGORY_BY_SOURCE
             urgent_markers = tuple(raw.get("urgent_markers", [])) or DEFAULT_URGENT_MARKERS
@@ -300,28 +302,44 @@ IT_DOMAIN_WORDS: set[str] = {
     "bsod", "spooler", "helpdesk", "ticket",
     "access", "permission", "permissions", "remote", "network", "print", "printing",
     "queue", "crash", "reboot", "restart", "connect", "connection", "folder", "file",
-    "ethernet", "ipconfig", "flushdns",
+    "ethernet", "ipconfig", "flushdns", "lag", "photocopy", "photocopier",
 }
 
 IT_DOMAIN_PHRASES: tuple[str, ...] = (
     "wi-fi", "wi fi", "may tinh", "may chu", "may in", "man hinh", "chuot", "ban phim", "o dia", "o cung",
     "day mang", "cap mang", "cong mang", "mang lan", "cong lan", "mang noi bo", "duong truyen", "mat mang", "cham mang", "rot mang",
     "mat wifi", "song wifi", "mang wifi", "ket noi wifi",
-    "phan mem", "ung dung", "ban quyen", "kich hoat",
+    "phan mem", "cai phan mem", "cai dat phan mem", "ung dung", "ban quyen", "kich hoat",
     "tai khoan", "mat khau", "dang nhap", "khoa tai khoan", "mo khoa tai khoan", "doi mat khau", "quen mat khau", "reset mat khau",
     "chung thu", "chu ky", "ky so", "quyen truy cap", "truy cap", "thu muc", "chia se file",
     "login approval", "approval request",
-    "man hinh xanh", "treo may", "do may", "ket lenh", "lenh in", "ket giay", "het muc", "in an",
+    "man hinh xanh", "treo may", "do may", "may bi do", "bi do", "giat lag", "may giat lag", "may bi giat", "may lag", "may cham",
+    "ket lenh", "lenh in", "ket giay", "het muc", "in an", "pho to", "may pho to", "may photo",
     "khong nhan usb", "khong in duoc", "khong gui duoc mail", "khong nhan duoc mail",
     "khong vao duoc mang", "khong vao duoc vpn", "khong ket noi duoc vpn",
 )
 
 
+def matches_oos_pattern(query: str, folded: str | None = None) -> bool:
+    """Match out-of-scope patterns on whole-word boundaries with Vietnamese diacritic guards."""
+    folded_text = _fold_text(query) if folded is None else folded
+    lower_raw = unicodedata.normalize("NFC", query.lower())
+    for pattern in OUT_OF_SCOPE_PATTERNS:
+        if pattern == "may giat" and "giật" in lower_raw and "giặt" not in lower_raw:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(pattern)}(?![a-z0-9])", folded_text):
+            return True
+    return False
+
+
 def is_out_of_scope(query: str) -> bool:
     folded = _fold_text(query)
     words = set(TOKEN_RE.findall(folded))
-    has_it = bool(words & IT_DOMAIN_WORDS) or any(phrase in folded for phrase in IT_DOMAIN_PHRASES)
-    has_oos = any(pattern in folded for pattern in OUT_OF_SCOPE_PATTERNS)
+    has_it = bool(words & IT_DOMAIN_WORDS) or any(
+        re.search(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", folded)
+        for phrase in IT_DOMAIN_PHRASES
+    )
+    has_oos = matches_oos_pattern(query, folded)
     if has_oos:
         strong_it_terms = {"misa", "sap", "erp", "vpn", "bitlocker", "bsod", "outlook", "excel", "word", "printer"}
         strong_it_phrases = ("wi-fi", "wi fi", "wifi", "may tinh", "may in", "cap mang", "day mang", "phan mem ke toan", "thu muc chia se")
@@ -351,7 +369,7 @@ def contextualize_question(question: str, messages: list[dict[str, Any]]) -> str
         r"i (?:tried|did)|that (?:step|didn))\b", folded,
     )
     if (len(question) > 300 or not followup or not is_out_of_scope(question)
-            or any(pattern in folded for pattern in OUT_OF_SCOPE_PATTERNS)):
+            or matches_oos_pattern(question, folded)):
         return question
     for message in reversed(messages[-6:]):
         previous = str(message.get("content", ""))

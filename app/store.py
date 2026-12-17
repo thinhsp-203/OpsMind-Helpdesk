@@ -8,6 +8,7 @@ import logging
 import re
 import secrets
 import sqlite3
+import threading
 import time
 import unicodedata
 from collections import Counter
@@ -384,7 +385,8 @@ def initialize_store() -> None:
                 approved_at TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
-                is_builtin INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0, 1))
+                is_builtin INTEGER NOT NULL DEFAULT 0 CHECK (is_builtin IN (0, 1)),
+                pending_revision TEXT
             );
             CREATE TABLE IF NOT EXISTS knowledge_versions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -463,6 +465,7 @@ def initialize_store() -> None:
                 ("users", "session_epoch", "TEXT NOT NULL DEFAULT ''"),
                 ("users", "force_password_change", "INTEGER NOT NULL DEFAULT 0"),
                 ("knowledge_documents", "is_builtin", "INTEGER NOT NULL DEFAULT 0"),
+                ("knowledge_documents", "pending_revision", "TEXT"),
             ):
                 connection.execute(
                     f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {column} {definition}"
@@ -503,6 +506,11 @@ def initialize_store() -> None:
                     connection.execute(
                         f"ALTER TABLE tickets ADD COLUMN {column} {definition}"  # noqa: S608
                     )
+            kb_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(knowledge_documents)").fetchall()
+            }
+            if "pending_revision" not in kb_columns:
+                connection.execute("ALTER TABLE knowledge_documents ADD COLUMN pending_revision TEXT")
             ticket_schema = connection.execute(
                 "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tickets'"
             ).fetchone()[0]
@@ -1054,6 +1062,72 @@ FAILED_LOGIN_LIMIT: int = 5
 FAILED_LOGIN_WINDOW_SECONDS: float = 900.0
 
 
+_rate_limit_lock = threading.RLock()
+
+
+def consume_rate_limit_slot(key: str, limit: int, window_seconds: float) -> int | None:
+    """Atomically check rate limit and reserve one slot before slow password verification.
+
+    Returns the inserted attempt row id when allowed, or None when limit is reached.
+    Uses a process lock plus SQLite BEGIN IMMEDIATE / PostgreSQL advisory transaction lock
+    so concurrent requests cannot slip past the limit.
+    """
+    now = time.time()
+    cutoff = now - window_seconds
+    with _rate_limit_lock:
+        try:
+            with _connect() as connection:
+                if _database_url:
+                    connection.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (key,))
+                else:
+                    connection.execute("BEGIN IMMEDIATE")
+                row = connection.execute(
+                    "SELECT COUNT(*) AS n FROM rate_limit_attempts WHERE key = ? AND attempt_time >= ?",
+                    (key, cutoff),
+                ).fetchone()
+                if int(row["n"]) >= limit:
+                    return None
+                if _database_url:
+                    slot_id = int(
+                        connection.execute(
+                            "INSERT INTO rate_limit_attempts (key, attempt_time) VALUES (?, ?) RETURNING id",
+                            (key, now),
+                        ).fetchone()["id"]
+                    )
+                else:
+                    cursor = connection.execute(
+                        "INSERT INTO rate_limit_attempts (key, attempt_time) VALUES (?, ?)",
+                        (key, now),
+                    )
+                    slot_id = int(cursor.lastrowid)
+            attempts = [t for t in _failed_login_attempts.get(key, []) if now - t < window_seconds]
+            attempts.append(now)
+            _failed_login_attempts[key] = attempts
+            return slot_id
+        except Exception:
+            attempts = [t for t in _failed_login_attempts.get(key, []) if now - t < window_seconds]
+            if len(attempts) >= limit:
+                return None
+            attempts.append(now)
+            _failed_login_attempts[key] = attempts
+            return -1
+
+
+def release_rate_limit_slot(key: str, slot_id: int) -> None:
+    """Release a single pre-reserved rate-limit slot after authentication succeeds."""
+    with _rate_limit_lock:
+        if slot_id > 0:
+            with contextlib.suppress(Exception):
+                with _connect() as connection:
+                    connection.execute(
+                        "DELETE FROM rate_limit_attempts WHERE id = ? AND key = ?",
+                        (slot_id, key),
+                    )
+        attempts = _failed_login_attempts.get(key)
+        if attempts:
+            attempts.pop()
+
+
 def record_rate_limit_attempt(key: str) -> None:
     now = time.time()
     with contextlib.suppress(Exception):
@@ -1184,6 +1258,22 @@ def delete_user_and_anonymize(username: str, actor: str | None = None) -> bool:
         # Open tickets need a new responsible staff member after deletion.
         connection.execute("UPDATE tickets SET assignee = NULL WHERE assignee = ?", (username,))
         connection.execute("DELETE FROM chat_sessions WHERE user_id = ?", (username,))
+
+        # Anonymize author inside any staged KB pending revisions.
+        pending_kb_rows = connection.execute(
+            "SELECT id, pending_revision FROM knowledge_documents WHERE pending_revision IS NOT NULL"
+        ).fetchall()
+        for kb_row in pending_kb_rows:
+            try:
+                pending_data = json.loads(kb_row["pending_revision"])
+            except (TypeError, ValueError):
+                continue
+            if isinstance(pending_data, dict) and pending_data.get("author") == username:
+                pending_data["author"] = anonymous
+                connection.execute(
+                    "UPDATE knowledge_documents SET pending_revision = ? WHERE id = ?",
+                    (json.dumps(pending_data, ensure_ascii=False), kb_row["id"]),
+                )
 
         # Snapshots must not keep the deleted requester's, assignee's, or recipient's identifier.
         rows = connection.execute("SELECT id, recipient, status, payload FROM notification_outbox").fetchall()
@@ -2134,6 +2224,40 @@ def get_agent_analytics(username: str) -> dict[str, Any]:
     }
 
 
+def _parse_pending_revision(raw_value: Any) -> dict[str, Any] | None:
+    if not raw_value:
+        return None
+    if isinstance(raw_value, dict):
+        return raw_value
+    try:
+        parsed = json.loads(raw_value)
+        return parsed if isinstance(parsed, dict) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _serialize_knowledge_row(row: Any) -> dict[str, Any]:
+    pending = _parse_pending_revision(row["pending_revision"])
+    return {
+        "id": row["id"],
+        "slug": row["slug"],
+        "title": row["title"],
+        "category": row["category"],
+        "tags": row["tags"],
+        "content": row["content"],
+        "status": row["status"],
+        "author": row["author"],
+        "reviewer": row["reviewer"],
+        "approved_at": row["approved_at"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+        "is_builtin": bool(row["is_builtin"]),
+        "version_count": row["version_count"],
+        "has_pending_revision": pending is not None,
+        "pending_revision": pending,
+    }
+
+
 def list_knowledge_documents(
     status: str | None = None,
     category: str | None = None,
@@ -2143,14 +2267,18 @@ def list_knowledge_documents(
         sql = """
             SELECT d.id, d.slug, d.title, d.category, d.tags, d.content, d.status,
                    d.author, d.reviewer, d.approved_at, d.created_at, d.updated_at, d.is_builtin,
+                   d.pending_revision,
                    (SELECT COUNT(*) FROM knowledge_versions v WHERE v.document_id = d.id) AS version_count
             FROM knowledge_documents d
             WHERE 1=1
         """
         params: list[Any] = []
         if status and status != "all":
-            sql += " AND d.status = ?"
-            params.append(status)
+            if status == "pending_review":
+                sql += " AND (d.status = 'pending_review' OR d.pending_revision IS NOT NULL)"
+            else:
+                sql += " AND d.status = ?"
+                params.append(status)
         if category and category != "all":
             sql += " AND d.category = ?"
             params.append(category)
@@ -2160,25 +2288,7 @@ def list_knowledge_documents(
             params.extend([search_pattern, search_pattern, search_pattern])
         sql += " ORDER BY d.updated_at DESC"
         rows = connection.execute(sql, tuple(params)).fetchall()
-        return [
-            {
-                "id": row["id"],
-                "slug": row["slug"],
-                "title": row["title"],
-                "category": row["category"],
-                "tags": row["tags"],
-                "content": row["content"],
-                "status": row["status"],
-                "author": row["author"],
-                "reviewer": row["reviewer"],
-                "approved_at": row["approved_at"],
-                "created_at": row["created_at"],
-                "updated_at": row["updated_at"],
-                "is_builtin": bool(row["is_builtin"]),
-                "version_count": row["version_count"],
-            }
-            for row in rows
-        ]
+        return [_serialize_knowledge_row(row) for row in rows]
 
 
 def get_knowledge_document(identifier: int | str) -> dict[str, Any] | None:
@@ -2188,6 +2298,7 @@ def get_knowledge_document(identifier: int | str) -> dict[str, Any] | None:
                 """
                 SELECT d.id, d.slug, d.title, d.category, d.tags, d.content, d.status,
                        d.author, d.reviewer, d.approved_at, d.created_at, d.updated_at, d.is_builtin,
+                       d.pending_revision,
                        (SELECT COUNT(*) FROM knowledge_versions v WHERE v.document_id = d.id) AS version_count
                 FROM knowledge_documents d
                 WHERE d.id = ?
@@ -2200,6 +2311,7 @@ def get_knowledge_document(identifier: int | str) -> dict[str, Any] | None:
                 """
                 SELECT d.id, d.slug, d.title, d.category, d.tags, d.content, d.status,
                        d.author, d.reviewer, d.approved_at, d.created_at, d.updated_at, d.is_builtin,
+                       d.pending_revision,
                        (SELECT COUNT(*) FROM knowledge_versions v WHERE v.document_id = d.id) AS version_count
                 FROM knowledge_documents d
                 WHERE d.slug = ? OR d.slug = ?
@@ -2208,22 +2320,7 @@ def get_knowledge_document(identifier: int | str) -> dict[str, Any] | None:
             ).fetchone()
         if not row:
             return None
-        return {
-            "id": row["id"],
-            "slug": row["slug"],
-            "title": row["title"],
-            "category": row["category"],
-            "tags": row["tags"],
-            "content": row["content"],
-            "status": row["status"],
-            "author": row["author"],
-            "reviewer": row["reviewer"],
-            "approved_at": row["approved_at"],
-            "created_at": row["created_at"],
-            "updated_at": row["updated_at"],
-            "is_builtin": bool(row["is_builtin"]),
-            "version_count": row["version_count"],
-        }
+        return _serialize_knowledge_row(row)
 
 
 def create_knowledge_document(
@@ -2324,10 +2421,11 @@ def update_knowledge_document(
             """
             UPDATE knowledge_documents
             SET title = ?, category = ?, tags = ?, content = ?, status = ?,
-                reviewer = ?, approved_at = ?, updated_at = ?
+                reviewer = ?, approved_at = ?, updated_at = ?,
+                pending_revision = CASE WHEN ? = 'published' THEN NULL ELSE pending_revision END
             WHERE id = ?
             """,
-            (new_title, new_category, new_tags, new_content, new_status, reviewer, approved_at, now, doc["id"]),
+            (new_title, new_category, new_tags, new_content, new_status, reviewer, approved_at, now, new_status, doc["id"]),
         )
 
         if content_changed:
@@ -2348,6 +2446,40 @@ def update_knowledge_document(
     return get_knowledge_document(doc["id"])
 
 
+def stage_knowledge_pending_revision(
+    identifier: int | str,
+    updates: dict[str, Any],
+    actor: str,
+    change_summary: str = "Đề xuất chỉnh sửa tài liệu",
+) -> dict[str, Any] | None:
+    """Keep a published document live while staging an agent's revision for admin review."""
+    with _connect() as connection:
+        doc = _lock_knowledge_document(connection, identifier)
+        if not doc:
+            return None
+        base = _parse_pending_revision(doc["pending_revision"]) or {
+            "title": doc["title"],
+            "category": doc["category"],
+            "tags": doc["tags"],
+            "content": doc["content"],
+        }
+        now = _now()
+        staged = {
+            "title": updates["title"].strip() if updates.get("title") is not None else base["title"],
+            "category": updates["category"] if updates.get("category") is not None else base["category"],
+            "tags": updates["tags"].strip() if updates.get("tags") is not None else base["tags"],
+            "content": updates["content"].strip() if updates.get("content") is not None else base["content"],
+            "change_summary": change_summary,
+            "author": actor,
+            "submitted_at": now,
+        }
+        connection.execute(
+            "UPDATE knowledge_documents SET pending_revision = ?, updated_at = ? WHERE id = ?",
+            (json.dumps(staged, ensure_ascii=False), now, doc["id"]),
+        )
+    return get_knowledge_document(doc["id"])
+
+
 def review_knowledge_document(
     identifier: int | str,
     action: str,
@@ -2360,26 +2492,62 @@ def review_knowledge_document(
         if not doc:
             return None
         now = _now()
-        if action == "approve":
-            summary = f"Duyệt và xuất bản bởi {reviewer}"
-            connection.execute(
-                """
-                UPDATE knowledge_documents
-                SET status = 'published', reviewer = ?, approved_at = ?, updated_at = ?
-                WHERE id = ?
-                """,
-                (reviewer, now, now, doc["id"]),
-            )
+        pending = _parse_pending_revision(doc["pending_revision"])
+        if doc["status"] == "published" and pending is not None:
+            if action == "approve":
+                new_title = str(pending.get("title") or doc["title"]).strip()
+                new_category = str(pending.get("category") or doc["category"])
+                new_tags = str(pending.get("tags") if pending.get("tags") is not None else doc["tags"]).strip()
+                new_content = str(pending.get("content") or doc["content"]).strip()
+                change_note = str(pending.get("change_summary") or "").strip()
+                summary = (
+                    f"Duyệt bản chỉnh sửa bởi {reviewer}: {change_note}"
+                    if change_note
+                    else f"Duyệt và áp dụng bản chỉnh sửa bởi {reviewer}"
+                )
+                connection.execute(
+                    """
+                    UPDATE knowledge_documents
+                    SET title = ?, category = ?, tags = ?, content = ?,
+                        pending_revision = NULL, reviewer = ?, approved_at = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (new_title, new_category, new_tags, new_content, reviewer, now, now, doc["id"]),
+                )
+                ver_title, ver_cat, ver_tags, ver_content = new_title, new_category, new_tags, new_content
+            else:
+                summary = (
+                    f"Từ chối bản chỉnh sửa bởi {reviewer}: {feedback}"
+                    if feedback
+                    else f"Từ chối bản chỉnh sửa bởi {reviewer} (giữ nguyên bản đã xuất bản)"
+                )
+                connection.execute(
+                    "UPDATE knowledge_documents SET pending_revision = NULL, updated_at = ? WHERE id = ?",
+                    (now, doc["id"]),
+                )
+                ver_title, ver_cat, ver_tags, ver_content = doc["title"], doc["category"], doc["tags"], doc["content"]
         else:
-            summary = f"Từ chối duyệt bởi {reviewer}: {feedback}" if feedback else f"Trả về bản nháp bởi {reviewer}"
-            connection.execute(
-                """
-                UPDATE knowledge_documents
-                SET status = 'draft', updated_at = ?
-                WHERE id = ?
-                """,
-                (now, doc["id"]),
-            )
+            if action == "approve":
+                summary = f"Duyệt và xuất bản bởi {reviewer}"
+                connection.execute(
+                    """
+                    UPDATE knowledge_documents
+                    SET status = 'published', pending_revision = NULL, reviewer = ?, approved_at = ?, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (reviewer, now, now, doc["id"]),
+                )
+            else:
+                summary = f"Từ chối duyệt bởi {reviewer}: {feedback}" if feedback else f"Trả về bản nháp bởi {reviewer}"
+                connection.execute(
+                    """
+                    UPDATE knowledge_documents
+                    SET status = 'draft', pending_revision = NULL, updated_at = ?
+                    WHERE id = ?
+                    """,
+                    (now, doc["id"]),
+                )
+            ver_title, ver_cat, ver_tags, ver_content = doc["title"], doc["category"], doc["tags"], doc["content"]
 
         max_ver_row = connection.execute(
             "SELECT COALESCE(MAX(version_number), 0) AS max_v FROM knowledge_versions WHERE document_id = ?",
@@ -2392,7 +2560,7 @@ def review_knowledge_document(
                 (document_id, version_number, title, category, tags, content, change_summary, author, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (doc["id"], next_ver, doc["title"], doc["category"], doc["tags"], doc["content"], summary, reviewer, now),
+            (doc["id"], next_ver, ver_title, ver_cat, ver_tags, ver_content, summary, reviewer, now),
         )
 
     return get_knowledge_document(doc["id"])

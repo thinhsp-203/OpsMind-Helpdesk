@@ -746,6 +746,8 @@
     "Xác nhận tiếp nhận P1": "P1 acknowledged",
     "Chờ IT xác nhận tiếp nhận P1": "Awaiting IT P1 acknowledgement",
     "Đã xác nhận tiếp nhận sự cố P1.": "P1 incident acknowledged.",
+    "Có bản sửa chờ duyệt": "Pending edit review",
+    "✕ Từ chối bản sửa": "✕ Reject revision",
   };
 
   const englishToVietnamese = Object.fromEntries(

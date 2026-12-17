@@ -36,10 +36,10 @@ def topic(text):
         'toc do tai', 'tai file', 'tai cham', 'mang cham', 'do tre', 'ping cao',
         'giat lag', 'packet loss', '10mb/s', 'bang thong',
         '0x0000011b', 'cai driver', 'driver', 'print spooler', 'spooler',
-        'ky tu la', 'scan to folder', 'smb',
+        'ky tu la', 'scan to folder', 'smb', 'ket giay',
     )):
         return 'other_it'
-    if any(x in text for x in ('may photo', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
+    if any(x in text for x in ('may photo', 'may pho to', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
         return 'printer'
     if any(x in text for x in ('mang lan', 'rj45', 'mang day', 'day mang', 'cap mang', 'cap lan', 'cable', 'internet', 'ethernet', 'net-')):
         return 'network'
@@ -171,7 +171,12 @@ def diagnose(question, context=None, *, action=None, answers=None, step_results=
         return _result(context, 'HANDOFF_PREVIEW', 'Cần IT kiểm tra tiếp; không tự can thiệp hạ tầng hoặc thiết bị lỗi.')
     steps, sources = approved_steps(incident, facts, role)
     if not steps:
-        return _result(context, 'HANDOFF_PREVIEW', 'Chưa có bước thao tác được phê duyệt phù hợp dữ kiện và quyền của bạn. Đề nghị IT xác minh.')
+        return _result(
+            context,
+            'HANDOFF_PREVIEW',
+            'Chưa có bước thao tác được phê duyệt phù hợp dữ kiện và quyền của bạn. Đề nghị IT xác minh.',
+            kb_fallback_needed=True,
+        )
     context.update(steps=steps, sources=sources)
     answer = '\n'.join(f"{i+1}. {s['instruction']}\nQuan sát: {s['expected']}\nDừng khi: {s['stop']}" for i, s in enumerate(steps))
     return _result(context, 'CHECK_RESULT', answer, guide_state='GUIDE')
@@ -203,8 +208,25 @@ def snapshot(context):
 
 
 def incident_triage(context):
+    topic_name = context['topic']
+    if topic_name == 'security':
+        return {
+            'category': 'security',
+            'category_reason': 'Sự cố bảo mật khẩn cấp (mã độc, ransomware, lộ mật khẩu hoặc dấu hiệu tấn công).',
+            'priority': 'urgent',
+            'priority_reason': 'Sự cố bảo mật khẩn cấp (P1); cần cô lập thiết bị và chuyển IT xử lý ngay.',
+            'resolution_scope': 'ESCALATE_IT',
+        }
+    if topic_name == 'hazard':
+        return {
+            'category': 'hardware',
+            'category_reason': 'Sự cố mất an toàn thiết bị / nguy cơ cháy nổ.',
+            'priority': 'urgent',
+            'priority_reason': 'Sự cố mất an toàn thiết bị khẩn cấp (P1); cần ngắt nguồn và báo IT ngay.',
+            'resolution_scope': 'ESCALATE_IT',
+        }
     return {
-        'category': {'printer': 'hardware', 'network': 'network'}.get(context['topic'], 'general'),
+        'category': {'printer': 'hardware', 'network': 'network'}.get(topic_name, 'general'),
         'category_reason': 'Danh mục tạm thời theo phạm vi sự cố; cần IT xác minh.',
         'priority': 'medium',
         'priority_reason': 'Mức tạm thời; cần xác nhận tác động và độ khẩn cấp.',

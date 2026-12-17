@@ -13,15 +13,15 @@ from app.dependencies import (
     DUMMY_PASSWORD_HASH,
     _check_change_password_rate_limit,
     _check_forgot_password_rate_limit,
-    _check_login_rate_limit,
     _check_reset_password_rate_limit,
     _clear_change_password_attempts,
     _clear_failed_login,
+    _consume_login_rate_limit,
     _forgot_password_target_cooldown,
     _record_change_password_attempt,
-    _record_failed_login,
     _record_forgot_password_attempt,
     _record_reset_password_attempt,
+    _release_login_rate_limit,
     current_user,
 )
 from app.schemas import (
@@ -41,25 +41,30 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/login")
 def login(request: Request, payload: LoginRequest) -> dict[str, Any]:
     client_ip = request.client.host if request.client else "unknown"
-    combo_key = f"attempt:{client_ip}:{payload.username.lower()}"
-    ip_key = f"ip:{client_ip}"
+    username_key = payload.username.lower()
+    combo_key = f"attempt:{client_ip}:{username_key}"
+    user_key = f"user:{username_key}"
 
-    _check_login_rate_limit(combo_key, limit=5)
-    _check_login_rate_limit(ip_key, limit=20)
+    # Atomically reserve rate-limit slots before PBKDF2 verification so concurrent
+    # requests cannot slip past the limit, and scope by account so shared-IP users
+    # (NAT / reverse proxy) never lock out an unrelated account typing valid credentials.
+    combo_slot = _consume_login_rate_limit(combo_key, limit=5)
+    try:
+        user_slot = _consume_login_rate_limit(user_key, limit=10)
+    except HTTPException:
+        _release_login_rate_limit(combo_key, combo_slot)
+        raise
 
     user = store.get_user_credentials(payload.username)
     if user is None or not user["is_active"]:
         store.verify_password(payload.password, DUMMY_PASSWORD_HASH)
-        _record_failed_login(combo_key)
-        _record_failed_login(ip_key)
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không đúng.")
 
     if not store.verify_password(payload.password, user["password_hash"]):
-        _record_failed_login(combo_key)
-        _record_failed_login(ip_key)
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không đúng.")
 
     _clear_failed_login(combo_key)
+    _release_login_rate_limit(user_key, user_slot)
 
     if not isinstance(user.get("session_epoch"), str) or len(user["session_epoch"]) != 64:
         raise HTTPException(status_code=503, detail="Tài khoản chưa sẵn sàng tạo phiên. Vui lòng thử lại sau.")

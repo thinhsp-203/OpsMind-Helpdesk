@@ -1602,7 +1602,10 @@ def test_incidental_oos_phrase_preserves_followup_and_revision(empty_diagnostic_
         'fact_answers': {'connection': 'usb', 'scope': 'single', 'panel': 'no_error'},
     }).json()
     assert result['state'] == 'HANDOFF_PREVIEW'
-    assert result['steps'] == result['matches'] == []
+    assert result['steps'] == []
+    # When approved structured runbook catalogue is empty, falls back to published KB references
+    assert result['has_sources'] is True
+    assert result['matches'] and result['sources']
 
 
 def test_pure_oos_phrase_has_no_retrieval_content(empty_diagnostic_catalogue):

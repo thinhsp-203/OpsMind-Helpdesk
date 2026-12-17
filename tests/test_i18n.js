@@ -132,6 +132,8 @@ const roundtripPairs = [
   ["Chờ IT xác nhận tiếp nhận P1", "Awaiting IT P1 acknowledgement"],
   ["✓ Đã tiếp nhận P1: agent", "✓ P1 acknowledged: agent"],
   ["Tiếp nhận lúc: 16:30", "Acknowledged at: 16:30"],
+  ["Có bản sửa chờ duyệt", "Pending edit review"],
+  ["✕ Từ chối bản sửa", "✕ Reject revision"],
   [
     "Tạo ticket ưu tiên P1 (gửi cảnh báo Telegram và email Admin theo cấu hình kênh); chưa có xác nhận nhân viên tiếp nhận.",
     "Create a P1 ticket (sends Telegram and Admin email alerts based on channel configuration); staff acknowledgement is not confirmed.",

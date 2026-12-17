@@ -5,14 +5,14 @@ import logging
 from fastapi import APIRouter, HTTPException, Request
 
 from app import store
-from app.assistant_policy import diagnose, fold, incident_triage, snapshot
+from app.assistant_policy import diagnose, incident_triage, snapshot
 from app.dependencies import current_user
 from app.rag import (
-    OUT_OF_SCOPE_PATTERNS,
     KnowledgeBaseUnavailableError,
     contextualize_question,
     generate_answer,
     is_out_of_scope,
+    matches_oos_pattern,
 )
 from app.schemas import RAGFeedback, RAGQuestion
 
@@ -80,10 +80,7 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
         )
 
     contextual_question = contextualize_question(question, messages)
-    is_explicit_oos = (
-        any(pattern in fold(question) for pattern in OUT_OF_SCOPE_PATTERNS)
-        and is_out_of_scope(question)
-    )
+    is_explicit_oos = matches_oos_pattern(question) and is_out_of_scope(question)
 
     try:
         if policy and policy.get("incident_topic") != "other_it" and not is_explicit_oos:
@@ -138,6 +135,7 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
         result["out_of_scope"] = True
 
     if policy:
+        kb_fallback_needed = bool(policy.pop("kb_fallback_needed", False))
         result.update({k: v for k, v in policy.items() if k != "context"})
         result["out_of_scope"] = False
         context = policy.get("context", {})
@@ -148,7 +146,32 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
         if isinstance(handoff, dict) and "description" in handoff:
             result["handoff_question"] = handoff["description"]
 
-        if policy.get("override_rag", True):
+        if kb_fallback_needed:
+            fallback_query = context.get("initial_question") or question
+            kb_result = generate_answer(fallback_query)
+            if kb_result.get("has_sources"):
+                result.update(
+                    sources=kb_result.get("sources", []),
+                    matches=kb_result.get("matches", []),
+                    grounded=True,
+                    has_sources=True,
+                    llm_generated=bool(kb_result.get("llm_generated", False)),
+                    answer=(
+                        "Quy trình chẩn đoán có cấu trúc chưa có mục phê duyệt riêng; "
+                        "hệ thống gợi ý tài liệu tham khảo từ Knowledge Base bên dưới "
+                        "(nếu chưa khắc phục được, bạn có thể gửi yêu cầu cho IT):\n\n"
+                        + kb_result.get("answer", "")
+                    ),
+                )
+            else:
+                result.update(
+                    sources=[],
+                    matches=[],
+                    grounded=False,
+                    has_sources=False,
+                    llm_generated=False,
+                )
+        elif policy.get("override_rag", True):
             result.update(
                 sources=[],
                 matches=[],

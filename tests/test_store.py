@@ -419,7 +419,7 @@ def test_all_packaged_runbooks_extract_and_seed_reviewer_trung(
 ) -> None:
     knowledge_dir = Path(__file__).resolve().parent.parent / "data" / "knowledge"
     runbook_paths = sorted(knowledge_dir.glob("*.md"))
-    assert len(runbook_paths) == 30
+    assert len(runbook_paths) == 31
 
     for path in runbook_paths:
         content = path.read_text(encoding="utf-8")
@@ -427,7 +427,7 @@ def test_all_packaged_runbooks_extract_and_seed_reviewer_trung(
 
     store.initialize_store()
     builtin_docs = [doc for doc in store.list_knowledge_documents() if doc["is_builtin"] == 1]
-    assert len(builtin_docs) == 30
+    assert len(builtin_docs) == 31
     assert all(doc["reviewer"] == "trung" for doc in builtin_docs)
     assert all(doc["approved_at"] is not None for doc in builtin_docs)
 

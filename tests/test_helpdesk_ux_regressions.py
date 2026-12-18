@@ -66,15 +66,28 @@ def _auth(username: str = "user") -> dict[str, str]:
 @pytest.mark.parametrize("query", PAPER_JAM_VARIANTS)
 def test_r1_paper_jam_variants_in_scope_and_never_match_offline_runbook(query: str) -> None:
     assert is_out_of_scope(query) is False
-    assert retrieve_relevant_context(query) == []
+    matches = retrieve_relevant_context(query)
+    assert matches, f"Expected printer_paper_jam.md for {query!r}"
+    assert matches[0]["source"] == "printer_paper_jam.md"
+    assert all(m["source"] != "printer_offline_status.md" for m in matches)
 
     result = generate_answer(query)
-    assert result["grounded"] is False
-    assert result["sources"] == []
+    assert result["grounded"] is True
+    assert result["sources"][0]["source"] == "printer_paper_jam.md"
     assert "printer_offline_status.md" not in str(result)
     assert result["triage"]["category"] == "hardware"
     assert result["triage"]["navi_category"] == "Máy in & Photo"
-    assert result["triage"]["resolution_scope"] == "ESCALATE_IT"
+
+    # Even if printer_paper_jam.md is archived, SYMPTOM_SPECIFIC_TOKENS still blocks printer_offline_status.md.
+    store.update_knowledge_document("printer_paper_jam.md", {"status": "archived"}, actor="admin")
+    build_retrieval_index.cache_clear()
+    assert retrieve_relevant_context(query) == []
+    fallback = generate_answer(query)
+    assert fallback["grounded"] is False
+    assert "printer_offline_status.md" not in str(fallback)
+    assert fallback["triage"]["category"] == "hardware"
+    assert fallback["triage"]["navi_category"] == "Máy in & Photo"
+    assert fallback["triage"]["resolution_scope"] == "ESCALATE_IT"
 
 
 def test_r1_synthetic_multichunk_paper_jam_runbook_matches_chunk0_and_chunk1_plus() -> None:
@@ -110,8 +123,8 @@ def test_r1_synthetic_multichunk_paper_jam_runbook_matches_chunk0_and_chunk1_plu
 
     for variant in PAPER_JAM_VARIANTS:
         matches = retrieve_relevant_context(variant)
-        assert matches, f"Expected synthetic paper-jam runbook to match {variant!r}"
-        assert matches[0]["source"] == "synthetic-paper-jam-guide.md"
+        assert matches, f"Expected paper-jam runbook to match {variant!r}"
+        assert matches[0]["source"] in {"printer_paper_jam.md", "synthetic-paper-jam-guide.md"}
         assert all(m["source"] != "printer_offline_status.md" for m in matches)
 
     chunk1_matches = retrieve_relevant_context("Kẹt giấy in cảm biến khay dưới")
@@ -127,25 +140,16 @@ def test_r1_api_paper_jam_state_triage_and_session_reload(query: str) -> None:
     assert resp.status_code == 200
     data = resp.json()
 
-    assert data["state"] == "IN_SCOPE_NO_SOURCE"
-    assert data["questions"] == []
-    assert data["incident_topic"] == "paper_jam"
-    assert data["sources"] == []
-    assert data["grounded"] is False
+    assert data["state"] == "KB_GROUNDED"
+    assert data["has_sources"] is True
+    assert data["sources"][0]["source"] == "printer_paper_jam.md"
     assert "printer_offline_status.md" not in str(data)
     assert data["triage"]["category"] == "hardware"
     assert data["triage"]["navi_category"] == "Máy in & Photo"
-    assert data["triage"]["resolution_scope"] == "ESCALATE_IT"
 
     session_resp = client.get(f"/rag/sessions/{data['session_id']}", headers=headers)
     assert session_resp.status_code == 200
-    diagnostic = session_resp.json()["diagnostic"]
-    assert diagnostic["state"] == "IN_SCOPE_NO_SOURCE"
-    assert diagnostic["questions"] == []
-    assert diagnostic["incident_topic"] == "paper_jam"
-    assert diagnostic["triage"]["category"] == "hardware"
-    assert diagnostic["triage"]["navi_category"] == "Máy in & Photo"
-    assert diagnostic["triage"]["resolution_scope"] == "ESCALATE_IT"
+    assert session_resp.json()["messages"][-1]["sources"][0]["source"] == "printer_paper_jam.md"
 
 
 def test_r1_paper_jam_inside_active_network_session_triggers_topic_switch() -> None:
@@ -164,7 +168,7 @@ def test_r1_paper_jam_inside_active_network_session_triggers_topic_switch() -> N
         json={"question": "Kẹt giấy in", "session_id": first["session_id"]},
     ).json()
     assert followup["state"] == "CLARIFY"
-    assert followup["pending_topic"] == "paper_jam"
+    assert followup["pending_topic"] == "other_it"
     assert "Kẹt giấy in" not in followup["handoff"]["description"]
 
     switched = client.post(
@@ -177,23 +181,21 @@ def test_r1_paper_jam_inside_active_network_session_triggers_topic_switch() -> N
             "action": "confirm_switch",
         },
     ).json()
-    assert switched["incident_topic"] == "paper_jam"
+    assert switched["incident_topic"] == "other_it"
     assert switched["state"] == "IN_SCOPE_NO_SOURCE"
-    assert switched["triage"]["navi_category"] == "Máy in & Photo"
 
 
 def test_r1_paper_jam_does_not_hijack_subsequent_network_or_oos_turns() -> None:
     headers = _auth()
 
-    # Turn 1: paper jam hits IN_SCOPE_NO_SOURCE (no active diagnostic questionnaire)
-    turn1 = client.post("/rag/ask", headers=headers, json={"question": "Kẹt giấy in"}).json()
+    # Turn 1: IN_SCOPE_NO_SOURCE (no KB runbook for speaker/projector) must NOT trap subsequent turns
+    turn1 = client.post("/rag/ask", headers=headers, json={"question": "Loa không có tiếng"}).json()
     session_id = turn1["session_id"]
     assert turn1["state"] == "IN_SCOPE_NO_SOURCE"
-    assert turn1["incident_topic"] == "paper_jam"
-    assert turn1["triage"]["navi_category"] == "Máy in & Photo"
-    assert turn1["triage"]["priority"] == "medium"
+    assert turn1["out_of_scope"] is False
+    assert turn1["sources"] == []
 
-    # Turn 2: unrelated IT query ("mất mạng") in the same session must NOT be trapped in paper_jam
+    # Turn 2: unrelated IT query ("mất mạng") in the same session must retrieve network runbooks
     turn2 = client.post(
         "/rag/ask",
         headers=headers,
@@ -203,8 +205,6 @@ def test_r1_paper_jam_does_not_hijack_subsequent_network_or_oos_turns() -> None:
     assert turn2["has_sources"] is True
     assert turn2["triage"]["category"] == "network"
     assert turn2["triage"]["navi_category"] == "Mạng (LAN/Wi-Fi Nội bộ/Khách)"
-    assert "kẹt giấy" not in turn2["answer"].lower()
-    assert turn2.get("incident_topic") != "paper_jam"
 
     # Turn 3: gibberish / out-of-scope input in the same session must be refused as OOS
     turn3 = client.post(
@@ -215,11 +215,26 @@ def test_r1_paper_jam_does_not_hijack_subsequent_network_or_oos_turns() -> None:
     assert turn3["out_of_scope"] is True
     assert turn3["sources"] == []
     assert turn3["triage"]["resolution_scope"] == "OUT_OF_SCOPE"
-    assert "kẹt giấy" not in turn3["answer"].lower()
 
-    # Reloading session must not resurrect stale paper_jam diagnostic context
+    # Reloading session must not resurrect stale diagnostic context
     reloaded = client.get(f"/rag/sessions/{session_id}", headers=headers).json()
     assert reloaded["diagnostic"] is None
+
+    # Paper jam -> "mất mạng" -> "gáhfsdghfs" in same session also works cleanly
+    jam_turn = client.post("/rag/ask", headers=headers, json={"question": "Kẹt giấy in"}).json()
+    assert jam_turn["sources"][0]["source"] == "printer_paper_jam.md"
+    net_after_jam = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "mất mạng", "session_id": jam_turn["session_id"]},
+    ).json()
+    assert net_after_jam["triage"]["category"] == "network"
+    oos_after_jam = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "gáhfsdghfs", "session_id": jam_turn["session_id"]},
+    ).json()
+    assert oos_after_jam["out_of_scope"] is True
 
     # Active printer CLARIFY session still recognizes "mất mạng" as a topic switch
     printer_turn = client.post(
@@ -398,12 +413,11 @@ async def _run_ux_browser_checks(base_url: str, ws_url: str) -> None:
                 diagnosticFormCount: document.querySelectorAll('#ragResult .diagnostic-questions').length
             }))()"""
         )
-        assert flow1["sourcesCount"] == 0, f"Expected no KB sources for paper jam, got {flow1}"
+        assert flow1["sourcesCount"] >= 1, f"Expected printer_paper_jam.md for paper jam, got {flow1}"
+        assert "printer_paper_jam.md" in flow1["ragText"]
         assert "printer_offline_status.md" not in flow1["ragText"]
         assert flow1["diagnosticFormCount"] == 0
-        assert "chưa tìm thấy hướng dẫn" in flow1["answerText"].lower()
         assert "Máy in & Photo" in flow1["triageText"]
-        assert flow1["hasDirectHandoff"] is True
 
         # Flow 2: "Không kết nối máy in được" -> vertical stacked diagnostic form, formatted bubble, P2 triage, clean title
         cdp.current_phase = "flow2_printer_connectivity"
@@ -525,10 +539,11 @@ def test_real_browser_printer_ux_regressions(tmp_path: Path) -> None:
 @pytest.mark.parametrize("query", ("kẹt giấy", "tắc giấy máy in", "tắc giấy", "paper jam"))
 def test_r1_additional_paper_jam_phrasings_in_scope_and_not_oos(query: str) -> None:
     assert is_out_of_scope(query) is False
-    assert retrieve_relevant_context(query) == []
+    matches = retrieve_relevant_context(query)
+    assert matches and matches[0]["source"] == "printer_paper_jam.md"
     gen = generate_answer(query)
     assert gen.get("out_of_scope") is not True
-    assert gen["grounded"] is False
+    assert gen["grounded"] is True
     assert "printer_offline_status.md" not in str(gen)
     assert gen["triage"]["category"] == "hardware"
     assert gen["triage"]["navi_category"] == "Máy in & Photo"
@@ -537,8 +552,8 @@ def test_r1_additional_paper_jam_phrasings_in_scope_and_not_oos(query: str) -> N
     api_resp = client.post("/rag/ask", headers=headers, json={"question": query})
     assert api_resp.status_code == 200
     data = api_resp.json()
-    assert data["state"] == "IN_SCOPE_NO_SOURCE"
-    assert data["incident_topic"] == "paper_jam"
+    assert data["state"] == "KB_GROUNDED"
+    assert data["sources"][0]["source"] == "printer_paper_jam.md"
     assert data["triage"]["category"] == "hardware"
     assert data["triage"]["navi_category"] == "Máy in & Photo"
 
@@ -564,15 +579,17 @@ def test_r1_legitimate_non_jam_printer_queries_still_match_runbooks(
 
 def test_r1_combined_paper_jam_symptoms_and_ticket_creation() -> None:
     headers = _auth()
-    # Paper jam + offline phrasing must not leak printer_offline_status.md
-    assert retrieve_relevant_context("Kẹt giấy in và máy in báo offline") == []
+    # Paper jam + offline phrasing must surface printer_paper_jam.md and never leak printer_offline_status.md
+    combined_matches = retrieve_relevant_context("Kẹt giấy in và máy in báo offline")
+    assert combined_matches and combined_matches[0]["source"] == "printer_paper_jam.md"
+    assert all(m["source"] != "printer_offline_status.md" for m in combined_matches)
     combined = client.post(
         "/rag/ask",
         headers=headers,
         json={"question": "Kẹt giấy in và máy in báo offline"},
     ).json()
-    assert combined["incident_topic"] == "paper_jam"
-    assert combined["state"] == "IN_SCOPE_NO_SOURCE"
+    assert combined["state"] == "KB_GROUNDED"
+    assert combined["sources"][0]["source"] == "printer_paper_jam.md"
     assert "printer_offline_status.md" not in str(combined)
 
     # Paper jam + hazard signal must trigger safety stop / urgent triage
@@ -586,22 +603,62 @@ def test_r1_combined_paper_jam_symptoms_and_ticket_creation() -> None:
     assert hazard["safety_stop"] is True
     assert hazard["triage"]["priority"] == "urgent"
 
-    # Creating an actual ticket after paper-jam escalation keeps a clean title
-    jam = client.post("/rag/ask", headers=headers, json={"question": "Kẹt giấy in"}).json()
-    ticket_resp = client.post(
-        "/tickets",
+
+@pytest.mark.parametrize(
+    "query",
+    (
+        "Cả công ty mất mạng",
+        "Máy chủ sập, cả công ty không làm việc được",
+        "Toàn bộ file bị mã hóa đòi tiền chuộc",
+        "Máy chủ ERP sập",
+        "Cả công ty không vào được mạng",
+    ),
+)
+def test_major_outages_and_ransomware_triage_urgent_without_offtopic_kb(query: str) -> None:
+    headers = _auth()
+    data = client.post("/rag/ask", headers=headers, json={"question": query}).json()
+    assert data["out_of_scope"] is False
+    assert data["has_sources"] is False
+    assert data["state"] != "KB_GROUNDED"
+    assert data["triage"]["priority"] == "urgent"
+    assert data["triage"]["resolution_scope"] == "ESCALATE_IT"
+    assert "outlook_mailbox_quota.md" not in str(data)
+    assert "folder_access.md" not in str(data)
+
+
+def test_informational_virus_prevention_is_not_urgent_or_safety_stop() -> None:
+    headers = _auth()
+    data = client.post(
+        "/rag/ask",
         headers=headers,
-        json={
-            "title": jam["handoff"]["title"],
-            "description": jam["handoff"]["description"],
-            "category": jam["triage"]["category"],
-            "priority": jam["triage"]["priority"],
-        },
-    )
-    assert ticket_resp.status_code == 201
-    ticket = ticket_resp.json()["ticket"]
-    assert ticket["title"] == "Kẹt giấy in"
-    assert ticket["category"] == "hardware"
+        json={"question": "Làm sao phòng tránh virus?"},
+    ).json()
+    assert data["out_of_scope"] is False
+    assert data.get("safety_stop") is not True
+    assert data["triage"]["priority"] != "urgent"
+
+
+@pytest.mark.parametrize(
+    "query,must_have_no_offtopic_kb",
+    (
+        ("Cho tôi xem lỗi", True),
+        ("may giat lag qua", False),
+        ("Sao mở web chậm thế", False),
+        ("Loa không có tiếng", True),
+        ("Máy chiếu không lên hình", True),
+    ),
+)
+def test_common_it_queries_are_not_falsely_rejected_as_oos(
+    query: str, must_have_no_offtopic_kb: bool
+) -> None:
+    headers = _auth()
+    assert is_out_of_scope(query) is False
+    data = client.post("/rag/ask", headers=headers, json={"question": query}).json()
+    assert data["out_of_scope"] is False
+    assert data.get("state") != "OUT_OF_SCOPE"
+    if must_have_no_offtopic_kb:
+        assert data["has_sources"] is False
+        assert data["sources"] == []
 
 
 def test_r2_cross_topic_keywords_do_not_trigger_switch_on_diagnostic_or_check_result(

@@ -130,6 +130,7 @@ DEFAULT_CATEGORY_BY_SOURCE = {
     "outlook_ost_corruption.md": "software",
     "printer_driver_install.md": "hardware",
     "printer_offline_status.md": "hardware",
+    "printer_paper_jam.md": "hardware",
     "printer_queue.md": "hardware",
     "proxy_pac_bypass.md": "network",
     "remote_desktop_rdp.md": "software",
@@ -153,6 +154,16 @@ DEFAULT_URGENT_MARKERS = (
     "bi tan cong",
     "ro ri du lieu",
     "gateway down",
+    "ca cong ty",
+    "server sap",
+    "may chu sap",
+    "erp sap",
+    "he thong sap",
+    "sap he thong",
+    "bi ma hoa",
+    "doi tien chuoc",
+    "tien chuoc",
+    "toan bo file",
 )
 DEFAULT_HIGH_PRIORITY_MARKERS = (
     "khong the lam viec",
@@ -283,7 +294,18 @@ def load_rag_dictionary(dict_file: Path | None = None) -> tuple[
 ) = load_rag_dictionary()
 
 MIN_RELEVANCE = 0.12
-SYMPTOM_SPECIFIC_TOKENS = {"paperjam"}
+SYMPTOM_SPECIFIC_TOKENS = {
+    "paperjam",
+    "loa",
+    "speaker",
+    "audio",
+    "headset",
+    "micro",
+    "microphone",
+    "projector",
+    "virus",
+    "malware",
+}
 
 
 def reload_rag_dictionary(dict_file: Path | None = None) -> None:
@@ -313,6 +335,8 @@ IT_DOMAIN_WORDS: set[str] = {
     "access", "permission", "permissions", "remote", "network", "print", "printing",
     "queue", "crash", "reboot", "restart", "connect", "connection", "folder", "file",
     "ethernet", "ipconfig", "flushdns", "lag", "photocopy", "photocopier",
+    "web", "website", "browser", "loa", "speaker", "audio", "headset", "micro", "microphone",
+    "projector", "hdmi", "vga", "virus", "malware", "ransomware",
 }
 
 IT_DOMAIN_PHRASES: tuple[str, ...] = (
@@ -327,7 +351,69 @@ IT_DOMAIN_PHRASES: tuple[str, ...] = (
     "ket lenh", "lenh in", "ket giay", "ket giay in", "giay in", "giay bi ket", "giay ket", "paper jam", "tac giay", "het muc", "in an", "pho to", "may pho to", "may photo",
     "khong nhan usb", "khong in duoc", "khong gui duoc mail", "khong nhan duoc mail",
     "khong vao duoc mang", "khong vao duoc vpn", "khong ket noi duoc vpn",
+    "xem loi", "mo web", "vao web", "web cham", "trinh duyet",
+    "am thanh", "tai nghe", "khong co tieng", "mat tieng",
+    "may chieu", "khong len hinh", "khong len man hinh",
+    "phong tranh virus", "bi ma hoa", "doi tien chuoc",
+    "may chu sap", "server sap", "erp sap", "ca cong ty", "toan cong ty",
 )
+
+
+def is_informational_security_query(text: str) -> bool:
+    """Detect educational/prevention security questions rather than active security incidents."""
+    folded = _fold_text(text)
+    return any(
+        phrase in folded
+        for phrase in (
+            "phong tranh",
+            "ngan ngua",
+            "cach phong",
+            "lam sao phong",
+            "lam sao tranh",
+            "bao ve khoi",
+            "tranh bi",
+        )
+    )
+
+
+def _is_major_outage_query(text: str) -> bool:
+    """Detect company-wide or server-down P1 outages where self-service runbooks do not apply."""
+    folded = _fold_text(text)
+    if is_informational_security_query(folded):
+        return False
+    if any(
+        marker in folded
+        for marker in (
+            "may chu sap",
+            "server sap",
+            "sap server",
+            "erp sap",
+            "may chu erp sap",
+            "he thong sap",
+            "sap he thong",
+            "gateway down",
+            "dut cap quang",
+            "bi ma hoa",
+            "doi tien chuoc",
+            "tien chuoc",
+        )
+    ):
+        return True
+    if any(scope in folded for scope in ("ca cong ty", "toan cong ty")) and any(
+        impact in folded
+        for impact in (
+            "mat mang",
+            "khong vao duoc mang",
+            "khong co mang",
+            "khong lam viec duoc",
+            "khong the lam viec",
+            "mat ket noi",
+            "ngung hoat dong",
+            "dung hoat dong",
+        )
+    ):
+        return True
+    return False
 
 
 def matches_oos_pattern(query: str, folded: str | None = None) -> bool:
@@ -335,8 +421,21 @@ def matches_oos_pattern(query: str, folded: str | None = None) -> bool:
     folded_text = _fold_text(query) if folded is None else folded
     lower_raw = unicodedata.normalize("NFC", query.lower())
     for pattern in OUT_OF_SCOPE_PATTERNS:
-        if pattern == "may giat" and "giật" in lower_raw and "giặt" not in lower_raw:
-            continue
+        if pattern == "may giat":
+            if "giật" in lower_raw and "giặt" not in lower_raw:
+                continue
+            if (
+                "giặt" not in lower_raw
+                and not any(
+                    w in folded_text
+                    for w in ("vat", "quan ao", "xa nuoc", "electrolux", "cua ngang", "cua tren", "bot giat")
+                )
+                and any(
+                    w in folded_text
+                    for w in ("lag", "do", "treo", "cham", "cpu", "ram", "man hinh", "may tinh", "laptop", "windows")
+                )
+            ):
+                continue
         if re.search(rf"(?<![a-z0-9]){re.escape(pattern)}(?![a-z0-9])", folded_text):
             return True
     return False
@@ -395,7 +494,10 @@ def _fold_text(text: str) -> str:
 
 
 def _tokens(text: str) -> list[str]:
-    words = TOKEN_RE.findall(_fold_text(text))
+    lower_nfc = unicodedata.normalize("NFC", text.lower())
+    # Preserve Vietnamese "sập" (crash/outage) so it never folds into "sap" -> "erp".
+    lower_nfc = re.sub(r"\bsập\b", "outage", lower_nfc)
+    words = TOKEN_RE.findall(_fold_text(lower_nfc))
     sorted_compounds = sorted(COMPOUNDS.items(), key=lambda item: len(item[0]), reverse=True)
     normalized = []
     index = 0
@@ -579,6 +681,8 @@ build_retrieval_index.cache_clear = clear_retrieval_cache
 def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]]:
     if is_out_of_scope(query):
         return []
+    if _is_major_outage_query(query):
+        return []
     folded_query = _fold_text(query)
     if (
         re.search(r"man hinh.{0,25}\b(bi soc|soc ngang|soc doc|vo|nut|hong)\b", folded_query)
@@ -668,6 +772,7 @@ NAVI_CATEGORY_MAP: dict[str, str] = {
     # 4. Máy in & Photo
     "printer_queue.md": "Máy in & Photo",
     "printer_offline_status.md": "Máy in & Photo",
+    "printer_paper_jam.md": "Máy in & Photo",
     "printer_driver_install.md": "Máy in & Photo",
     "scanner_smb_folder.md": "Máy in & Photo",
     # 5. Mạng (LAN/Wi-Fi Nội bộ/Khách)
@@ -720,10 +825,14 @@ def suggest_ticket_triage(
         except Exception:
             category = CATEGORY_BY_SOURCE.get(source, "general")
 
-    if any(marker in normalized for marker in URGENT_MARKERS):
+    if not is_informational_security_query(normalized) and any(
+        marker in normalized for marker in URGENT_MARKERS
+    ):
         priority = "urgent"
         priority_reason = "Có dấu hiệu ảnh hưởng nhiều người hoặc sự cố an ninh; cần IT xác nhận."
-    elif any(marker in normalized for marker in HIGH_PRIORITY_MARKERS):
+    elif not is_informational_security_query(normalized) and any(
+        marker in normalized for marker in HIGH_PRIORITY_MARKERS
+    ):
         priority = "high"
         priority_reason = "Mô tả cho thấy người dùng có thể bị gián đoạn công việc; cần IT xác nhận."
     else:
@@ -771,8 +880,21 @@ def suggest_ticket_triage(
         else:
             navi_category = "Khác"
 
-    if not matches and navi_category == "Máy in & Photo":
-        category = "hardware"
+    if not matches:
+        if navi_category == "Máy in & Photo":
+            category = "hardware"
+        elif navi_category == "Mạng (LAN/Wi-Fi Nội bộ/Khách)":
+            category = "network"
+        elif navi_category == "VPN & NAS":
+            category = (
+                "network"
+                if any(w in normalized for w in ("vpn", "forticlient", "openvpn", "gateway"))
+                else "security"
+            )
+        elif navi_category == "Office (2016/19/21/365)":
+            category = "software"
+        elif any(w in normalized for w in ("ransomware", "ma doc", "virus", "ma hoa", "tien chuoc", "tan cong")):
+            category = "security"
 
     priority_label = PRIORITY_VI_LABELS.get(priority, "Trung bình")
 

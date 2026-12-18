@@ -99,6 +99,7 @@
     "with",
     "work",
     "works",
+    "xem",
     "you"
   ],
   "synonyms": {
@@ -189,6 +190,9 @@
     "do may": "performance",
     "cham may": "performance",
     "dung may": "performance",
+    "giat lag": "performance",
+    "may giat lag": "performance",
+    "may chieu": "projector",
     "100 disk": "performance",
     "100 cpu": "performance",
     "full disk": "performance",
@@ -302,6 +306,7 @@
     "outlook_ost_corruption.md": "software",
     "printer_driver_install.md": "hardware",
     "printer_offline_status.md": "hardware",
+    "printer_paper_jam.md": "hardware",
     "printer_queue.md": "hardware",
     "proxy_pac_bypass.md": "network",
     "remote_desktop_rdp.md": "software",
@@ -318,6 +323,7 @@
   },
   "urgent_markers": [
     "toan cong ty",
+    "ca cong ty",
     "ca phong",
     "nhieu nguoi",
     "ma doc",
@@ -326,7 +332,16 @@
     "ro ri du lieu",
     "gateway down",
     "sap server",
-    "dut cap quang"
+    "server sap",
+    "may chu sap",
+    "erp sap",
+    "he thong sap",
+    "sap he thong",
+    "dut cap quang",
+    "bi ma hoa",
+    "doi tien chuoc",
+    "tien chuoc",
+    "toan bo file"
   ],
   "high_priority_markers": [
     "khong the lam viec",

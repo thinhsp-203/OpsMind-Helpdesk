@@ -146,12 +146,15 @@ def review_knowledge_document_endpoint(
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu.")
 
     was_published_revision = doc["status"] == "published" and bool(doc.get("has_pending_revision"))
-    reviewed = store.review_knowledge_document(
-        doc["id"],
-        action=payload.action,
-        reviewer=user["username"],
-        feedback=payload.feedback or "",
-    )
+    try:
+        reviewed = store.review_knowledge_document(
+            doc["id"],
+            action=payload.action,
+            reviewer=user["username"],
+            feedback=payload.feedback or "",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     load_knowledge_base.cache_clear()
     build_retrieval_index.cache_clear()
     if was_published_revision:

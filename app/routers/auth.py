@@ -12,15 +12,15 @@ from app.config import ALGORITHM, SECRET_KEY, TOKEN_EXPIRE_MINUTES
 from app.dependencies import (
     DUMMY_PASSWORD_HASH,
     _check_change_password_rate_limit,
-    _check_forgot_password_rate_limit,
     _check_reset_password_rate_limit,
     _clear_change_password_attempts,
     _clear_failed_login,
+    _consume_forgot_password_rate_limit,
     _consume_login_rate_limit,
     _forgot_password_target_cooldown,
     _record_change_password_attempt,
-    _record_forgot_password_attempt,
     _record_reset_password_attempt,
+    _release_forgot_password_rate_limit,
     _release_login_rate_limit,
     current_user,
 )
@@ -42,20 +42,37 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def login(request: Request, payload: LoginRequest) -> dict[str, Any]:
     client_ip = request.client.host if request.client else "unknown"
     username_key = payload.username.lower()
+    ip_key = f"ip:{client_ip}"
     combo_key = f"attempt:{client_ip}:{username_key}"
     user_key = f"user:{username_key}"
 
-    # Atomically reserve rate-limit slots before PBKDF2 verification so concurrent
-    # requests cannot slip past the limit, and scope by account so shared-IP users
-    # (NAT / reverse proxy) never lock out an unrelated account typing valid credentials.
-    combo_slot = _consume_login_rate_limit(combo_key, limit=5)
+    user = store.get_user_credentials(payload.username)
+    is_admin = bool(user is not None and user["is_active"] and user["role"] == "admin")
+
+    # Atomically reserve rate-limit slots before PBKDF2 verification:
+    # 1. Per-IP cap (40/15m) stops credential stuffing across many usernames from one IP
+    #    while tolerating normal shared-NAT office traffic.
+    # 2. Per-(IP, username) cap (5/15m for regular accounts; 15/15m for admin) stops
+    #    password brute-force without letting 5 stray failures lock out admin.
+    # 3. Per-username cap (10/15m) applies only to non-admin accounts so distributed
+    #    attackers can never globally lock out admin across IPs.
+    ip_slot = _consume_login_rate_limit(ip_key, limit=40)
+    combo_limit = 15 if is_admin else 5
     try:
-        user_slot = _consume_login_rate_limit(user_key, limit=10)
+        combo_slot = _consume_login_rate_limit(combo_key, limit=combo_limit)
     except HTTPException:
-        _release_login_rate_limit(combo_key, combo_slot)
+        _release_login_rate_limit(ip_key, ip_slot)
         raise
 
-    user = store.get_user_credentials(payload.username)
+    user_slot: int | None = None
+    if not is_admin:
+        try:
+            user_slot = _consume_login_rate_limit(user_key, limit=10)
+        except HTTPException:
+            _release_login_rate_limit(combo_key, combo_slot)
+            _release_login_rate_limit(ip_key, ip_slot)
+            raise
+
     if user is None or not user["is_active"]:
         store.verify_password(payload.password, DUMMY_PASSWORD_HASH)
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không đúng.")
@@ -64,7 +81,9 @@ def login(request: Request, payload: LoginRequest) -> dict[str, Any]:
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không đúng.")
 
     _clear_failed_login(combo_key)
-    _release_login_rate_limit(user_key, user_slot)
+    _release_login_rate_limit(ip_key, ip_slot)
+    if user_slot is not None:
+        _release_login_rate_limit(user_key, user_slot)
 
     if not isinstance(user.get("session_epoch"), str) or len(user["session_epoch"]) != 64:
         raise HTTPException(status_code=503, detail="Tài khoản chưa sẵn sàng tạo phiên. Vui lòng thử lại sau.")
@@ -226,10 +245,26 @@ def forgot_password(
     background_tasks: BackgroundTasks,
 ) -> dict[str, str]:
     client_ip = request.client.host if request.client else "unknown"
+    identifier_key = payload.identifier.strip().lower()
     ip_key = f"ip:{client_ip}"
+    combo_key = f"attempt:{client_ip}:{identifier_key}"
+    target_limit_key = f"target:{identifier_key}"
 
-    _check_forgot_password_rate_limit(ip_key)
-    _record_forgot_password_attempt(ip_key)
+    # Scope strict 5/15m throttling per (IP, identifier) so shared-IP users never
+    # exhaust each other's quota, while capping total IP volume (30/15m) and per-target
+    # volume (10/15m) against abuse.
+    ip_slot = _consume_forgot_password_rate_limit(ip_key, limit=30)
+    try:
+        combo_slot = _consume_forgot_password_rate_limit(combo_key, limit=5)
+    except HTTPException:
+        _release_forgot_password_rate_limit(ip_key, ip_slot)
+        raise
+    try:
+        _consume_forgot_password_rate_limit(target_limit_key, limit=10)
+    except HTTPException:
+        _release_forgot_password_rate_limit(combo_key, combo_slot)
+        _release_forgot_password_rate_limit(ip_key, ip_slot)
+        raise
 
     uniform_message = (
         "Nếu thông tin khớp với tài khoản trong hệ thống, hướng dẫn đặt lại mật khẩu "

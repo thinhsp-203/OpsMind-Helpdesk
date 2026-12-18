@@ -48,14 +48,15 @@ def test_bug1_normal_it_questions_are_not_rejected_as_oos(question):
 
 
 def test_bug1_photocopier_paper_jam_retrieves_printer_runbook():
-    # Paper jam stays in-scope (never OOS via "o to" substring) and avoids false offline runbook matches (R1).
+    # Paper jam stays in-scope (never OOS via "o to" substring) and retrieves printer_paper_jam.md (never offline runbook).
     res = client.post('/rag/ask', headers=_auth(), json={'question': 'Máy pho to bị kẹt giấy'})
     assert res.status_code == 200
     body = res.json()
     assert body['out_of_scope'] is False
-    assert body['state'] == 'IN_SCOPE_NO_SOURCE'
-    assert body['incident_topic'] == 'paper_jam'
-    assert body['has_sources'] is False
+    assert body['has_sources'] is True
+    source_slugs = [s['source'] for s in body['sources']]
+    assert source_slugs[0] == 'printer_paper_jam.md'
+    assert 'printer_offline_status.md' not in source_slugs
     assert body['triage']['category'] == 'hardware'
     assert body['triage']['navi_category'] == 'Máy in & Photo'
 
@@ -65,9 +66,9 @@ def test_bug1_photocopier_paper_jam_retrieves_printer_runbook():
     driver_body = driver_res.json()
     assert driver_body['out_of_scope'] is False
     assert driver_body['has_sources'] is True
-    source_slugs = [s['source'] for s in driver_body['sources']]
-    assert any(slug.startswith('printer_') for slug in source_slugs)
-    assert source_slugs[0].startswith('printer_')
+    driver_slugs = [s['source'] for s in driver_body['sources']]
+    assert any(slug.startswith('printer_') for slug in driver_slugs)
+    assert driver_slugs[0].startswith('printer_')
 
 
 @pytest.mark.parametrize('question', [
@@ -191,7 +192,7 @@ def test_bug5_agent_edit_keeps_published_kb_live_until_admin_reviews():
     admin_hdrs = _auth('admin')
 
     initial_user_kb = client.get('/knowledge', headers=user_hdrs).json()
-    assert len(initial_user_kb) == 30
+    assert len(initial_user_kb) == 31
     target = next(d for d in initial_user_kb if d['slug'] == 'vpn_forticlient.md')
     original_content = target['content']
 
@@ -208,9 +209,9 @@ def test_bug5_agent_edit_keeps_published_kb_live_until_admin_reviews():
     assert edit_body['has_pending_revision'] is True
     assert edit_body['pending_revision']['content'] == proposed_content.strip()
 
-    # Users STILL see all 30 published articles with the original live content and NO pending draft leak
+    # Users STILL see all 31 published articles with the original live content and NO pending draft leak
     after_edit_user_kb = client.get('/knowledge', headers=user_hdrs).json()
-    assert len(after_edit_user_kb) == 30
+    assert len(after_edit_user_kb) == 31
     live_for_user = next(d for d in after_edit_user_kb if d['slug'] == 'vpn_forticlient.md')
     assert live_for_user['content'] == original_content
     assert 'pending_revision' not in live_for_user
@@ -229,7 +230,7 @@ def test_bug5_agent_edit_keeps_published_kb_live_until_admin_reviews():
     assert rej.json()['status'] == 'published'
     assert rej.json()['has_pending_revision'] is False
     assert rej.json()['content'] == original_content
-    assert len(client.get('/knowledge', headers=user_hdrs).json()) == 30
+    assert len(client.get('/knowledge', headers=user_hdrs).json()) == 31
 
     # Agent submits again and Admin approves -> live content updates
     client.put(
@@ -249,3 +250,113 @@ def test_bug5_agent_edit_keeps_published_kb_live_until_admin_reviews():
 
     live_after_approve = client.get('/knowledge/vpn_forticlient.md', headers=user_hdrs).json()
     assert 'Kiểm tra thêm cổng UDP 443.' in live_after_approve['content']
+
+
+def test_bug5_double_reject_admin_tag_edit_and_archive_approve_guards():
+    agent_hdrs = _auth('agent')
+    admin_hdrs = _auth('admin')
+    user_hdrs = _auth('user')
+
+    target = client.get('/knowledge/vpn_forticlient.md', headers=admin_hdrs).json()
+    original_content = target['content']
+    proposed_content = original_content + '\n\n## Ghi chú chờ duyệt\nNội dung mới từ agent.'
+
+    # 1. Agent stages a pending revision; double reject must NOT demote published article to draft
+    stage_res = client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=agent_hdrs,
+        json={'content': proposed_content, 'change_summary': 'Đề xuất mới'},
+    )
+    assert stage_res.status_code == 200
+    assert stage_res.json()['has_pending_revision'] is True
+
+    rej1 = client.post(
+        '/knowledge/vpn_forticlient.md/review',
+        headers=admin_hdrs,
+        json={'action': 'reject', 'feedback': 'Từ chối lần 1'},
+    )
+    assert rej1.status_code == 200
+    assert rej1.json()['status'] == 'published'
+    assert rej1.json()['has_pending_revision'] is False
+
+    rej2 = client.post(
+        '/knowledge/vpn_forticlient.md/review',
+        headers=admin_hdrs,
+        json={'action': 'reject', 'feedback': 'Từ chối lần 2'},
+    )
+    assert rej2.status_code == 409
+    still_live = client.get('/knowledge/vpn_forticlient.md', headers=user_hdrs)
+    assert still_live.status_code == 200
+    assert still_live.json()['status'] == 'published'
+
+    # 2. Admin editing tags on published doc preserves agent's pending revision and syncs updated tags
+    client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=agent_hdrs,
+        json={'content': proposed_content, 'change_summary': 'Đề xuất lần 2'},
+    )
+    tag_edit = client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=admin_hdrs,
+        json={'tags': 'vpn, forticlient, remote, ssl-vpn'},
+    )
+    assert tag_edit.status_code == 200
+    assert tag_edit.json()['has_pending_revision'] is True
+    assert 'Nội dung mới từ agent.' in tag_edit.json()['pending_revision']['content']
+    assert tag_edit.json()['pending_revision']['tags'] == 'vpn, forticlient, remote, ssl-vpn'
+
+    # 3. Archiving clears pending_revision and subsequent approve returns 409 (never republishes old content)
+    arch = client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=admin_hdrs,
+        json={'status': 'archived'},
+    )
+    assert arch.status_code == 200
+    assert arch.json()['status'] == 'archived'
+    assert arch.json()['has_pending_revision'] is False
+
+    bad_approve = client.post(
+        '/knowledge/vpn_forticlient.md/review',
+        headers=admin_hdrs,
+        json={'action': 'approve'},
+    )
+    assert bad_approve.status_code == 409
+    assert client.get('/knowledge/vpn_forticlient.md', headers=admin_hdrs).json()['status'] == 'archived'
+
+
+def test_bug4_ip_username_spray_blocked_and_admin_not_locked_by_five_wrong_attempts():
+    # 5 wrong attempts on admin from shared IP must NOT lock out admin
+    for _ in range(5):
+        r = client.post('/auth/login', json={'username': 'admin', 'password': 'wrong-password'})
+        assert r.status_code == 401
+    admin_ok = client.post('/auth/login', json={'username': 'admin', 'password': 'admin'})
+    assert admin_ok.status_code == 200, admin_ok.text
+
+    # Spraying 100 distinct usernames from 1 IP must get rate-limited with 429
+    statuses = [
+        client.post('/auth/login', json={'username': f'spray_user_{i}', 'password': 'wrong-password'}).status_code
+        for i in range(100)
+    ]
+    assert 429 in statuses, f'Expected 429 during 100-username spray, got: {set(statuses)}'
+    assert statuses.count(401) <= 40
+
+
+def test_bug4_forgot_password_shared_ip_does_not_block_other_users_and_blocks_spray():
+    store.update_user('user', {'email': 'employee@opsmind.internal'})
+    store.update_user('agent', {'email': 'agent@opsmind.internal'})
+
+    # Exhaust 5 attempts for "user" on shared IP -> 6th attempt for "user" gets 429
+    for _ in range(5):
+        assert client.post('/auth/forgot-password', json={'identifier': 'user'}).status_code == 200
+    assert client.post('/auth/forgot-password', json={'identifier': 'user'}).status_code == 429
+
+    # Another user on the same shared IP is NOT blocked
+    other = client.post('/auth/forgot-password', json={'identifier': 'agent'})
+    assert other.status_code == 200
+
+    # Spraying many different identifiers from 1 IP eventually hits the IP cap (30/15m)
+    spray_statuses = [
+        client.post('/auth/forgot-password', json={'identifier': f'target_{i}@opsmind.internal'}).status_code
+        for i in range(40)
+    ]
+    assert 429 in spray_statuses

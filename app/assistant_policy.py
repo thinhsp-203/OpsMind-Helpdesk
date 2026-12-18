@@ -31,16 +31,21 @@ def topic(text):
     text = fold(text)
     if any(x in text for x in ('bi chay', 'chay no', 'boc khoi', 'khet', 'dien giat', 'tia lua')):
         return 'hazard'
-    if any(x in text for x in ('ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong')):
+    if not rag_module.is_informational_security_query(text) and any(
+        x in text
+        for x in (
+            'ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong',
+            'bi ma hoa', 'doi tien chuoc', 'tien chuoc',
+        )
+    ):
         return 'security'
-    if any(x in text for x in ('ket giay', 'giay bi ket', 'giay in bi ket', 'giay ket', 'paper jam', 'tac giay')):
-        return 'paper_jam'
     if any(x in text for x in (
         'vpn', 'split tunnel',
         'toc do tai', 'tai file', 'tai cham', 'mang cham', 'do tre', 'ping cao',
         'giat lag', 'packet loss', '10mb/s', 'bang thong',
         '0x0000011b', 'cai driver', 'driver', 'print spooler', 'spooler',
         'ky tu la', 'scan to folder', 'smb',
+        'ket giay', 'giay bi ket', 'giay in bi ket', 'giay ket', 'paper jam', 'tac giay',
     )):
         return 'other_it'
     if any(x in text for x in ('may photo', 'may pho to', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
@@ -294,8 +299,9 @@ def incident_triage(context):
     panel_val = facts.get('panel', {}).get('value')
     conn_val = facts.get('connection', {}).get('value')
 
+    is_info_security = rag_module.is_informational_security_query(combined_text)
     if (
-        any(marker in combined_text for marker in rag_module.URGENT_MARKERS)
+        (not is_info_security and any(marker in combined_text for marker in rag_module.URGENT_MARKERS))
         or (scope_val == 'multiple' and panel_val == 'error')
     ):
         priority = 'urgent'
@@ -303,7 +309,7 @@ def incident_triage(context):
     elif (
         scope_val == 'multiple'
         or panel_val == 'error'
-        or any(marker in combined_text for marker in rag_module.HIGH_PRIORITY_MARKERS)
+        or (not is_info_security and any(marker in combined_text for marker in rag_module.HIGH_PRIORITY_MARKERS))
         or (
             topic_name == 'printer'
             and conn_val == 'network'

@@ -77,16 +77,16 @@ def test_triage_backward_compatibility() -> None:
 
 
 def test_triage_paper_jam_does_not_match_offline_runbook() -> None:
-    """Paper-jam queries must not match printer_offline_status.md and must triage as printer/IT escalation."""
+    """Paper-jam queries must match printer_paper_jam.md, never printer_offline_status.md."""
     for query in ("Kẹt giấy in", "Giấy in bị kẹt", "Máy in bị kẹt giấy"):
         result = generate_answer(query)
-        assert result["grounded"] is False
-        assert result["sources"] == []
+        assert result["grounded"] is True
+        assert result["sources"]
+        assert result["sources"][0]["source"] == "printer_paper_jam.md"
         assert "printer_offline_status.md" not in str(result)
         triage = result["triage"]
         assert triage["category"] == "hardware"
         assert triage["navi_category"] == "Máy in & Photo"
-        assert triage["resolution_scope"] == "ESCALATE_IT"
 
 
 def test_triage_printer_connectivity_incident_priority_and_category() -> None:

@@ -7,7 +7,7 @@ KNOWLEDGE_DIR = Path(__file__).resolve().parents[1] / "data" / "knowledge"
 
 def test_all_runbooks_have_standard_sections_and_valid_structure() -> None:
     files = list(KNOWLEDGE_DIR.glob("*.md"))
-    assert len(files) == 30, f"Expected 30 knowledge runbooks, found {len(files)}"
+    assert len(files) == 31, f"Expected 31 knowledge runbooks, found {len(files)}"
 
     for f in files:
         text = f.read_text(encoding="utf-8")

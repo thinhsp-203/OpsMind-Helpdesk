@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 
 from app import config, email_sender, store
-from app.dependencies import current_user, require_admin
+from app.dependencies import RateLimitStoreProxy, current_user, require_admin
 from app.notifications import (
     get_notification_channels_status,
     send_test_notification_result,
@@ -22,6 +22,9 @@ from app.schemas import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+SLA_SCAN_LIMIT = 5
+SLA_SCAN_WINDOW_SECONDS = 60.0
+_sla_scan_attempts = RateLimitStoreProxy("sla_scan", SLA_SCAN_WINDOW_SECONDS)
 
 
 @router.get("/users")
@@ -209,7 +212,7 @@ def test_notification_channel(
 def notification_deliveries(request: Request, status: str | None = None, limit: int = 50, before_id: str | None = None) -> list[dict]:
     from app.notification_outbox import list_deliveries
     require_admin(current_user(request))
-    if status not in {None, 'pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed'}:
+    if status not in {None, 'pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed', 'skipped'}:
         raise HTTPException(status_code=422, detail="Invalid delivery status")
     try:
         return list_deliveries(status, limit, before_id)
@@ -255,3 +258,21 @@ def get_account_audit_logs(
         action=action,
         limit=limit,
     )
+
+
+@router.post("/notifications/sla-scan")
+def trigger_sla_alert_scan(request: Request) -> dict:
+    actor = current_user(request)
+    require_admin(actor)
+    rate_key = f"user:{actor['username'].lower()}"
+    _sla_scan_attempts.check(
+        rate_key,
+        SLA_SCAN_LIMIT,
+        "Bạn đã kích hoạt quét cảnh báo SLA quá nhiều lần. Vui lòng thử lại sau 1 phút.",
+    )
+    _sla_scan_attempts.record(rate_key)
+    from app.notification_outbox import process_notification_outbox, scan_sla_alerts
+
+    enqueued = scan_sla_alerts()
+    processed = process_notification_outbox()
+    return {"enqueued": enqueued, "processed": processed}

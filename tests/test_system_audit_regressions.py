@@ -228,3 +228,123 @@ def test_normal_attachment_stays_readable(audit_api):
     assert downloaded.status_code == 200
     assert downloaded.content == b'Synthetic control.'
     assert len(list(attachments.iterdir())) == 1
+
+
+def test_account_deletion_scrubs_outbox_assignee_and_skips_unrelated_rows(audit_api):
+    from datetime import datetime, timedelta, timezone
+    import uuid
+
+    from app import notification_outbox as outbox
+
+    client, _ = audit_api
+    store.create_user('staff-delete-target', 'SyntheticPassword123!', 'agent')
+    store.create_user('requester-delete-target', 'SyntheticPassword123!', 'user')
+    store.create_user('unrelated-requester', 'SyntheticPassword123!', 'user')
+    store.create_user('unrelated-agent', 'SyntheticPassword123!', 'agent')
+
+    t_assigned = store.create_ticket(
+        'Assigned SLA ticket', 'Assigned to deleted agent.', 'network', 'urgent', 'unrelated-requester',
+    )
+    store.assign_ticket(t_assigned['id'], 'staff-delete-target', 'admin')
+
+    t_requester = store.create_ticket(
+        'Requester SLA ticket', 'Requested by deleted user.', 'software', 'urgent', 'requester-delete-target',
+    )
+    store.assign_ticket(t_requester['id'], 'unrelated-agent', 'admin')
+
+    t_unrelated = store.create_ticket(
+        'Unrelated ticket', 'Must not be rewritten.', 'hardware', 'medium', 'unrelated-requester',
+    )
+    store.assign_ticket(t_unrelated['id'], 'unrelated-agent', 'admin')
+
+    now = datetime.now(timezone.utc)
+    with store._connect() as connection:
+        connection.execute('DELETE FROM notification_outbox')
+        connection.execute(
+            'UPDATE tickets SET sla_deadline = ? WHERE id = ?',
+            ((now + timedelta(minutes=15)).isoformat(), t_assigned['id']),
+        )
+        connection.execute(
+            'UPDATE tickets SET sla_deadline = ? WHERE id = ?',
+            ((now - timedelta(minutes=20)).isoformat(), t_requester['id']),
+        )
+
+    assert outbox.scan_sla_alerts(now_dt=now) == 2
+
+    with store._connect() as connection:
+        connection.execute(
+            'UPDATE tickets SET sla_deadline = ? WHERE id = ?',
+            ((now - timedelta(minutes=10)).isoformat(), t_assigned['id']),
+        )
+    assert outbox.scan_sla_alerts(now_dt=now) == 1
+
+    raw_unrelated_payload = json.dumps(
+        {
+            'id': t_unrelated['id'],
+            'requester': 'unrelated-requester',
+            'assignee': 'unrelated-agent',
+            'notification_event': 'sla_due_soon',
+        },
+        indent=2,
+        ensure_ascii=False,
+    )
+    unrelated_id = uuid.uuid4().hex
+    with store._connect() as connection:
+        connection.execute(
+            """INSERT INTO notification_outbox
+               (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
+                status, next_attempt_at, created_at, updated_at, last_error)
+               VALUES (?, ?, ?, 'sla_due_soon', 'telegram', ?, '', 'not_configured', 0, 0, 0, 'not_configured')""",
+            (unrelated_id, uuid.uuid4().hex, t_unrelated['id'], raw_unrelated_payload),
+        )
+
+    admin_headers = _auth(client, 'admin')
+    res_staff = client.request(
+        'DELETE',
+        '/admin/users/staff-delete-target',
+        headers=admin_headers,
+        json={'confirm_username': 'staff-delete-target'},
+    )
+    assert res_staff.status_code == 200, res_staff.text
+    assert store.get_ticket(t_assigned['id'])['assignee'] is None
+
+    with store._connect() as connection:
+        assigned_rows = connection.execute(
+            'SELECT event_type, payload FROM notification_outbox WHERE ticket_id = ?',
+            (t_assigned['id'],),
+        ).fetchall()
+        assert {row['event_type'] for row in assigned_rows} == {'sla_due_soon', 'sla_overdue'}
+        for row in assigned_rows:
+            parsed = json.loads(row['payload'])
+            assert parsed['assignee'] is None
+            assert parsed['requester'] == 'unrelated-requester'
+
+        unrelated_row = connection.execute(
+            'SELECT payload FROM notification_outbox WHERE id = ?',
+            (unrelated_id,),
+        ).fetchone()
+        assert unrelated_row['payload'] == raw_unrelated_payload
+
+    res_req = client.request(
+        'DELETE',
+        '/admin/users/requester-delete-target',
+        headers=admin_headers,
+        json={'confirm_username': 'requester-delete-target'},
+    )
+    assert res_req.status_code == 200, res_req.text
+
+    with store._connect() as connection:
+        req_rows = connection.execute(
+            'SELECT payload FROM notification_outbox WHERE ticket_id = ?',
+            (t_requester['id'],),
+        ).fetchall()
+        assert len(req_rows) == 1
+        req_payload = json.loads(req_rows[0]['payload'])
+        assert req_payload['requester'] == store.ANONYMIZED_USER
+        assert req_payload['assignee'] == 'unrelated-agent'
+
+        unrelated_row = connection.execute(
+            'SELECT payload FROM notification_outbox WHERE id = ?',
+            (unrelated_id,),
+        ).fetchone()
+        assert unrelated_row['payload'] == raw_unrelated_payload

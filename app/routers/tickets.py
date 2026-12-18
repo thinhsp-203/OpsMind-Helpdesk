@@ -155,7 +155,12 @@ def patch_ticket(request: Request, ticket_id: int, payload: StatusUpdate, backgr
 
 
 @router.put("/tickets/{ticket_id}")
-def update_ticket(request: Request, ticket_id: int, payload: TicketUpdate) -> dict:
+def update_ticket(
+    request: Request,
+    ticket_id: int,
+    payload: TicketUpdate,
+    background_tasks: BackgroundTasks,
+) -> dict:
     user = current_user(request)
     ticket = visible_ticket(ticket_id, user)
     if user["role"] == "user":
@@ -182,6 +187,8 @@ def update_ticket(request: Request, ticket_id: int, payload: TicketUpdate) -> di
         )
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if updated["priority"] == "urgent" and ticket["priority"] != "urgent":
+        background_tasks.add_task(wake_notification_worker)
     return {"message": "Đã cập nhật nội dung ticket.", "ticket": updated}
 
 
@@ -196,10 +203,15 @@ def delete_ticket(request: Request, ticket_id: int) -> dict[str, str]:
 
 
 @router.put("/tickets/{ticket_id}/assignment")
-def assign_ticket(request: Request, ticket_id: int, payload: AssignmentUpdate) -> dict:
+def assign_ticket(
+    request: Request,
+    ticket_id: int,
+    payload: AssignmentUpdate,
+    background_tasks: BackgroundTasks,
+) -> dict:
     user = current_user(request)
     require_staff(user)
-    visible_ticket(ticket_id, user)
+    previous = visible_ticket(ticket_id, user)
     assignee = store.get_user_credentials(payload.assignee)
     if (
         assignee is None
@@ -215,7 +227,23 @@ def assign_ticket(request: Request, ticket_id: int, payload: AssignmentUpdate) -
         raise HTTPException(status_code=404, detail="Không tìm thấy ticket.") from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if payload.assignee != previous.get("assignee") and payload.assignee != user["username"]:
+        background_tasks.add_task(wake_notification_worker)
     return {"message": "Đã giao ticket.", "ticket": ticket}
+
+
+@router.post("/tickets/{ticket_id}/acknowledge")
+def acknowledge_p1_ticket(request: Request, ticket_id: int) -> dict:
+    user = current_user(request)
+    require_staff(user)
+    visible_ticket(ticket_id, user)
+    try:
+        ticket = store.acknowledge_p1_ticket(ticket_id, user["username"])
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy ticket.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"message": "Đã xác nhận tiếp nhận sự cố P1.", "ticket": ticket}
 
 
 @router.post("/tickets/{ticket_id}/comments")

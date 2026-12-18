@@ -1,6 +1,6 @@
 # Thiết kế phần mềm (SDD)
 
-Phiên bản 1.2 — đồng bộ code ngày 31/10/2026 và bổ sung 6 sơ đồ thiết kế + từ điển 16 bảng CSDL khớp mã nguồn ngày `04/12/2026` (Mục 12). Tài liệu mô tả implementation hiện hành, không xác nhận deployment production hoặc kết quả kiểm thử. Lịch sử mô tả và các bản vá được giữ trong [snapshot SDD cũ](history/SDD_before_2026-10-31.md); các phát biểu trong snapshot có thể đã bị thay thế.
+Phiên bản 1.2 — đồng bộ code ngày 31/10/2026 và bổ sung 6 sơ đồ thiết kế + từ điển 17 bảng CSDL khớp mã nguồn hiện hành (Mục 12). Tài liệu mô tả implementation hiện hành, không xác nhận deployment production hoặc kết quả kiểm thử. Lịch sử mô tả và các bản vá được giữ trong [snapshot SDD cũ](history/SDD_before_2026-10-31.md); các phát biểu trong snapshot có thể đã bị thay thế.
 
 ## 1. Phạm vi và ranh giới
 
@@ -114,6 +114,7 @@ Tên bảng/cột dưới đây là tên implementation. Schema và migration t�
 | knowledge_versions | document_id → knowledge_documents; version_number, change_summary, author |
 | password_reset_tokens | username → users; token_hash unique, expires_at, used (0/1), created_at |
 | rate_limit_attempts | id PK; key, attempt_time |
+| account_audit_logs | id PK; actor, target_user, action, details, timestamp |
 | notification_outbox | event/ticket/channel, snapshot, state, attempts, lease, target fingerprint |
 | email_deliveries | user/recipient/kind, token hash, state, attempts, lease, config fingerprint |
 
@@ -143,9 +144,9 @@ Người dùng đã chốt: SDD là mô tả implementation hiện hành; lịch
 
 ---
 
-## 12. Bộ sơ đồ thiết kế chi tiết & Từ điển 16 bảng CSDL (04/12/2026 — TC2.1)
+## 12. Bộ sơ đồ thiết kế chi tiết & Từ điển 17 bảng CSDL (04/12/2026 — TC2.1, cập nhật đồng bộ)
 
-Đối chiếu trực tiếp mã nguồn `origin/main` (`63b90dd`): `app/store.py` (14 bảng), `app/email_outbox.py` (1 bảng), `app/notification_outbox.py` (1 bảng), `app/routers/*.py`, `Dockerfile`, `docker-compose.yml`, `render.yaml`.
+Đối chiếu trực tiếp mã nguồn hiện hành: `app/store.py` (15 bảng), `app/email_outbox.py` (1 bảng), `app/notification_outbox.py` (1 bảng), `app/routers/*.py`, `Dockerfile`, `docker-compose.yml`, `render.yaml`.
 
 ### 12.1. Sơ đồ Ngữ cảnh Hệ thống (System Context)
 
@@ -194,7 +195,7 @@ flowchart TD
   end
 
   subgraph Storage["Dữ liệu & Tài nguyên tĩnh"]
-    DB["PostgreSQL / SQLite (16 bảng)"]
+    DB["PostgreSQL / SQLite (17 bảng)"]
     KB_FILES["data/knowledge/*.md (30 runbook)\ndata/rag_dictionary.json\ndata/assistant_runbooks.json"]
     ATT["HELPDESK_STORAGE_PATH (Attachment files)"]
   end
@@ -212,7 +213,7 @@ flowchart TD
   EOUT & NOUT --> DB
 ```
 
-### 12.3. Sơ đồ ERD Đầy đủ (16 bảng CSDL)
+### 12.3. Sơ đồ ERD Đầy đủ (17 bảng CSDL)
 
 ```mermaid
 erDiagram
@@ -335,7 +336,7 @@ erDiagram
     TEXT id PK
     TEXT event_id
     INTEGER ticket_id FK
-    TEXT event_type "created|escalated"
+    TEXT event_type "created|escalated|sla_due_soon|sla_overdue"
     TEXT channel "telegram|discord"
     TEXT status
   }
@@ -343,6 +344,14 @@ erDiagram
     INTEGER id PK
     TEXT key
     REAL attempt_time
+  }
+  account_audit_logs {
+    INTEGER id PK
+    TEXT actor
+    TEXT target_user
+    TEXT action
+    TEXT details
+    TEXT timestamp
   }
 ```
 
@@ -438,12 +447,12 @@ flowchart TB
   Docker -->|"HTTPS 443 (Notification Outbox)"| TG["Telegram Bot API"]
 ```
 
-### 12.7. Từ điển dữ liệu tổng hợp (16 bảng CSDL)
+### 12.7. Từ điển dữ liệu tổng hợp (17 bảng CSDL)
 
 | STT | Tên bảng | Tệp định nghĩa | Khóa chính | Vai trò & Ràng buộc chính |
 |---:|---|---|---|---|
 | 1 | `users` | `app/store.py` | `username` | Tài khoản `user`/`agent`/`admin`, PBKDF2-SHA256 (`180,000` vòng, `≥ 12` ký tự), `session_epoch`, `password_changed_at`, `force_password_change`. |
-| 2 | `tickets` | `app/store.py` | `id` | Sự cố CNTT, ưu tiên `low`/`medium`/`high`/`urgent` (48h/24h/8h/2h), 6 trạng thái FSM, `sla_deadline`, `archived_at`. |
+| 2 | `tickets` | `app/store.py` | `id` | Sự cố CNTT, ưu tiên `low`/`medium`/`high`/`urgent` (48h/24h/8h/2h), 6 trạng thái FSM, `sla_deadline`, `p1_acknowledged_by`, `p1_acknowledged_at`, `archived_at`. |
 | 3 | `ticket_requests` | `app/store.py` | `(requester, request_key)` | Khóa idempotency chống tạo ticket trùng khi mạng lỗi/bấm lặp. |
 | 4 | `ticket_request_payloads` | `app/store.py` | `(requester, request_key)` | Lưu payload bất biến đối chiếu idempotency (khác payload → HTTP 409). |
 | 5 | `comments` | `app/store.py` | `id` | Trao đổi 2 chiều trên ticket (`ON DELETE CASCADE`). |
@@ -457,4 +466,5 @@ flowchart TB
 | 13 | `password_reset_tokens` | `app/store.py` | `id` (`token_hash` UK) | Mã băm SHA-256 token khôi phục dùng một lần, TTL 15 phút. |
 | 14 | `rate_limit_attempts` | `app/store.py` | `id` | Lưu mốc giới hạn tốc độ trượt (sliding window) bền vững trong DB. |
 | 15 | `email_deliveries` | `app/email_outbox.py` | `id` | Hàng đợi Outbox email `reset`/`invitation`, có lease, retry, `fingerprint`. |
-| 16 | `notification_outbox` | `app/notification_outbox.py` | `id` (`event_id, channel` UK) | Hàng đợi Outbox cảnh báo Telegram `created`/`escalated`, chống gửi lặp. |
+| 16 | `notification_outbox` | `app/notification_outbox.py` | `id` (`event_id, channel, recipient` UK) | Hàng đợi Outbox đa kênh (`telegram`/`email`), tách biệt khỏi `email_deliveries`: `created`, `escalated`, `sla_due_soon`, `sla_overdue`, `assigned` (email giao việc), `p1_critical` (Telegram 🚨 + email Admin), `p1_ack_reminder` (nhắc P1 chưa tiếp nhận sau 15 phút); lưu `recipient` là username (không lưu địa chỉ email/mô tả ticket), hỗ trợ trạng thái `skipped`. |
+| 17 | `account_audit_logs` | `app/store.py` | `id` | Nhật ký kiểm toán tài khoản (tạo/cập nhật/khóa/reset mật khẩu/ẩn danh khi xóa user; không gắn FK để giữ lịch sử sau xóa). |

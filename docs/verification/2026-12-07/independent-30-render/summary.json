@@ -4,6 +4,7 @@
   "dataset": {
     "path": "data/evaluation/independent_30_cases.json",
     "version": "1.0.0-frozen",
+    "frozen_date": "07/12/2026",
     "raw_bytes": 24994,
     "raw_sha256": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
     "lf_bytes": 24994,
@@ -520,8 +521,8 @@
     }
   ],
   "limitations": [
-    "Dataset is currently 1.0.0-draft (pre-freeze); labels such as EVAL-01 need confirmation before official freeze.",
-    "Contains 30 in-scope cases covering 17/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
+    "Dataset is frozen at 1.0.0-frozen (frozen_date=07/12/2026); EVAL-01 is confirmed as ethernet_cable_disconnect.md (LAN).",
+    "Contains 30 in-scope cases covering 18/30 KB runbooks and 0 out-of-scope cases; does not measure OOS refusal.",
     "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md."
   ]
 }

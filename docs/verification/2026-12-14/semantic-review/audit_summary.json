@@ -1,0 +1,83 @@
+{
+  "prepared_on": "2026-12-14",
+  "prepared_with": "Codex-assisted evidence organization and structural audit; not human grading",
+  "observations_and_historical_scoring_ref": "a6e84fd8520fb3d4042067003445061fac90c969",
+  "reference_kb_ref": "8084241661cb5e5de4b687c071cf8b4923cc2e83",
+  "dataset_sha256_lf": "b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e",
+  "assigned_reviewer": "Phạm Đức Trung",
+  "assignment_source": "Huy confirmed in this task on 2026-12-14",
+  "runs": [
+    {
+      "run": "local",
+      "label": "Local offline",
+      "source_directory": "docs/verification/2026-12-07/independent-30-local",
+      "case_count": 30,
+      "counts": {
+        "generic_answer_references_unstored_guidance": 30,
+        "reasons_mention_rank_or_keywords": 30
+      },
+      "review_status": "reviewed_by_pham_duc_trung",
+      "source_records_sha256": "8999219f0773a96e779779f06e3950d32de685c58700c5afd39e551a5ebaf0a1",
+      "source_scoring_sha256": "83185a9cd34e1d624d9d687846f7e0d35cf2bf256b1bb73ae6b2e02018c8e4b4"
+    },
+    {
+      "run": "render-old",
+      "label": "Render cũ",
+      "source_directory": "docs/verification/2026-12-07/independent-30-render",
+      "case_count": 30,
+      "counts": {
+        "policy_or_handoff_text": 30,
+        "reasons_mention_rank_or_keywords": 0
+      },
+      "review_status": "reviewed_by_pham_duc_trung",
+      "source_records_sha256": "df47031d4f9f7b62793336aec94dfce6e71a1f9a38db3e8c220d06bac26aa9ad",
+      "source_scoring_sha256": "e74813ef68ee0384c993b51825820ce4d8016148890ee3637f7fab654c83c0d4",
+      "historical_grading_date": "2026-12-07"
+    },
+    {
+      "run": "render-diagnostic",
+      "label": "Render diagnostic",
+      "source_directory": "docs/verification/2026-12-07/independent-30-render-diagnostic",
+      "case_count": 30,
+      "counts": {
+        "policy_or_handoff_text": 30,
+        "reasons_mention_rank_or_keywords": 1
+      },
+      "review_status": "reviewed_by_pham_duc_trung",
+      "source_records_sha256": "343a166c83a7ca2f5dfca44ed384b42890bff2a3b0df7de38e697c646fe4df23",
+      "source_scoring_sha256": "50868df04ac56f1742e4bcd946e1b33490a0a086474cb6ba517bca6b6fb1f57c"
+    },
+    {
+      "run": "render-v2",
+      "label": "Render v2",
+      "source_directory": "docs/verification/2026-12-11/independent-30-render-v2",
+      "case_count": 30,
+      "counts": {
+        "policy_or_handoff_text": 8,
+        "reasons_mention_rank_or_keywords": 22,
+        "generic_answer_references_unstored_guidance": 22
+      },
+      "review_status": "reviewed_by_pham_duc_trung",
+      "source_records_sha256": "632a667dd807379cb441694b375cc312f23ab4833eda4dc754cc450e637e5f2c",
+      "source_scoring_sha256": "a829bf277d209fd37469dab1ac528c75c8cd36ee9bfea1db51a6f575121bfb73"
+    }
+  ],
+  "total_case_run_pairs": 120,
+  "new_human_reviews_completed": 120,
+  "new_scores_assigned": 0,
+  "new_remote_evaluation_runs": 0,
+  "generic_answer_count": 52,
+  "limitations": [
+    "Runbook references are version-pinned documents, not reconstructed passages returned during the historical run.",
+    "answer_preview was sliced to 400 characters by the evaluator; stored strings here are at most 163 characters. This does not recover omitted response fields.",
+    "raw_responses.jsonl and cases_results.jsonl are the same processed JSONL schema, not full HTTP response bodies.",
+    "Reviewed and confirmed by assigned reviewer Phạm Đức Trung on 2026-12-15; historical scores are preserved with explicit evidence scope notes."
+  ],
+  "records_without_captured_passages": 120,
+  "generic_cases_requiring_passages_to_review_guidance": 52,
+  "reviewed_by": "Phạm Đức Trung",
+  "reviewed_on": "2026-12-15",
+  "review_status": "reviewed_confirmed",
+  "historical_passages_recovered": false,
+  "review_scope_note": "Existing reviewer confirmation retains historical scores with evidence limitations; it does not recover missing historical passages or grade the new HTTP-complete run."
+}

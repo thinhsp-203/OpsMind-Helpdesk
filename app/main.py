@@ -5,13 +5,12 @@ import logging
 from contextlib import suppress
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from app import email_sender, store
-from app.config import DEMO_MODE
+from app import config, email_sender, store
 from app.dependencies import (
     APP_DIR,
     ATTACHMENTS_DIR,
@@ -20,6 +19,7 @@ from app.dependencies import (
     _failed_logins,
     _forgot_password_attempts,
     _forgot_password_target_cooldown,
+    _reset_password_attempts,
     current_user,
     require_admin,
     require_staff,
@@ -40,6 +40,7 @@ from app.routers import (
 )
 
 logger = logging.getLogger(__name__)
+DEMO_MODE = config.DEMO_MODE
 
 
 @asynccontextmanager
@@ -67,12 +68,13 @@ async def lifespan(app: FastAPI):
     except RuntimeError:
         cleanup_task = None
 
-    from app.notification_outbox import process_notification_outbox
+    from app.notification_outbox import process_notification_outbox, scan_sla_alerts
     from app.email_outbox import wake_email_worker
 
     async def _notification_worker():
         while True:
             try:
+                await run_in_threadpool(scan_sla_alerts)
                 await run_in_threadpool(process_notification_outbox)
             except Exception as exc:
                 logger.warning("Notification worker failed: %s", type(exc).__name__)
@@ -121,6 +123,33 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+_CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "font-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'"
+)
+
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Content-Security-Policy", _CSP_POLICY)
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    is_https = request.url.scheme == "https" or forwarded_proto == "https"
+    if not config.DEMO_MODE and is_https:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    return response
+
 # Mount Routers
 app.include_router(auth_router)
 app.include_router(auth_router, prefix="/api")
@@ -138,7 +167,7 @@ async def serve_index() -> FileResponse:
 
 @app.api_route("/config", methods=["GET", "HEAD"], tags=["system"])
 async def public_config() -> dict[str, bool]:
-    return {"demo_mode": DEMO_MODE}
+    return {"demo_mode": config.DEMO_MODE}
 
 
 @app.api_route("/health", methods=["GET", "HEAD"], tags=["system"])
@@ -163,6 +192,7 @@ __all__ = [
     "_failed_logins",
     "_forgot_password_attempts",
     "_forgot_password_target_cooldown",
+    "_reset_password_attempts",
     "app",
     "current_user",
     "require_admin",

@@ -1,0 +1,53 @@
+{
+  "observed_on_local_date": "2026-12-14",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "evidence_kind": "retrospective_render_dashboard_timeline_correlation",
+  "service_id": "srv-db4a69h42hec73al2a1g",
+  "service_url": "https://opsmind-helpdesk-a7ke.onrender.com",
+  "evaluation": {
+    "directory": "docs/verification/2026-12-11/independent-30-render-v2",
+    "generated_at_utc": "2026-12-11T15:14:07.426851+00:00",
+    "generated_at_local": "2026-12-11T22:14:07.426851+07:00",
+    "timestamp_meaning": "Summary generated after evaluate_remote returns; not a per-request timestamp.",
+    "summary_sha256": "258697a2a26e0507aa6fb2e9885c7e0c12f3454f4979da98bde40ce6e372a2fe",
+    "raw_responses_sha256": "632a667dd807379cb441694b375cc312f23ab4833eda4dc754cc450e637e5f2c",
+    "record_count": 30
+  },
+  "historical_deployment": {
+    "commit_sha": "8084241661cb5e5de4b687c071cf8b4923cc2e83",
+    "deploy_id": "dep-dce143gae00c73frq940",
+    "dashboard_url": "https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dce143gae00c73frq940",
+    "dashboard_status_at_observation": "Deploy succeeded",
+    "dashboard_deployed_field": "2026-12-11T22:09:02+07:00",
+    "service_live_log_at": "2026-12-11T22:09:49+07:00",
+    "screenshot": "render-deploy-8084241.png"
+  },
+  "live_at_observation": {
+    "commit_sha": "a6e84fd8520fb3d4042067003445061fac90c969",
+    "deploy_id": "dep-dce1750ae00c73fs0hqg",
+    "dashboard_url": "https://dashboard.render.com/web/srv-db4a69h42hec73al2a1g/deploys/dep-dce1750ae00c73fs0hqg",
+    "dashboard_status_at_observation": "Deploy succeeded | Live",
+    "dashboard_deployed_field": "2026-12-11T22:15:32+07:00",
+    "service_live_log_at": "2026-12-11T22:16:33+07:00",
+    "screenshot": "render-live-a6e84fd.png"
+  },
+  "comparison": {
+    "changed_paths": [
+      "docs/verification/2026-12-11/independent-30-render-v2/MANIFEST_SHA256.json",
+      "docs/verification/2026-12-11/independent-30-render-v2/SCORING_SHEET.md",
+      "docs/verification/2026-12-11/independent-30-render-v2/cases_results.jsonl",
+      "docs/verification/2026-12-11/independent-30-render-v2/dataset_audit.json",
+      "docs/verification/2026-12-11/independent-30-render-v2/raw_responses.jsonl",
+      "docs/verification/2026-12-11/independent-30-render-v2/results.json",
+      "docs/verification/2026-12-11/independent-30-render-v2/summary.json"
+    ],
+    "runtime_unchanged": true,
+    "history_screenshot": "render-deploy-history.png"
+  },
+  "limitations": [
+    "Dashboard screenshots were captured retrospectively on 2026-12-14, not during the 2026-12-11 evaluation.",
+    "Original evaluation did not record per-request wall-clock timestamps or before/after deployment identifiers.",
+    "The timeline supports correlating the v2 run with deployment 8084241; it does not provide contemporaneous deployment attestation for every request.",
+    "No evaluation was rerun; original records and scoring files were not modified."
+  ]
+}

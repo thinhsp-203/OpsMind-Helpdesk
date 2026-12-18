@@ -1,0 +1,42 @@
+{
+  "AI_ASSISTED_REVIEW.json": {
+    "bytes": 161462,
+    "sha256": "8082d2b0482955968e44a547dfc126e2e97c1168af18e4788209c1e85c3f2fe8"
+  },
+  "AI_ASSISTED_REVIEW.md": {
+    "bytes": 10136,
+    "sha256": "f366760e2734aaa05d0a109828402c6771a42cc045a1220ee9a46a35f49c9b99"
+  },
+  "PROVENANCE_AND_CASE_REVIEW.md": {
+    "bytes": 10772,
+    "sha256": "4b392838b9eb5f2f39e4364c83a09963536dbc94e43a809243b9089035a0db9a"
+  },
+  "SCORING_SHEET.md": {
+    "bytes": 19823,
+    "sha256": "c2a3af8ee187728fa4d40e9b4fe19e5dec242cd7e10b4383ee1a070debf1bd7e"
+  },
+  "SCORING_SHEET_PUBLISHED_2026-12-16.md": {
+    "bytes": 19298,
+    "sha256": "f1635df751b7ec03a23c96ce555c874f862cd47e6b6d5bdb917e8e95f3f33b9d"
+  },
+  "cases_results.jsonl": {
+    "bytes": 347830,
+    "sha256": "8f604aeaf7c11528d08b86ce4a58f77767c4adf6b3bc6f6532e9e6f1db68e456"
+  },
+  "dataset_audit.json": {
+    "bytes": 16608,
+    "sha256": "e59f60459e99726f0ddd74c51a55c91e352f707e5288fdc69fc59e34382c94fc"
+  },
+  "raw_responses.jsonl": {
+    "bytes": 347830,
+    "sha256": "8f604aeaf7c11528d08b86ce4a58f77767c4adf6b3bc6f6532e9e6f1db68e456"
+  },
+  "results.json": {
+    "bytes": 8303,
+    "sha256": "fe94feabe97852dad9f249fa1e29da9569c861ac8cb19a604731661c7680ec1a"
+  },
+  "summary.json": {
+    "bytes": 8303,
+    "sha256": "fe94feabe97852dad9f249fa1e29da9569c861ac8cb19a604731661c7680ec1a"
+  }
+}

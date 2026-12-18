@@ -65,6 +65,18 @@ class RateLimitStoreProxy(dict):
                 detail=error_message,
             )
 
+    def consume(self, key: str, limit: int, error_message: str) -> int:
+        slot_id = store.consume_rate_limit_slot(self._full_key(key), limit, self.window_seconds)
+        if slot_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=error_message,
+            )
+        return slot_id
+
+    def release(self, key: str, slot_id: int) -> None:
+        store.release_rate_limit_slot(self._full_key(key), slot_id)
+
 
 FAILED_LOGIN_LIMIT = 5
 FAILED_LOGIN_WINDOW_SECONDS = 900.0
@@ -78,6 +90,10 @@ _forgot_password_target_cooldown: dict[str, float] = {}
 CHANGE_PASSWORD_LIMIT = 5
 CHANGE_PASSWORD_WINDOW_SECONDS = 900.0
 _change_password_attempts: RateLimitStoreProxy = RateLimitStoreProxy("change", CHANGE_PASSWORD_WINDOW_SECONDS)
+
+RESET_PASSWORD_LIMIT = 5
+RESET_PASSWORD_WINDOW_SECONDS = 900.0
+_reset_password_attempts: RateLimitStoreProxy = RateLimitStoreProxy("reset", RESET_PASSWORD_WINDOW_SECONDS)
 
 
 def _cleanup_rate_limits(store_dict: Any, window_seconds: float) -> None:
@@ -121,6 +137,18 @@ def _check_login_rate_limit(key: str, limit: int = FAILED_LOGIN_LIMIT) -> None:
     )
 
 
+def _consume_login_rate_limit(key: str, limit: int = FAILED_LOGIN_LIMIT) -> int:
+    return _failed_logins.consume(
+        key,
+        limit,
+        "Đã thử đăng nhập sai quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+    )
+
+
+def _release_login_rate_limit(key: str, slot_id: int) -> None:
+    _failed_logins.release(key, slot_id)
+
+
 def _record_failed_login(key: str) -> None:
     _failed_logins.record(key)
 
@@ -157,6 +185,18 @@ def _clear_change_password_attempts(key: str) -> None:
     _change_password_attempts.pop(key, None)
 
 
+def _check_reset_password_rate_limit(key: str) -> None:
+    _reset_password_attempts.check(
+        key,
+        RESET_PASSWORD_LIMIT,
+        "Bạn đã thử đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+    )
+
+
+def _record_reset_password_attempt(key: str) -> None:
+    _reset_password_attempts.record(key)
+
+
 def current_user(request: Request) -> dict[str, str]:
     """Read credentials synchronously; async callers must offload this DB-backed helper."""
     auth_header = request.headers.get("Authorization", "")
@@ -189,9 +229,15 @@ def current_user(request: Request) -> dict[str, str]:
         raise HTTPException(status_code=401, detail="Phiên đăng nhập đã bị thu hồi. Vui lòng đăng nhập lại.")
 
     if user.get("force_password_change"):
-        allowed_paths = {prefix + path for prefix in ("", "/api")
-                         for path in ("/auth/change-password", "/auth/me", "/auth/logout")}
-        if request.url.path not in allowed_paths:
+        allowed_endpoints = {
+            ("POST", "/auth/change-password"),
+            ("POST", "/api/auth/change-password"),
+            ("GET", "/auth/me"),
+            ("GET", "/api/auth/me"),
+            ("POST", "/auth/logout"),
+            ("POST", "/api/auth/logout"),
+        }
+        if (request.method, request.url.path) not in allowed_endpoints:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Quản trị viên yêu cầu bạn đổi mật khẩu trước khi tiếp tục.",

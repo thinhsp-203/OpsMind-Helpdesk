@@ -1,5 +1,11 @@
 // Keep implementation names private; expose only the existing window API.
 (() => {
+function translateText(text) {
+  return typeof window !== "undefined" && window.helpdeskI18n?.translate
+    ? window.helpdeskI18n.translate(text)
+    : text;
+}
+
 async function loadAdminUsers() {
   try {
     const users = await api("/admin/users");
@@ -34,8 +40,9 @@ async function loadAdminUsers() {
         input.value = value || "";
         input.maxLength = name === "email" ? 254 : name === "phone" ? 40 : 120;
         if (name === "email") input.type = "email";
-        input.setAttribute("aria-label", `${label} ${user.username}`);
-        input.placeholder = label;
+        const translatedLabel = translateText(label);
+        input.setAttribute("aria-label", `${translatedLabel} ${user.username}`);
+        input.placeholder = translatedLabel;
         profileForm.append(input);
       });
       const saveProfile = node("button", "button button-soft", "Lưu hồ sơ");
@@ -67,11 +74,11 @@ async function loadAdminUsers() {
       const resetInput = document.createElement("input");
       resetInput.type = "password";
       resetInput.name = "new_password";
-      resetInput.placeholder = window.helpdeskI18n.translate("Mật khẩu mới (tối thiểu 12 ký tự)");
+      resetInput.placeholder = translateText("Mật khẩu mới (tối thiểu 12 ký tự)");
       resetInput.required = true;
       resetInput.minLength = 12;
       resetInput.maxLength = 200;
-      resetInput.setAttribute("aria-label", `Mật khẩu mới ${user.username}`);
+      resetInput.setAttribute("aria-label", translateText(`Mật khẩu mới ${user.username}`));
 
       const forceLabel = document.createElement("label");
       const forceCheckbox = document.createElement("input");
@@ -146,7 +153,7 @@ async function loadAdminUsers() {
       resetDetails.append(resetForm);
 
       const roleSelect = document.createElement("select");
-      roleSelect.setAttribute("aria-label", `Vai trò ${user.username}`);
+      roleSelect.setAttribute("aria-label", translateText(`Vai trò ${user.username}`));
       Object.entries(roleLabels).forEach(([value, label]) => {
         const option = node("option", "", label);
         option.value = value;
@@ -192,7 +199,7 @@ async function loadAdminUsers() {
         const deleteButton = node("button", "button button-quiet", "Xóa vĩnh viễn");
         deleteButton.type = "button";
         deleteButton.addEventListener("click", async () => {
-          const confirmation = window.prompt(`Xóa vĩnh viễn ${user.username}? Thông tin đăng nhập, hồ sơ và hội thoại riêng sẽ bị xóa. Ticket/bình luận vẫn giữ với danh tính ẩn danh; nội dung do người dùng viết vẫn còn. Nhập chính xác tên tài khoản để xác nhận:`);
+          const confirmation = window.prompt(translateText(`Xóa vĩnh viễn ${user.username}? Thông tin đăng nhập, hồ sơ và hội thoại riêng sẽ bị xóa. Ticket/bình luận vẫn giữ với danh tính ẩn danh; nội dung do người dùng viết vẫn còn. Nhập chính xác tên tài khoản để xác nhận:`));
           if (confirmation !== user.username) return;
           deleteButton.disabled = true;
           try {

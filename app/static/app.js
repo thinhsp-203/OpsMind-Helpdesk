@@ -293,7 +293,13 @@ function setSignedIn(user) {
     ? "Theo dõi hàng đợi, ưu tiên và thời hạn xử lý."
     : "Mọi yêu cầu hỗ trợ của bạn, được theo dõi rõ ràng.";
   configureWorkspaceNavigation(user.role);
-  setWorkspaceView(user.role === "admin" || user.role === "agent" ? "dashboard" : "dashboard");
+  const hashTicketId = parseTicketIdFromHash();
+  if (hashTicketId) {
+    state.focusedTicketId = hashTicketId;
+    setWorkspaceView("tickets");
+  } else {
+    setWorkspaceView("dashboard");
+  }
   byId("statTotalLabel").textContent = isStaff ? "Tổng ticket" : "Ticket của bạn";
   refreshWorkspace().catch((error) => {
     if (error?.sessionExpired || state.token === "") return;
@@ -392,6 +398,7 @@ function signOut() {
   byId("workspaceSidebar").classList.add("hidden");
   byId("workspacePageLabel").classList.add("hidden");
   byId("ticketReceipt")?.classList.add("hidden");
+  byId("slaAlertBanner")?.classList.add("hidden");
   byId("ragResult").replaceChildren();
   byId("ragResult").classList.add("hidden");
   byId("ragQuestion").value = "";
@@ -423,17 +430,25 @@ function signOut() {
 }
 
 async function deleteAccount() {
-  const confirmMsg = window.helpdeskI18n.t(
+  const confirmMsg = window.helpdeskI18n.translate(
     "Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản của mình? Toàn bộ phiên đăng nhập sẽ bị thu hồi. Các ticket và trao đổi cũ sẽ được lưu dưới dạng ẩn danh."
   );
   if (!window.confirm(confirmMsg)) return;
 
   try {
     const res = await api("/auth/me", { method: "DELETE" });
-    alert(res.message || window.helpdeskI18n.t("Tài khoản của bạn đã được xóa vĩnh viễn và thông tin cá nhân đã được ẩn danh."));
+    window.alert(
+      window.helpdeskI18n.translate(
+        res?.message || "Tài khoản của bạn đã được xóa vĩnh viễn và thông tin cá nhân đã được ẩn danh."
+      )
+    );
   } catch (err) {
     if (err?.sessionExpired || state.token === "") return;
-    alert(err.message || window.helpdeskI18n.t("Không thể xóa tài khoản vào lúc này."));
+    window.alert(
+      window.helpdeskI18n.translate(
+        err?.message || "Không thể xóa tài khoản vào lúc này."
+      )
+    );
     return;
   }
   closeUserProfileModal();
@@ -762,6 +777,14 @@ async function handleResetPassword(event) {
   }
 }
 
+function parseTicketIdFromHash() {
+  const hash = window.location.hash || "";
+  const match = hash.match(/^#?ticket-(\d+)$/);
+  if (!match) return null;
+  const parsed = Number.parseInt(match[1], 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 function checkResetPasswordTokenInUrl() {
   const hash = window.location.hash || "";
   const match = hash.match(/reset-token=([^&]+)/);
@@ -769,6 +792,16 @@ function checkResetPasswordTokenInUrl() {
     signOut();
     const token = decodeURIComponent(match[1]);
     openResetPasswordModal(token);
+    return;
+  }
+  const hashTicketId = parseTicketIdFromHash();
+  if (hashTicketId && state.user && state.token) {
+    state.focusedTicketId = hashTicketId;
+    setWorkspaceView("tickets");
+    loadTickets().catch((error) => {
+      if (error?.sessionExpired || state.token === "") return;
+      console.error("Không thể mở ticket theo liên kết:", error);
+    });
   }
 }
 
@@ -919,13 +952,53 @@ function setWorkspaceView(view) {
   }
 }
 
+
+// Proactive 2-hour UI triage window (matches #queueFilter "soon" in index.html);
+// intentionally distinct from backend SLA_SOON_WINDOW_SECONDS (30 min Telegram push alert).
+const SLA_UI_SOON_WINDOW_MS = 2 * 60 * 60 * 1000;
+
+function updateSlaAlertBanner(tickets, now = Date.now()) {
+  const banner = byId("slaAlertBanner");
+  if (!banner) return;
+  if (!state.user || state.user.role === "user") {
+    banner.classList.add("hidden");
+    return;
+  }
+  const list = Array.isArray(tickets) ? tickets : [];
+  let overdueCount = 0;
+  let soonCount = 0;
+  for (const ticket of list) {
+    if (["resolved", "closed"].includes(ticket.status)) continue;
+    if (!ticket.sla_deadline) continue;
+    const remaining = new Date(ticket.sla_deadline).getTime() - now;
+    if (Number.isNaN(remaining)) continue;
+    if (remaining < 0) overdueCount += 1;
+    else if (remaining <= SLA_UI_SOON_WINDOW_MS) soonCount += 1;
+  }
+  if (overdueCount === 0 && soonCount === 0) {
+    banner.classList.add("hidden");
+    return;
+  }
+  const parts = [];
+  if (overdueCount > 0) parts.push(window.helpdeskI18n.translate(`${overdueCount} ticket đã quá hạn SLA`));
+  if (soonCount > 0) parts.push(window.helpdeskI18n.translate(`${soonCount} ticket sắp hết hạn trong 2 giờ`));
+  const detailEl = byId("slaAlertDetail");
+  if (detailEl) detailEl.textContent = parts.join(" • ");
+  const overdueBtn = byId("slaFilterOverdueBtn");
+  const soonBtn = byId("slaFilterSoonBtn");
+  if (overdueBtn) overdueBtn.classList.toggle("hidden", overdueCount === 0);
+  if (soonBtn) soonBtn.classList.toggle("hidden", soonCount === 0);
+  banner.classList.toggle("is-overdue", overdueCount > 0);
+  banner.classList.remove("hidden");
+}
+
 function filterQueueTickets(tickets, mode, username, now = Date.now()) {
   return tickets.filter((ticket) => {
     const active = !["resolved", "closed"].includes(ticket.status);
-    const remaining = new Date(ticket.sla_deadline).getTime() - now;
+    const remaining = ticket.sla_deadline ? new Date(ticket.sla_deadline).getTime() - now : Number.NaN;
     if (mode === "unassigned") return active && !ticket.assignee;
     if (mode === "mine") return active && ticket.assignee === username;
-    if (mode === "soon") return active && remaining >= 0 && remaining <= 2 * 60 * 60 * 1000;
+    if (mode === "soon") return active && remaining >= 0 && remaining <= SLA_UI_SOON_WINDOW_MS;
     if (mode === "overdue") return active && remaining < 0;
     return true;
   });
@@ -935,6 +1008,8 @@ const auditEventLabels = {
   created: "Tạo ticket", assigned: "Phân công", status_changed: "Thay đổi trạng thái",
   comment_added: "Thêm phản hồi", ticket_updated: "Cập nhật ticket",
   archived: "Lưu trữ ticket", attachment_added: "Thêm tệp đính kèm",
+  sla_due_soon: "Cảnh báo sắp hết hạn SLA", sla_overdue: "Cảnh báo quá hạn SLA",
+  p1_acknowledged: "Xác nhận tiếp nhận P1", p1_ack_reminder: "Nhắc tiếp nhận P1",
 };
 
 function hasTicketFilters() {
@@ -973,6 +1048,7 @@ async function loadTickets() {
       : await api(`/tickets?${params.toString()}`);
     if (requestId !== state.ticketRequestId || !state.user) return;
     state.tickets = loadedTickets;
+    if (typeof updateSlaAlertBanner === "function") updateSlaAlertBanner(state.tickets);
     if (state.user.role === "user") {
       const tickets = search || status || category || fromDate || toDate
         ? await api("/tickets")
@@ -1070,6 +1146,19 @@ function createTicketCard(ticket) {
     const slaTag = node("span", `tag ${urgency}`, `SLA · ${countdown}`);
     slaTag.title = `Hạn: ${sla.toLocaleString(window.helpdeskI18n.locale(), { dateStyle: "short", timeStyle: "short" })}`;
     meta.append(slaTag);
+  }
+  if (ticket.priority === "urgent") {
+    if (ticket.p1_acknowledged_at) {
+      const ackTime = new Date(ticket.p1_acknowledged_at).toLocaleString(window.helpdeskI18n.locale(), {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+      const ackTag = node("span", "tag tag-status-published p1-ack-tag", `✓ Đã tiếp nhận P1: ${ticket.p1_acknowledged_by || "IT"}`);
+      ackTag.title = `Tiếp nhận lúc: ${ackTime}`;
+      meta.append(ackTag);
+    } else if (!["resolved", "closed"].includes(ticket.status)) {
+      meta.append(node("span", "tag tag-warning p1-unack-tag", "Chờ IT xác nhận tiếp nhận P1"));
+    }
   }
 
   const details = node("details", "ticket-details");
@@ -1341,6 +1430,24 @@ function createStaffActions(ticket) {
       alertUser(error.message);
     }
   });
+  if (ticket.priority === "urgent" && !ticket.p1_acknowledged_at && !["resolved", "closed"].includes(ticket.status)) {
+    const ackButton = node("button", "button button-danger-sm p1-ack-btn", "✓ Đã tiếp nhận");
+    ackButton.type = "button";
+    ackButton.dataset.ticketId = String(ticket.id);
+    ackButton.addEventListener("click", async () => {
+      if (ackButton.disabled) return;
+      ackButton.disabled = true;
+      try {
+        await api(`/tickets/${ticket.id}/acknowledge`, { method: "POST" });
+        await refreshWorkspace();
+      } catch (error) {
+        ackButton.disabled = false;
+        if (error?.sessionExpired || (typeof state !== "undefined" && state.token === "")) return;
+        alertUser(error.message);
+      }
+    });
+    actions.append(ackButton);
+  }
   actions.append(suggestButton, statusSelect, statusButton, assigneeSelect, assignButton);
   return actions;
 }
@@ -2537,6 +2644,20 @@ byId("popularQuestions").addEventListener("click", (event) => {
 byId("clearFiltersBtn").addEventListener("click", () => {
   window.clearTimeout(searchTimer);
   clearTicketFilters();
+  loadTickets();
+});
+byId("slaFilterOverdueBtn")?.addEventListener("click", () => {
+  window.clearTimeout(searchTimer);
+  if (typeof clearTicketFilters === "function") clearTicketFilters();
+  else state.focusedTicketId = null;
+  byId("queueFilter").value = "overdue";
+  loadTickets();
+});
+byId("slaFilterSoonBtn")?.addEventListener("click", () => {
+  window.clearTimeout(searchTimer);
+  if (typeof clearTicketFilters === "function") clearTicketFilters();
+  else state.focusedTicketId = null;
+  byId("queueFilter").value = "soon";
   loadTickets();
 });
 byId("queueFilter").addEventListener("change", loadTickets);

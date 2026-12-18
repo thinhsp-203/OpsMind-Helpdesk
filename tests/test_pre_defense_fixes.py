@@ -1,0 +1,251 @@
+from concurrent.futures import ThreadPoolExecutor
+
+from fastapi.testclient import TestClient
+import pytest
+
+from app import config, notification_outbox as outbox, store
+from app.main import app
+from app.rag import is_out_of_scope, matches_oos_pattern
+
+client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def isolated_env(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, '_database_url', '')
+    monkeypatch.setattr(store, '_database_path', tmp_path / 'pre_defense.sqlite3')
+    monkeypatch.setattr(store, 'DEMO_MODE', True)
+    monkeypatch.setattr(config, 'DEMO_MODE', True)
+    monkeypatch.setattr(config, 'EMAIL_PROVIDER', 'console')
+    store.initialize_store()
+    store.reset_store()
+    yield
+
+
+def _auth(username: str = 'user', password: str | None = None) -> dict[str, str]:
+    pwd = username if password is None else password
+    res = client.post('/auth/login', json={'username': username, 'password': pwd})
+    assert res.status_code == 200, res.text
+    return {'Authorization': 'Bearer ' + res.json()['token']}
+
+
+# --- Bug #1: OOS word-boundary, diacritics, and IT phrases ---
+
+@pytest.mark.parametrize('question', [
+    'Hướng dẫn cho tôi cách đổi mật khẩu',
+    'Cài phần mềm cho tôi',
+    'Máy pho to bị kẹt giấy',
+    'Máy giật lag quá',
+    'Máy bị đơ',
+])
+def test_bug1_normal_it_questions_are_not_rejected_as_oos(question):
+    assert is_out_of_scope(question) is False
+    res = client.post('/rag/ask', headers=_auth(), json={'question': question})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body['out_of_scope'] is False
+    assert body.get('state') != 'OUT_OF_SCOPE'
+
+
+def test_bug1_photocopier_paper_jam_retrieves_printer_runbook():
+    # Paper jam stays in-scope (never OOS via "o to" substring) and avoids false offline runbook matches (R1).
+    res = client.post('/rag/ask', headers=_auth(), json={'question': 'Máy pho to bị kẹt giấy'})
+    assert res.status_code == 200
+    body = res.json()
+    assert body['out_of_scope'] is False
+    assert body['state'] == 'IN_SCOPE_NO_SOURCE'
+    assert body['incident_topic'] == 'paper_jam'
+    assert body['has_sources'] is False
+    assert body['triage']['category'] == 'hardware'
+    assert body['triage']['navi_category'] == 'Máy in & Photo'
+
+    # Non-jam photocopier query still retrieves a printer_* runbook cleanly.
+    driver_res = client.post('/rag/ask', headers=_auth(), json={'question': 'Cài driver máy pho to'})
+    assert driver_res.status_code == 200
+    driver_body = driver_res.json()
+    assert driver_body['out_of_scope'] is False
+    assert driver_body['has_sources'] is True
+    source_slugs = [s['source'] for s in driver_body['sources']]
+    assert any(slug.startswith('printer_') for slug in source_slugs)
+    assert source_slugs[0].startswith('printer_')
+
+
+@pytest.mark.parametrize('question', [
+    'Tư vấn mua ô tô điện',
+    'Sửa máy giặt không vắt được',
+    'Hôm nay thời tiết thế nào?',
+])
+def test_bug1_real_oos_questions_still_refused(question):
+    assert matches_oos_pattern(question) is True
+    assert is_out_of_scope(question) is True
+    res = client.post('/rag/ask', headers=_auth(), json={'question': question})
+    assert res.status_code == 200
+    body = res.json()
+    assert body['out_of_scope'] is True
+    assert body['sources'] == []
+
+
+# --- Bug #2: Printer / LAN diagnostic falls back to published KB when structured catalogue is empty ---
+
+def test_bug2_printer_and_lan_fallback_to_published_kb_after_clarify(tmp_path, monkeypatch):
+    from app import assistant_policy
+
+    catalogue = tmp_path / 'empty-runbooks.json'
+    catalogue.write_text('{"runbooks": []}', encoding='utf-8')
+    monkeypatch.setattr(assistant_policy, 'CATALOGUE', catalogue)
+    headers = _auth()
+
+    # Printer: Turn 1 asks 3 clarify questions -> Turn 2 falls back to KB runbook
+    p1 = client.post('/rag/ask', headers=headers, json={'question': 'Máy in Offline dù đã bật nguồn'}).json()
+    assert p1['state'] == 'CLARIFY'
+    p2 = client.post('/rag/ask', headers=headers, json={
+        'question': 'Đã chọn dữ kiện',
+        'session_id': p1['session_id'],
+        'expected_revision': p1['revision'],
+        'fact_answers': {'connection': 'usb', 'scope': 'single', 'panel': 'no_error'},
+    }).json()
+    assert p2['state'] == 'HANDOFF_PREVIEW'
+    assert p2['has_sources'] is True
+    assert any('printer' in s['source'] for s in p2['sources'])
+    assert 'Chưa có bước thao tác được phê duyệt' not in p2['answer']
+
+    # LAN: Turn 1 asks 3 clarify questions -> Turn 2 falls back to KB runbook
+    n1 = client.post('/rag/ask', headers=headers, json={'question': 'Cắm dây mạng LAN không vào được Internet'}).json()
+    assert n1['state'] == 'CLARIFY'
+    n2 = client.post('/rag/ask', headers=headers, json={
+        'question': 'Đã chọn dữ kiện',
+        'session_id': n1['session_id'],
+        'expected_revision': n1['revision'],
+        'fact_answers': {'link': 'connected', 'scope': 'single', 'internal': 'works'},
+    }).json()
+    assert n2['state'] == 'HANDOFF_PREVIEW'
+    assert n2['has_sources'] is True
+    assert len(n2['sources']) >= 1
+
+
+# --- Bug #3: Ransomware / security & hazard incidents triage to urgent (P1) ---
+
+def test_bug3_ransomware_triages_as_p1_urgent_and_triggers_p1_alert():
+    headers = _auth()
+    res = client.post('/rag/ask', headers=headers, json={
+        'question': 'Máy tính nhiễm ransomware, toàn công ty bị mã hóa file',
+    })
+    assert res.status_code == 200
+    body = res.json()
+    assert body['safety_stop'] is True
+    assert body['triage']['category'] == 'security'
+    assert body['triage']['priority'] == 'urgent'
+
+    # Creating ticket using assistant triage triggers P1 critical outbox event
+    ticket_res = client.post('/tickets', headers=headers, json={
+        'title': body['handoff']['title'],
+        'description': body['handoff']['description'],
+        'category': body['triage']['category'],
+        'priority': body['triage']['priority'],
+    })
+    assert ticket_res.status_code == 201
+    ticket_id = ticket_res.json()['ticket']['id']
+    p1_events = [r for r in outbox.list_deliveries() if r['ticket_id'] == ticket_id and r['event_type'] == 'p1_critical']
+    assert len(p1_events) >= 1
+
+
+def test_bug3_hardware_hazard_triages_as_p1_urgent():
+    res = client.post('/rag/ask', headers=_auth(), json={
+        'question': 'Ổ cắm máy tính bốc khói khét có tia lửa',
+    })
+    assert res.status_code == 200
+    body = res.json()
+    assert body['safety_stop'] is True
+    assert body['triage']['category'] == 'hardware'
+    assert body['triage']['priority'] == 'urgent'
+
+
+# --- Bug #4: Shared-IP admin login not locked out & concurrent race closed ---
+
+def test_bug4_failed_logins_for_other_users_on_shared_ip_do_not_lock_out_admin():
+    for i in range(30):
+        res = client.post('/auth/login', json={'username': f'wronguser_{i % 10}', 'password': 'bad-password'})
+        assert res.status_code in (401, 429)
+
+    admin_res = client.post('/auth/login', json={'username': 'admin', 'password': 'admin'})
+    assert admin_res.status_code == 200, admin_res.text
+    assert 'token' in admin_res.json()
+
+
+def test_bug4_concurrent_wrong_logins_strictly_enforces_limit_of_5():
+    def attempt(_):
+        return client.post('/auth/login', json={'username': 'user', 'password': 'wrong-password'}).status_code
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        statuses = list(pool.map(attempt, range(24)))
+
+    assert statuses.count(401) == 5, f'Expected exactly 5 401s, got: {statuses}'
+    assert statuses.count(429) == 19, f'Expected exactly 19 429s, got: {statuses}'
+
+
+# --- Bug #5: Agent editing a published KB article keeps it live while revision awaits admin review ---
+
+def test_bug5_agent_edit_keeps_published_kb_live_until_admin_reviews():
+    user_hdrs = _auth('user')
+    agent_hdrs = _auth('agent')
+    admin_hdrs = _auth('admin')
+
+    initial_user_kb = client.get('/knowledge', headers=user_hdrs).json()
+    assert len(initial_user_kb) == 30
+    target = next(d for d in initial_user_kb if d['slug'] == 'vpn_forticlient.md')
+    original_content = target['content']
+
+    # Agent submits an edit on the published article
+    proposed_content = original_content + '\n\n## Ghi chú bổ sung bởi Agent\nKiểm tra thêm cổng UDP 443.'
+    edit_res = client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=agent_hdrs,
+        json={'content': proposed_content, 'change_summary': 'Bổ sung lưu ý UDP 443'},
+    )
+    assert edit_res.status_code == 200, edit_res.text
+    edit_body = edit_res.json()
+    assert edit_body['status'] == 'published'
+    assert edit_body['has_pending_revision'] is True
+    assert edit_body['pending_revision']['content'] == proposed_content.strip()
+
+    # Users STILL see all 30 published articles with the original live content and NO pending draft leak
+    after_edit_user_kb = client.get('/knowledge', headers=user_hdrs).json()
+    assert len(after_edit_user_kb) == 30
+    live_for_user = next(d for d in after_edit_user_kb if d['slug'] == 'vpn_forticlient.md')
+    assert live_for_user['content'] == original_content
+    assert 'pending_revision' not in live_for_user
+
+    # Admin's pending_review tab lists this published doc with pending revision
+    pending_list = client.get('/knowledge?status=pending_review', headers=admin_hdrs).json()
+    assert any(d['slug'] == 'vpn_forticlient.md' and d['has_pending_revision'] for d in pending_list)
+
+    # Admin rejects -> pending revision cleared, article remains published with original content
+    rej = client.post(
+        '/knowledge/vpn_forticlient.md/review',
+        headers=admin_hdrs,
+        json={'action': 'reject', 'feedback': 'Chưa cần thêm cổng UDP'},
+    )
+    assert rej.status_code == 200
+    assert rej.json()['status'] == 'published'
+    assert rej.json()['has_pending_revision'] is False
+    assert rej.json()['content'] == original_content
+    assert len(client.get('/knowledge', headers=user_hdrs).json()) == 30
+
+    # Agent submits again and Admin approves -> live content updates
+    client.put(
+        '/knowledge/vpn_forticlient.md',
+        headers=agent_hdrs,
+        json={'content': proposed_content, 'change_summary': 'Bổ sung lưu ý UDP 443 (đã kiểm)'},
+    )
+    app_res = client.post(
+        '/knowledge/vpn_forticlient.md/review',
+        headers=admin_hdrs,
+        json={'action': 'approve'},
+    )
+    assert app_res.status_code == 200
+    assert app_res.json()['status'] == 'published'
+    assert app_res.json()['has_pending_revision'] is False
+    assert 'Kiểm tra thêm cổng UDP 443.' in app_res.json()['content']
+
+    live_after_approve = client.get('/knowledge/vpn_forticlient.md', headers=user_hdrs).json()
+    assert 'Kiểm tra thêm cổng UDP 443.' in live_after_approve['content']

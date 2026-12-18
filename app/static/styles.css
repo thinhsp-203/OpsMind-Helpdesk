@@ -1816,3 +1816,33 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
 }
 @media(max-width:760px) { .knowledge-header-actions { display:flex; flex-wrap:wrap; gap:8px; width:100%; } .knowledge-header-actions .button { flex:1 1 140px; } }
 .agent-integrations button { min-height:44px; white-space:normal; }
+
+/* SLA Due-Soon & Overdue Alert Banner */
+.sla-alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+}
+.sla-alert-banner.is-overdue {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: #9f1239;
+}
+.sla-alert-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+.sla-alert-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

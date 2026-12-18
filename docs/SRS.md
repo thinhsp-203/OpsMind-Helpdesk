@@ -38,7 +38,7 @@ Hệ thống tập trung vào môi trường vận hành CNTT doanh nghiệp v�
   - Tính năng Đổi mật khẩu chủ động và Admin đặt lại mật khẩu kèm cờ bắt buộc đổi ở lần đăng nhập kế tiếp (`force_password_change`).
   - Khôi phục mật khẩu thông qua liên kết bảo mật gửi qua Email (Reset Token băm một lần, có thời hạn).
 - **Phân hệ Thông báo Đa kênh (Notification Hub):**
-  - Gửi thông báo tự động khi có ticket mới hoặc chuyển cấp khẩn cấp qua Telegram Bot.
+  - Gửi thông báo tự động qua hàng đợi bền vững `notification_outbox` (Telegram Bot + Email qua Brevo/Resend/SMTP): tạo ticket (`created`), chuyển cấp (`escalated`), cảnh báo định kỳ sắp/quá hạn SLA (`sla_due_soon`/`sla_overdue`), **email thông báo giao việc cho kỹ thuật viên IT (`assigned`, tối thiểu hóa dữ liệu — không đính kèm mô tả sự cố/người yêu cầu)**, **cảnh báo P1 nghiêm trọng (`p1_critical` — 1 tin 🚨 trên Telegram hỗ trợ nhóm riêng `TELEGRAM_CRITICAL_CHAT_ID` + email cho từng Admin đang hoạt động)**, và **xác nhận tiếp nhận P1 (`POST /tickets/{id}/acknowledge`) kèm 1 lần nhắc lại trên Telegram sau `P1_ACK_TIMEOUT_MINUTES` (mặc định 15 phút) nếu chưa ai tiếp nhận**.
 - **Phân hệ Báo cáo Quản trị & Giám sát:**
   - Thống kê tỷ lệ tuân thủ SLA theo từng Kỹ thuật viên, phân bố danh mục sự cố và điểm CSAT.
   - Nhật ký Audit Log minh bạch, bất biến cho từng thao tác trên ticket; hỗ trợ xuất báo cáo CSV.
@@ -72,7 +72,7 @@ Hệ thống cung cấp trải nghiệm giao diện người dùng được thi�
 1. **Cổng Tự phục vụ cho Nhân viên (End-User Self-Service Portal):**
    - **Bố cục chia đôi song song (Side-by-Side Split Console):** Khung bên trái dành cho Danh mục Dịch vụ CNTT & Quản lý Ticket cá nhân; Khung bên phải dành riêng cho **Trợ lý AI Helpdesk trực tuyến** (AI Assistant Console) có gắn nhãn trạng thái kết nối thời gian thực (`Trực tuyến • Trả lời ngay`).
    - **Thanh Kịch bản Sự cố nhanh (Quick Scenario Chips):** 5 thẻ kịch bản phổ biến nhất (`🌐 Lỗi VPN`, `🔑 Quên mật khẩu`, `🖨 Kẹt máy in`, `💻 Cấp phần mềm`, `🛡 Sự cố bảo mật`) giúp kích hoạt tra cứu RAG chỉ với 1 thao tác click, tự động cuộn đến kết quả giải pháp.
-   - **Danh mục Dịch vụ CNTT (Service Catalog):** 6 ô dịch vụ chuẩn hóa (Phần mềm văn phòng, Tài khoản & Mật khẩu, Mạng & Kết nối VPN, Thiết bị & Máy in, Sự cố khẩn cấp, Khác) giúp điều hướng người dùng dễ dàng.
+   - **Danh mục Dịch vụ CNTT (Service Catalog):** 4 ô dịch vụ chuẩn hóa (`Mạng & Wi-Fi / VPN`, `Phần mềm & Ứng dụng`, `Thiết bị & Phần cứng`, `Tài khoản & Phân quyền`) giúp điều hướng người dùng dễ dàng.
    - **Theo dõi Ticket cá nhân & CSAT:** Danh sách vé của tôi với huy hiệu trạng thái màu sắc, bộ đếm ngược hạn SLA, trao đổi bình luận 2 chiều, tải tệp ảnh lỗi và biểu mẫu đánh giá sao CSAT ngay khi vé chuyển sang `resolved`.
 
 2. **Hàng đợi Xử lý Sự cố cho Kỹ thuật viên (IT Support Workspace):**
@@ -137,10 +137,10 @@ Nhóm cam kết 5 chỉ số định lượng xuyên suốt quá trình thực h
 
 | Mã KPI | Tên chỉ số | Mục tiêu định lượng | Phương pháp đo lường & Minh chứng |
 |---|---|---|---|
-| **KPI-01** | Độ chính xác truy xuất RAG (Context Hit@3) | $\ge 90\%$ trên tập kiểm thử độc lập (Holdout set) | Đo bằng script tự động [`scripts.evaluate_rag`](file:///E:/OpsMind-Helpdesk/scripts/evaluate_rag.py) trên bộ câu hỏi đánh giá độc lập (chứa ca có dấu, không dấu, viết tắt CNTT, câu ngoài phạm vi). |
+| **KPI-01** | Độ chính xác truy xuất RAG (Context Hit@3) | $\ge 90\%$ trên tập kiểm thử độc lập (Holdout set) | Đo bằng script tự động [`scripts/evaluate_rag.py`](../scripts/evaluate_rag.py) trên bộ câu hỏi đánh giá độc lập (chứa ca có dấu, không dấu, viết tắt CNTT, câu ngoài phạm vi). |
 | **KPI-02** | Tỷ lệ tuân thủ cam kết SLA (SLA Compliance Rate) | $\ge 85\%$ | Tính toán tự động trên Dashboard Analytics theo chuẩn ITIL: tỷ lệ ticket được giải quyết trước thời hạn `sla_deadline` gốc trên tổng số ticket hoàn thành (bảo lưu deadline khi sửa mô tả). |
 | **KPI-03** | Tỷ lệ từ chối an toàn thông tin ngoài phạm vi | $\ge 80\%$ trên tập ngoài phạm vi (Holdout), tỷ lệ từ chối nhầm $\le 5\%$ | Hệ thống phát hiện và từ chối các câu hỏi không liên quan đến CNTT qua Cổng thuật ngữ miền (Domain Guardrail), không chặn nhầm câu hỏi nghiệp vụ hợp lệ; hướng dẫn người dùng tạo ticket. |
-| **KPI-04** | Thời gian phản hồi truy vấn RAG (Latency p95) | Truy xuất: $p95 \le 100\text{ ms}$; Toàn trình LLM: $p95 \le 3000\text{ ms}$ | Phân định rõ độ trễ truy xuất nội bộ (BM25 lexical index) và độ trễ sinh phản hồi toàn trình khi bật mô hình ngôn ngữ lớn (LLM timeout 5.0s). |
+| **KPI-04** | Thời gian phản hồi truy vấn RAG (Latency p95) | Truy xuất: $p95 \le 100\text{ ms}$; Toàn trình LLM: $p95 \le 3000\text{ ms}$ | Phân định rõ độ trễ truy xuất nội bộ (BM25 lexical index) và độ trễ sinh phản hồi toàn trình khi bật mô hình ngôn ngữ lớn (LLM timeout 8.0s). |
 | **KPI-05** | Mức độ hài lòng của người dùng thực tế (CSAT / SUS) | $\ge 70/100$ điểm (Mức Khá/Chấp nhận được theo chuẩn Brooke 1996) | Khảo sát thực nghiệm tối thiểu 10 người dùng thật thực hiện kịch bản tác vụ và thu thập phiếu đánh giá System Usability Scale (SUS). |
 
 ---

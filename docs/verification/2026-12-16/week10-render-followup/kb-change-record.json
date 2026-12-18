@@ -1,0 +1,17 @@
+{
+  "actor_account": "huy",
+  "performed_by": "Codex-assisted operation authorized by Huy",
+  "started_at_utc": "2026-12-16T07:22:49.931867+00:00",
+  "source_main_sha": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+  "scope": "Replace keyword line only; all troubleshooting steps, safety boundaries and reviewer metadata unchanged. No new human technical sign-off asserted.",
+  "before_sha256": "f810c542b8034aa179b03b2990905c6f8d36c0105359ebce8e9542ef1d884198",
+  "old_keyword_line": "**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng.",
+  "new_keyword_line": "**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng, tốc độ tải file, tải file chậm, tải chậm, băng thông thấp, 10MB/s, card mạng 100Mbps.",
+  "changed": true,
+  "before_version": null,
+  "update_http_status": 200,
+  "reindex_http_status": 200,
+  "after_sha256": "6ff89f79771ef3f1d81b06eab051e29a49b1b0abc385c5cd39978a37393353fa",
+  "completed_at_utc": "2026-12-16T07:23:01.151012+00:00",
+  "reviewer_metadata_note": "Published-document update retains historical reviewer/approved_at in current implementation; these are not evidence of a new human review."
+}

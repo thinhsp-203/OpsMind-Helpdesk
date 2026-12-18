@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "completed_at_utc": "2026-12-16T07:25:52.770638+00:00",
+  "cases": 36,
+  "http_200": 36,
+  "in_scope_metrics": {
+    "total_cases": 30,
+    "hit_at_1": 23,
+    "hit_at_1_rate": 0.7667,
+    "hit_at_3": 28,
+    "hit_at_3_rate": 0.9333,
+    "mrr_at_3": 0.8444,
+    "false_refusal_count": 0,
+    "false_refusal_rate": 0.0,
+    "policy_intercepted_count": 2
+  },
+  "oos_metrics": {
+    "total_cases": 6,
+    "correctly_refused": 6,
+    "oos_refusal_rate": 1.0,
+    "false_accept_count": 0,
+    "false_accept_rate": 0.0
+  },
+  "post_run_dashboard_confirmation": "same_live_sha_and_deploy_id_observed",
+  "started_at_utc": "2026-12-16T07:23:04.775107+00:00",
+  "live_sha": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+  "deploy_id": "dep-dch12lc0916s73903rkg"
+}

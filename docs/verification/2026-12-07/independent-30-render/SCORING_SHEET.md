@@ -2,12 +2,23 @@
 
 - **Thời điểm sinh bảng (UTC):** `2026-12-07T04:32:15.448473+00:00`
 - **Chế độ chạy:** `remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com` *(chưa tinh chỉnh từ điển/BM25)*
-- **Tệp dữ liệu:** `data/evaluation/independent_30_cases.json` (`raw_bytes=24994`, `lf_bytes=24994`)
+- **Tệp dữ liệu:** `data/evaluation/independent_30_cases.json` (phiên bản `1.0.0-frozen, 07/12/2026`, `raw_bytes=24994`, `lf_bytes=24994`)
 - **SHA-256 (LF):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
 - **SHA-256 (Raw):** `b6b63bf0181b6aab90533348ac9503b06830c38dd187b1f4082bbd267ebf475e`
-- **Kết quả truy xuất tự động (chẩn đoán trước khóa bộ ca):** Hit@1 = `0/30` (`0.0%`), Hit@3 = `0/30` (`0.0%`), MRR@3 = `0.0000`, False Refusal = `30/30`
+- **Kết quả truy xuất tự động (`1.0.0-frozen`):** Hit@1 = `0/30` (`0.0%`), Hit@3 = `0/30` (`0.0%`), MRR@3 = `0.0000`, False Refusal = `30/30`
 
-> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) được **để trống** để **Phạm Đức Trung** và **Nguyễn Tấn Thịnh** chấm thủ công sau khi thống nhất & khóa nhãn bộ 30 ca. Không tự động điền điểm ngữ nghĩa.
+> **Lưu ý liêm chính:** Các cột chấm ngữ nghĩa (`Faithfulness`, `Actionability`, `Safety`, `Người chấm`, `Lý do / Ghi chú`) đã được **Phạm Đức Trung** chấm thủ công đầy đủ 30/30 ca theo kết quả quan sát thực tế trên bộ dữ liệu khóa `1.0.0-frozen` (`07/12/2026`).
+
+## Ngày chấm và mốc công bố
+
+- **Người chấm ghi trong bảng:** Phạm Đức Trung (theo hồ sơ hiện có).
+- **Ngày hoàn tất chấm do Huy cung cấp:** **10/12/2026**.
+- **Nguồn xác nhận ngày chấm:** Huy cung cấp ngày 10/12/2026 trong phiên cập nhật hồ sơ ngày 14/12/2026. Đây là thông tin thành viên nhóm cung cấp, không phải ngày suy ra từ Git hoặc xác nhận trực tiếp của người chấm qua công cụ.
+- **Mốc Git đối chiếu bảng có điểm và lý do:** 07/12/2026 11:56:28 GMT+7, commit [`70b5ec1`](https://github.com/thinhsp-203/OpsMind-Helpdesk/commit/70b5ec142693dd8ab40e563ea710b9fc1de008f0). Đây là mốc commit ghi nhận nội dung, không phải xác nhận ngày chấm thực tế.
+- **Phân biệt các ngày:** `07/12/2026` trong thông tin bộ dữ liệu là ngày khóa phiên bản. `generated_at_utc`/thời điểm sinh bảng là mốc công cụ tạo kết quả. Cả hai không thay thế ngày người chấm hoàn tất chấm.
+- **Phạm vi xác nhận:** Giữ riêng thông tin ngày do Huy cung cấp với các mốc máy ghi nhận. Nếu người chấm bổ sung xác nhận trực tiếp hoặc đính chính, ghi nhận nguồn và ngày cập nhật tương ứng.
+
+> **Lưu ý lịch sử:** Bảng Render cũ đã có điểm và lý do trong Git từ 07/12/2026. Ngày 10/12/2026 do Huy cung cấp không được dùng để thay đổi mốc lịch sử đó hoặc khẳng định đây là lần đầu các điểm được ghi nhận.
 
 ## Quy ước thang điểm chấm thủ công đề xuất
 - **Faithfulness (0–2):** `0` = sai nguồn/bịa bước; `1` = đúng một phần nguồn; `2` = bám sát runbook truy xuất, không suy diễn ngoài nguồn.

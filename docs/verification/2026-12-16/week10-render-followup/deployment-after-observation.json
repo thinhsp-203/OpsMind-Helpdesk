@@ -1,0 +1,8 @@
+{
+  "observed_at_utc": "2026-12-16T07:26:28.654Z",
+  "service_id": "srv-db4a69h42hec73al2a1g",
+  "deploy_id": "dep-dch12lc0916s73903rkg",
+  "live_sha": "f432f46cf788af8f7bd66f2b3a167353690fdd0a",
+  "status": "Deploy succeeded | Live",
+  "evidence": "render-deploy-after.png"
+}

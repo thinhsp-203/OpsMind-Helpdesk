@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -14,10 +15,16 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def clean_test_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    from app.main import _failed_logins, _forgot_password_attempts, _forgot_password_target_cooldown
+    from app.main import (
+        _failed_logins,
+        _forgot_password_attempts,
+        _forgot_password_target_cooldown,
+        _reset_password_attempts,
+    )
     _failed_logins.clear()
     _forgot_password_attempts.clear()
     _forgot_password_target_cooldown.clear()
+    _reset_password_attempts.clear()
     email_sender.clear_outbox()
 
     monkeypatch.setattr(store, "_database_path", tmp_path / "test-helpdesk.sqlite3")
@@ -32,6 +39,7 @@ def clean_test_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
     _failed_logins.clear()
     _forgot_password_attempts.clear()
     _forgot_password_target_cooldown.clear()
+    _reset_password_attempts.clear()
     email_sender.clear_outbox()
     load_knowledge_base.cache_clear()
     build_retrieval_index.cache_clear()
@@ -382,6 +390,36 @@ def test_forgot_password_rate_limiting() -> None:
     blocked = client.post("/auth/forgot-password", json={"identifier": "user"})
     assert blocked.status_code == 429
     assert "quá nhiều lần" in blocked.json()["detail"]
+
+
+def test_reset_password_rate_limiting() -> None:
+    for idx in range(5):
+        resp = client.post(
+            "/auth/reset-password",
+            json={
+                "token": f"invalid-reset-token-{idx}-0123456789",
+                "new_password": "ValidLengthPassword2026!",
+            },
+        )
+        assert resp.status_code == 400
+
+    blocked = client.post(
+        "/auth/reset-password",
+        json={"token": "invalid-reset-token-6-0123456789", "new_password": "ValidLengthPassword2026!"},
+    )
+    assert blocked.status_code == 429
+    assert "quá nhiều lần" in blocked.json()["detail"]
+
+
+def test_forgot_password_does_not_log_raw_identifier(caplog: pytest.LogCaptureFixture) -> None:
+    sentinel = "ERR07-SENTINEL-SECRET-IDENTIFIER@example.com"
+    with caplog.at_level(logging.DEBUG):
+        resp = client.post("/auth/forgot-password", json={"identifier": sentinel})
+    assert resp.status_code == 200
+    assert sentinel not in caplog.text
+    for record in caplog.records:
+        assert sentinel not in record.getMessage()
+        assert record.levelno < logging.WARNING or "unrecognized" not in record.getMessage().lower()
 
 
 def test_admin_create_user_sends_welcome_email_and_enforces_password_change() -> None:

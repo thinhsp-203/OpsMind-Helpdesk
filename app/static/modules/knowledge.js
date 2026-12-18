@@ -1,5 +1,17 @@
 // Keep implementation names private; expose only the existing window API.
 (() => {
+function translateText(text) {
+  return typeof window !== "undefined" && window.helpdeskI18n?.translate
+    ? window.helpdeskI18n.translate(text)
+    : text;
+}
+
+function getLocale() {
+  return typeof window !== "undefined" && window.helpdeskI18n?.locale
+    ? window.helpdeskI18n.locale()
+    : "vi-VN";
+}
+
 async function loadKnowledge() {
   try {
     const catEl = byId("knowledgeCategoryFilter");
@@ -22,7 +34,7 @@ async function loadKnowledge() {
 
     try {
       const allDocs = state.knowledgeStatus === "" ? documents : await api("/knowledge");
-      const pendingCount = allDocs.filter((d) => d.status === "pending_review").length;
+      const pendingCount = allDocs.filter((d) => d.status === "pending_review" || d.has_pending_revision).length;
       const badge = byId("pendingReviewBadge");
       if (badge) {
         badge.textContent = pendingCount;
@@ -33,7 +45,7 @@ async function loadKnowledge() {
       // ignore badge error
     }
 
-    byId("knowledgeCount").textContent = window.helpdeskI18n.translate(`${documents.length} tài liệu`);
+    byId("knowledgeCount").textContent = translateText(`${documents.length} tài liệu`);
     const list = byId("knowledgeList");
     list.replaceChildren();
 
@@ -57,6 +69,10 @@ async function loadKnowledge() {
       const statusTag = node("span", `tag tag-status-${doc.status}`, statusLabels[doc.status] || doc.status);
       titleRow.append(statusTag);
 
+      if (doc.status === "published" && doc.has_pending_revision) {
+        titleRow.append(node("span", "tag tag-status-pending", "Có bản sửa chờ duyệt"));
+      }
+
       const catTag = node("span", "tag", categoryLabels[doc.category] || doc.category);
       titleRow.append(catTag);
 
@@ -74,7 +90,7 @@ async function loadKnowledge() {
         metaRow.append(node("span", "", `Duyệt bởi: ${doc.reviewer}`));
       }
       if (doc.updated_at) {
-        metaRow.append(node("span", "", `Cập nhật: ${new Date(doc.updated_at).toLocaleDateString(window.helpdeskI18n.locale())}`));
+        metaRow.append(node("span", "", `Cập nhật: ${new Date(doc.updated_at).toLocaleDateString(getLocale())}`));
       }
       main.append(titleRow, metaRow);
 
@@ -116,7 +132,7 @@ async function loadKnowledge() {
         actions.append(submitReviewBtn);
       }
 
-      if (doc.status === "pending_review" && state.user.role === "admin") {
+      if ((doc.status === "pending_review" || doc.has_pending_revision) && state.user.role === "admin") {
         const approveBtn = node("button", "button button-primary", "✓ Duyệt & Xuất bản");
         approveBtn.type = "button";
         approveBtn.addEventListener("click", async () => {
@@ -133,7 +149,8 @@ async function loadKnowledge() {
         });
         actions.append(approveBtn);
 
-        const rejectBtn = node("button", "button button-quiet", "✕ Trả về nháp");
+        const rejectLabel = doc.status === "published" && doc.has_pending_revision ? "✕ Từ chối bản sửa" : "✕ Trả về nháp";
+        const rejectBtn = node("button", "button button-quiet", rejectLabel);
         rejectBtn.type = "button";
         rejectBtn.addEventListener("click", async () => {
           try {
@@ -169,7 +186,7 @@ async function loadKnowledge() {
           const remove = node("button", "button button-quiet", "Xóa");
           remove.type = "button";
           remove.addEventListener("click", async () => {
-            if (!window.confirm(window.helpdeskI18n.translate(`Xóa tài liệu ${doc.source || doc.slug} khỏi thư viện?`))) return;
+            if (!window.confirm(translateText(`Xóa tài liệu ${doc.source || doc.slug} khỏi thư viện?`))) return;
             try {
               await api(`/knowledge/${encodeURIComponent(doc.source || doc.slug)}`, { method: "DELETE" });
               await loadKnowledge();
@@ -232,7 +249,7 @@ async function openKnowledgeReader(identifier, trigger) {
     const doc = await api(`/knowledge/${encodeURIComponent(identifier)}`);
     const modal = byId("knowledgeReaderModal");
     byId("knowledgeReaderTitle").textContent = doc.title;
-    byId("knowledgeReaderMeta").textContent = `${categoryLabels[doc.category] || doc.category} · ${statusLabels[doc.status] || doc.status}`;
+    byId("knowledgeReaderMeta").textContent = `${translateText(categoryLabels[doc.category] || doc.category)} · ${translateText(statusLabels[doc.status] || doc.status)}`;
     byId("knowledgeReaderContent").replaceChildren(renderRunbook(doc.content));
     const close = () => { modal.classList.add("hidden"); trigger?.focus(); };
     byId("closeKnowledgeReader").onclick = close;
@@ -273,20 +290,28 @@ async function openKnowledgeEditor(identifier) {
   if (identifier) {
     try {
       const doc = await api(`/knowledge/${encodeURIComponent(identifier)}`);
+      const editable = doc.has_pending_revision && doc.pending_revision ? doc.pending_revision : doc;
       idInput.value = doc.slug || doc.id;
-      byId("editDocTitle").value = doc.title;
-      byId("editDocCategory").value = doc.category;
-      byId("editDocTags").value = doc.tags || "";
+      byId("editDocTitle").value = editable.title || doc.title;
+      byId("editDocCategory").value = editable.category || doc.category;
+      byId("editDocTags").value = editable.tags ?? doc.tags ?? "";
       byId("editDocStatus").value = doc.status;
-      byId("editDocContent").value = doc.content;
-      byId("editDocChangeSummary").value = "";
+      byId("editDocContent").value = editable.content || doc.content;
+      byId("editDocChangeSummary").value = editable.change_summary || "";
       changeSummaryRow.classList.remove("hidden");
 
-      titleEl.textContent = `Chỉnh sửa: ${doc.title}`;
+      titleEl.textContent = translateText(`Chỉnh sửa: ${doc.title}`);
       statusBadge.className = `tag tag-status-${doc.status}`;
-      statusBadge.textContent = statusLabels[doc.status] || doc.status;
+      statusBadge.textContent = translateText(
+        doc.status === "published" && doc.has_pending_revision
+          ? "Có bản sửa chờ duyệt"
+          : (statusLabels[doc.status] || doc.status)
+      );
 
-      approveBtn.classList.toggle("hidden", !(state.user.role === "admin" && doc.status === "pending_review"));
+      approveBtn.classList.toggle(
+        "hidden",
+        !(state.user.role === "admin" && (doc.status === "pending_review" || doc.has_pending_revision))
+      );
       updateLivePreview();
     } catch (err) {
       if (err?.sessionExpired || state.token === "") return;
@@ -305,9 +330,9 @@ async function openKnowledgeEditor(identifier) {
     changeSummaryRow.classList.add("hidden");
     approveBtn.classList.add("hidden");
 
-    titleEl.textContent = "Soạn thảo Runbook mới";
+    titleEl.textContent = translateText("Soạn thảo Runbook mới");
     statusBadge.className = "tag tag-status-draft";
-    statusBadge.textContent = "Bản nháp";
+    statusBadge.textContent = translateText("Bản nháp");
     updateLivePreview();
   }
 
@@ -365,7 +390,7 @@ async function saveKnowledgeDocument(event) {
 
 async function openKnowledgeVersions(identifier, title) {
   const modal = byId("knowledgeVersionsModal");
-  byId("knowledgeVersionsTitle").textContent = `Lịch sử phiên bản: ${title || identifier}`;
+  byId("knowledgeVersionsTitle").textContent = translateText(`Lịch sử phiên bản: ${title || identifier}`);
   const list = byId("knowledgeVersionsList");
   list.replaceChildren(node("span", "muted", "Đang tải lịch sử phiên bản..."));
   modal.classList.remove("hidden");
@@ -389,11 +414,11 @@ async function openKnowledgeVersions(identifier, title) {
         node("span", "tag", categoryLabels[ver.category] || ver.category)
       );
 
-      const summary = node("div", "version-summary", `Thay đổi: ${ver.change_summary || "Không có tóm tắt"}`);
+      const summary = node("div", "version-summary", `Thay đổi: ${ver.change_summary || translateText("Không có tóm tắt")}`);
       const meta = node(
         "div",
         "version-meta",
-        `Tác giả: ${ver.author} · ${new Date(ver.created_at).toLocaleString(window.helpdeskI18n.locale())}`
+        `Tác giả: ${ver.author} · ${new Date(ver.created_at).toLocaleString(getLocale())}`
       );
 
       main.append(header, summary, meta);
@@ -409,7 +434,7 @@ async function openKnowledgeVersions(identifier, title) {
         const restoreBtn = node("button", "button button-soft", "Khôi phục phiên bản này");
         restoreBtn.type = "button";
         restoreBtn.addEventListener("click", async () => {
-          if (!window.confirm(window.helpdeskI18n.translate(`Bạn có chắc muốn khôi phục về phiên bản #${ver.version_number}?`))) return;
+          if (!window.confirm(translateText(`Bạn có chắc muốn khôi phục về phiên bản #${ver.version_number}?`))) return;
           try {
             await api(`/knowledge/${encodeURIComponent(identifier)}/restore/${ver.version_number}`, { method: "POST" });
             alertUser(`Đã khôi phục về phiên bản #${ver.version_number}.`);

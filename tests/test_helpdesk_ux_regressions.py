@@ -656,8 +656,8 @@ def test_r3_printer_connectivity_auto_triage_matrix(
     "question,expected_category,expected_navi",
     [
         ("Kẹt giấy in", "hardware", "Máy in & Photo"),
-        ("Mất mạng wifi", "general", None),
-        ("Tài khoản bị khóa", "general", None),
+        ("Mất mạng wifi", "network", "Mạng (LAN/Wi-Fi Nội bộ/Khách)"),
+        ("Tài khoản bị khóa", "software", "Office (2016/19/21/365)"),
         ("Màn hình bị sọc", "general", None),
     ],
 )

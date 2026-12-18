@@ -31,6 +31,14 @@ router = APIRouter(prefix="/knowledge", tags=["rag"])
 KNOWLEDGE_SOURCE_PATTERN = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}(?:_[1-9][0-9]{0,19})?\.md")
 
 
+def _public_knowledge_payload(doc: dict[str, Any], *, is_staff: bool) -> dict[str, Any]:
+    item = {**doc, "source": doc["slug"]}
+    if not is_staff:
+        item.pop("pending_revision", None)
+        item.pop("has_pending_revision", None)
+    return item
+
+
 @router.get("")
 def knowledge_documents(
     request: Request,
@@ -46,7 +54,7 @@ def knowledge_documents(
         category=category,
         query=search,
     )
-    return [{**doc, "source": doc["slug"]} for doc in docs]
+    return [_public_knowledge_payload(doc, is_staff=is_staff) for doc in docs]
 
 
 @router.get("/{identifier}")
@@ -55,14 +63,15 @@ def get_single_knowledge_document(
     identifier: str,
 ) -> dict[str, Any]:
     user = current_user(request)
+    is_staff = user["role"] in {"agent", "admin"}
     doc = store.get_knowledge_document(identifier)
     if not doc:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu.")
 
-    if user["role"] == "user" and doc["status"] != "published":
+    if not is_staff and doc["status"] != "published":
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu.")
 
-    return {**doc, "source": doc["slug"]}
+    return _public_knowledge_payload(doc, is_staff=is_staff)
 
 
 @router.put("/{identifier}")
@@ -87,7 +96,23 @@ def edit_knowledge_document(
                 status_code=403,
                 detail="Chỉ Quản trị viên (Admin) mới có quyền lưu trữ (archive) tài liệu tri thức.",
             )
-        if doc["status"] == "published" or payload.status == "published":
+        if doc["status"] == "published":
+            # Keep the published article live in KB/RAG while staging the agent's revision for Admin approval.
+            updates = {k: v for k, v in payload.model_dump().items() if v is not None}
+            summary = updates.pop("change_summary", "Đề xuất chỉnh sửa tài liệu")
+            updates.pop("status", None)
+            staged = store.stage_knowledge_pending_revision(
+                doc["id"],
+                updates,
+                actor=user["username"],
+                change_summary=summary,
+            )
+            return {
+                "message": "Đã lưu bản chỉnh sửa chờ Quản trị viên duyệt; bản đang xuất bản vẫn giữ nguyên trong kho tri thức.",
+                **(staged or {}),
+                "source": staged["slug"] if staged else "",
+            }
+        if payload.status == "published":
             payload.status = "pending_review"
 
     updates = {k: v for k, v in payload.model_dump().items() if v is not None}
@@ -120,6 +145,7 @@ def review_knowledge_document_endpoint(
     if not doc:
         raise HTTPException(status_code=404, detail="Không tìm thấy tài liệu.")
 
+    was_published_revision = doc["status"] == "published" and bool(doc.get("has_pending_revision"))
     reviewed = store.review_knowledge_document(
         doc["id"],
         action=payload.action,
@@ -128,11 +154,18 @@ def review_knowledge_document_endpoint(
     )
     load_knowledge_base.cache_clear()
     build_retrieval_index.cache_clear()
-    msg = (
-        "Đã duyệt và xuất bản tài liệu."
-        if payload.action == "approve"
-        else "Đã trả về bản nháp."
-    )
+    if was_published_revision:
+        msg = (
+            "Đã duyệt và áp dụng bản chỉnh sửa lên tài liệu đang xuất bản."
+            if payload.action == "approve"
+            else "Đã từ chối bản chỉnh sửa; bản đang xuất bản vẫn được giữ nguyên."
+        )
+    else:
+        msg = (
+            "Đã duyệt và xuất bản tài liệu."
+            if payload.action == "approve"
+            else "Đã trả về bản nháp."
+        )
     return {
         "message": msg,
         **(reviewed or {}),

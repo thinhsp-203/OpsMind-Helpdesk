@@ -1,6 +1,6 @@
 # Kiểm tra và xử lý sự cố mạng chậm, độ trễ cao và rớt gói tin (Packet Loss)
 
-**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng.
+**Từ khóa:** mạng chậm, mạng lag, độ trễ cao, ping cao, nghẽn mạng, rớt gói ping, packet loss, mạng nội bộ, kết nối chậm, giật lag, độ trễ mạng, tốc độ tải file, tải file chậm, tải chậm, băng thông thấp, 10MB/s, card mạng 100Mbps.
 
 ## Triệu chứng / Dấu hiệu nhận biết
 - Duyệt web rất chậm, tải tài liệu trên mạng nội bộ hoặc Google Drive mất nhiều thời gian, video cuộc họp trên Teams bị giật hình hoặc mất tiếng.

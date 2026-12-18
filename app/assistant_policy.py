@@ -35,7 +35,15 @@ def topic(text):
         return 'security'
     if any(x in text for x in ('ket giay', 'giay bi ket', 'giay in bi ket', 'giay ket', 'paper jam', 'tac giay')):
         return 'paper_jam'
-    if any(x in text for x in ('may photo', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
+    if any(x in text for x in (
+        'vpn', 'split tunnel',
+        'toc do tai', 'tai file', 'tai cham', 'mang cham', 'do tre', 'ping cao',
+        'giat lag', 'packet loss', '10mb/s', 'bang thong',
+        '0x0000011b', 'cai driver', 'driver', 'print spooler', 'spooler',
+        'ky tu la', 'scan to folder', 'smb',
+    )):
+        return 'other_it'
+    if any(x in text for x in ('may photo', 'may pho to', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
         return 'printer'
     if any(x in text for x in ('mang lan', 'rj45', 'mang day', 'day mang', 'cap mang', 'cap lan', 'cable', 'internet', 'ethernet', 'net-')):
         return 'network'
@@ -188,7 +196,12 @@ def diagnose(question, context=None, *, action=None, answers=None, step_results=
         return _result(context, 'HANDOFF_PREVIEW', 'Cần IT kiểm tra tiếp; không tự can thiệp hạ tầng hoặc thiết bị lỗi.')
     steps, sources = approved_steps(incident, facts, role)
     if not steps:
-        return _result(context, 'HANDOFF_PREVIEW', 'Chưa có bước thao tác được phê duyệt phù hợp dữ kiện và quyền của bạn. Đề nghị IT xác minh.')
+        return _result(
+            context,
+            'HANDOFF_PREVIEW',
+            'Chưa có bước thao tác được phê duyệt phù hợp dữ kiện và quyền của bạn. Đề nghị IT xác minh.',
+            kb_fallback_needed=True,
+        )
     context.update(steps=steps, sources=sources)
     answer = '\n'.join(f"{i+1}. {s['instruction']}\nQuan sát: {s['expected']}\nDừng khi: {s['stop']}" for i, s in enumerate(steps))
     return _result(context, 'CHECK_RESULT', answer, guide_state='GUIDE')
@@ -231,7 +244,6 @@ INCIDENT_NAVI_CATEGORY = {
     'paper_jam': 'Máy in & Photo',
     'network': 'Mạng (LAN/Wi-Fi Nội bộ/Khách)',
     'security': 'Tài khoản & bảo mật',
-    'hazard': 'Tài khoản & bảo mật',
 }
 
 INCIDENT_CATEGORY = {
@@ -239,12 +251,31 @@ INCIDENT_CATEGORY = {
     'paper_jam': 'hardware',
     'network': 'network',
     'security': 'security',
-    'hazard': 'security',
+    'hazard': 'hardware',
 }
 
 
 def incident_triage(context):
     topic_name = context.get('topic', 'other_it')
+    if topic_name == 'security':
+        return {
+            'category': 'security',
+            'category_reason': 'Sự cố bảo mật khẩn cấp (mã độc, ransomware, lộ mật khẩu hoặc dấu hiệu tấn công).',
+            'priority': 'urgent',
+            'priority_label': INCIDENT_PRIORITY_LABELS['urgent'],
+            'priority_reason': 'Sự cố bảo mật khẩn cấp (P1); cần cô lập thiết bị và chuyển IT xử lý ngay.',
+            'resolution_scope': 'ESCALATE_IT',
+            'navi_category': INCIDENT_NAVI_CATEGORY['security'],
+        }
+    if topic_name == 'hazard':
+        return {
+            'category': 'hardware',
+            'category_reason': 'Sự cố mất an toàn thiết bị / nguy cơ cháy nổ.',
+            'priority': 'urgent',
+            'priority_label': INCIDENT_PRIORITY_LABELS['urgent'],
+            'priority_reason': 'Sự cố mất an toàn thiết bị khẩn cấp (P1); cần ngắt nguồn và báo IT ngay.',
+            'resolution_scope': 'ESCALATE_IT',
+        }
     facts = context.get('facts', {})
     combined_text = fold(' '.join([
         context.get('initial_question', ''),
@@ -255,8 +286,7 @@ def incident_triage(context):
     conn_val = facts.get('connection', {}).get('value')
 
     if (
-        topic_name in ('security', 'hazard')
-        or any(marker in combined_text for marker in rag_module.URGENT_MARKERS)
+        any(marker in combined_text for marker in rag_module.URGENT_MARKERS)
         or (scope_val == 'multiple' and panel_val == 'error')
     ):
         priority = 'urgent'

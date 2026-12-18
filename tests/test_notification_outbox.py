@@ -7,20 +7,27 @@ from unittest.mock import Mock
 from fastapi.testclient import TestClient
 import pytest
 
-from app import store
+from app import config, store
 from app.main import app
 
 client = TestClient(app)
 
 
-@pytest.fixture(autouse=True)
-def isolated_outbox(tmp_path, monkeypatch):
+@pytest.fixture(autouse=True, params=['sqlite', 'postgres'])
+def isolated_outbox(request, tmp_path, monkeypatch):
+    database_url = os.getenv('DATABASE_URL', '') if request.param == 'postgres' else ''
+    if request.param == 'postgres' and not database_url:
+        pytest.skip('DATABASE_URL is not configured for PostgreSQL outbox tests')
+    monkeypatch.setattr(store, '_database_url', database_url)
     monkeypatch.setattr(store, '_database_path', tmp_path / 'db.sqlite3')
-    monkeypatch.setattr(store, '_database_url', '')
+    monkeypatch.setattr(store, 'DEMO_MODE', True)
+    monkeypatch.setattr(config, 'DEMO_MODE', True)
     for key in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'DISCORD_WEBHOOK_URL'):
         monkeypatch.delenv(key, raising=False)
     store.initialize_store()
     store.reset_store()
+    yield
+    store.close_database_pool()
 
 
 def headers(role='admin'):
@@ -30,7 +37,7 @@ def headers(role='admin'):
 
 
 def ticket():
-    return store.create_ticket('AUD13 synthetic incident', 'Synthetic provider evidence only', 'security', 'urgent', 'user')
+    return store.create_ticket('AUD13 synthetic incident', 'Synthetic provider evidence only', 'security', 'high', 'user')
 
 
 def test_escalation_has_durable_delivery_records():
@@ -197,7 +204,7 @@ def test_pending_and_claimed_work_survive_new_process(monkeypatch):
     first = outbox.claim()
     with store._connect() as connection:
         connection.execute('UPDATE notification_outbox SET lease_until = 0 WHERE id = ?', (first['id'],))
-    environment = {**os.environ, 'DATABASE_URL': '', 'HELPDESK_DB_PATH': str(store._database_path),
+    environment = {**os.environ, 'DATABASE_URL': store._database_url, 'HELPDESK_DB_PATH': str(store._database_path),
                    'DEMO_MODE': 'true', 'SECRET_KEY': 'AUD13-synthetic-secret-more-than-32-characters'}
     code = """
 from app import notifications, notification_outbox as outbox
@@ -274,3 +281,101 @@ def test_missing_channel_stops_pending_work_without_send(monkeypatch):
     outbox.process_notification_outbox()
     assert telegram_row()['status'] == 'not_configured'
     adapter.assert_not_called()
+
+
+def test_deterministic_event_id_deduplicates_outbox_rows():
+    from app import notification_outbox as outbox
+
+    store.create_user('it-dedup', 'StrongPass123!', 'agent', email='it-dedup@example.com')
+    doc = ticket()
+    with store._connect() as connection:
+        first = outbox.enqueue(
+            connection,
+            doc,
+            'assigned',
+            channels=('email',),
+            recipients=['it-dedup'],
+            event_id=f"assigned:{doc['id']}:it-dedup:fixed-ts",
+            extra_payload={'assigned_by': 'admin'},
+        )
+        second = outbox.enqueue(
+            connection,
+            doc,
+            'assigned',
+            channels=('email',),
+            recipients=['it-dedup'],
+            event_id=f"assigned:{doc['id']}:it-dedup:fixed-ts",
+            extra_payload={'assigned_by': 'admin'},
+        )
+    assert first == 1
+    assert second == 0
+
+
+def test_email_config_change_marks_pending_delivery_config_changed(monkeypatch):
+    from app import email_sender, notification_outbox as outbox
+
+    email_sender.clear_outbox()
+    store.create_user('it-cfg', 'StrongPass123!', 'agent', email='it-cfg@example.com')
+    doc = ticket()
+    store.assign_ticket(doc['id'], 'it-cfg', 'admin')
+
+    monkeypatch.setattr(config, 'EMAIL_FROM', 'changed@opsmind.internal')
+    assert outbox.process_notification_outbox() == 1
+    email_rows = [r for r in outbox.list_deliveries() if r['channel'] == 'email']
+    assert len(email_rows) == 1
+    assert email_rows[0]['status'] == 'config_changed'
+    assert email_sender.get_outbox() == []
+
+
+def test_sqlite_legacy_outbox_schema_migrates_preserving_rows(tmp_path, monkeypatch):
+    import sqlite3
+    from app import notification_outbox as outbox
+
+    if store._database_url:
+        pytest.skip('SQLite-only legacy schema rebuild test')
+
+    db_file = tmp_path / 'legacy.sqlite3'
+    monkeypatch.setattr(store, '_database_path', db_file)
+    monkeypatch.setattr(store, '_database_url', '')
+    store.initialize_store()
+    doc = store.create_ticket('Legacy row ticket', 'Legacy description', 'general', 'low', 'user')
+
+    conn = sqlite3.connect(db_file)
+    conn.execute('DROP TABLE notification_outbox')
+    conn.execute("""CREATE TABLE notification_outbox (
+        id TEXT PRIMARY KEY,
+        event_id TEXT NOT NULL,
+        ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+        event_type TEXT NOT NULL CHECK (event_type IN ('created', 'escalated', 'sla_due_soon', 'sla_overdue')),
+        channel TEXT NOT NULL CHECK (channel IN ('telegram', 'discord')),
+        payload TEXT NOT NULL,
+        target_fingerprint TEXT NOT NULL,
+        status TEXT NOT NULL CHECK (status IN
+            ('pending', 'processing', 'accepted', 'failed', 'not_configured', 'config_changed')),
+        attempts INTEGER NOT NULL DEFAULT 0,
+        max_attempts INTEGER NOT NULL DEFAULT 3,
+        next_attempt_at DOUBLE PRECISION NOT NULL,
+        lease_until DOUBLE PRECISION NOT NULL DEFAULT 0,
+        lease_token TEXT NOT NULL DEFAULT '',
+        last_error TEXT NOT NULL DEFAULT '',
+        created_at DOUBLE PRECISION NOT NULL,
+        updated_at DOUBLE PRECISION NOT NULL,
+        accepted_at DOUBLE PRECISION,
+        UNIQUE (event_id, channel)
+    )""")
+    conn.execute(
+        """INSERT INTO notification_outbox
+           (id, event_id, ticket_id, event_type, channel, payload, target_fingerprint,
+            status, next_attempt_at, created_at, updated_at)
+           VALUES ('legacy-1', 'ev-legacy-1', ?, 'created', 'telegram', '{}', '', 'not_configured', 0, 1, 1)""",
+        (doc['id'],),
+    )
+    conn.commit()
+    conn.close()
+
+    store.initialize_store()
+    rows = outbox.list_deliveries()
+    assert len(rows) == 1
+    assert rows[0]['id'] == 'legacy-1'
+    assert rows[0]['recipient'] == ''
+    assert rows[0]['event_type'] == 'created'

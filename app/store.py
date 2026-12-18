@@ -1956,6 +1956,7 @@ def save_chat_exchange(
     sources: list[dict[str, str]],
     incident_context: dict | None = None,
     expected_revision: int | None = None,
+    clear_incident_context: bool = False,
 ) -> str:
     import json
     import uuid
@@ -1987,6 +1988,8 @@ def save_chat_exchange(
                     raise ValueError("Incident revision conflict")
             else:
                 connection.execute("INSERT INTO assistant_incidents (session_id, context) VALUES (?, ?)", (chat_id, serialized))
+        elif clear_incident_context:
+            connection.execute("DELETE FROM assistant_incidents WHERE session_id = ?", (chat_id,))
         connection.executemany(
             "INSERT INTO chat_messages (session_id, role, content, sources, created_at) VALUES (?, ?, ?, ?, ?)",
             [

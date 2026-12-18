@@ -182,6 +182,60 @@ def test_r1_paper_jam_inside_active_network_session_triggers_topic_switch() -> N
     assert switched["triage"]["navi_category"] == "Máy in & Photo"
 
 
+def test_r1_paper_jam_does_not_hijack_subsequent_network_or_oos_turns() -> None:
+    headers = _auth()
+
+    # Turn 1: paper jam hits IN_SCOPE_NO_SOURCE (no active diagnostic questionnaire)
+    turn1 = client.post("/rag/ask", headers=headers, json={"question": "Kẹt giấy in"}).json()
+    session_id = turn1["session_id"]
+    assert turn1["state"] == "IN_SCOPE_NO_SOURCE"
+    assert turn1["incident_topic"] == "paper_jam"
+    assert turn1["triage"]["navi_category"] == "Máy in & Photo"
+    assert turn1["triage"]["priority"] == "medium"
+
+    # Turn 2: unrelated IT query ("mất mạng") in the same session must NOT be trapped in paper_jam
+    turn2 = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "mất mạng", "session_id": session_id},
+    ).json()
+    assert turn2["out_of_scope"] is False
+    assert turn2["has_sources"] is True
+    assert turn2["triage"]["category"] == "network"
+    assert turn2["triage"]["navi_category"] == "Mạng (LAN/Wi-Fi Nội bộ/Khách)"
+    assert "kẹt giấy" not in turn2["answer"].lower()
+    assert turn2.get("incident_topic") != "paper_jam"
+
+    # Turn 3: gibberish / out-of-scope input in the same session must be refused as OOS
+    turn3 = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "gáhfsdghfs", "session_id": session_id},
+    ).json()
+    assert turn3["out_of_scope"] is True
+    assert turn3["sources"] == []
+    assert turn3["triage"]["resolution_scope"] == "OUT_OF_SCOPE"
+    assert "kẹt giấy" not in turn3["answer"].lower()
+
+    # Reloading session must not resurrect stale paper_jam diagnostic context
+    reloaded = client.get(f"/rag/sessions/{session_id}", headers=headers).json()
+    assert reloaded["diagnostic"] is None
+
+    # Active printer CLARIFY session still recognizes "mất mạng" as a topic switch
+    printer_turn = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "Không kết nối máy in được"},
+    ).json()
+    assert printer_turn["state"] == "CLARIFY"
+    switch_prompt = client.post(
+        "/rag/ask",
+        headers=headers,
+        json={"question": "mất mạng", "session_id": printer_turn["session_id"]},
+    ).json()
+    assert switch_prompt["pending_topic"] == "other_it"
+
+
 # --- R2 + R3 + R4: Diagnostic submission, auto-triage & clean ticket title ---
 
 

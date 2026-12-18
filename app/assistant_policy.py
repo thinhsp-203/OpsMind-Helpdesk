@@ -47,7 +47,7 @@ def topic(text):
         return 'printer'
     if any(x in text for x in ('mang lan', 'rj45', 'mang day', 'day mang', 'cap mang', 'cap lan', 'cable', 'internet', 'ethernet', 'net-')):
         return 'network'
-    if any(x in text for x in ('outlook', 'vpn', 'email', 'mfa', 'tai khoan', 'windows', 'wifi', 'wi-fi', 'ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong', 'may tinh cham')):
+    if any(x in text for x in ('outlook', 'vpn', 'email', 'mfa', 'tai khoan', 'windows', 'wifi', 'wi-fi', 'mat mang', 'rot mang', 'khong vao duoc mang', 'ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong', 'may tinh cham')):
         return 'other_it'
     return None
 
@@ -117,6 +117,15 @@ def handoff(context):
 
 def diagnose(question, context=None, *, action=None, answers=None, step_results=None, role='user'):
     context = deepcopy(context) if context else None
+    if (
+        context is not None
+        and context.get('state') == 'IN_SCOPE_NO_SOURCE'
+        and not context.get('pending')
+        and not action
+        and not answers
+        and not step_results
+    ):
+        context = None
     current = topic(question)
     if context and action == 'confirm_switch':
         if not context.get('pending'):

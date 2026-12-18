@@ -43,10 +43,23 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
         if payload.session_id
         else None
     )
-    if context is None and messages:
-        first_question = next((m["content"] for m in messages if m["role"] == "user"), "")
-        seed = diagnose(first_question)
-        context = seed["context"] if seed else None
+    clear_stale_context = False
+    user_messages = [m for m in messages if m["role"] == "user"]
+    if context is None and len(user_messages) == 1:
+        seed = diagnose(user_messages[0]["content"])
+        if seed and seed.get("state") != "IN_SCOPE_NO_SOURCE":
+            context = seed["context"]
+
+    if (
+        context is not None
+        and context.get("state") == "IN_SCOPE_NO_SOURCE"
+        and not context.get("pending")
+        and not payload.action
+        and not payload.fact_answers
+        and not payload.step_results
+    ):
+        context = None
+        clear_stale_context = True
 
     if payload.action or payload.fact_answers or payload.step_results:
         if context is None or (
@@ -194,6 +207,7 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
             result.get("sources", []),
             incident_context=context,
             expected_revision=expected_revision,
+            clear_incident_context=clear_stale_context and context is None,
         )
     except ValueError as exc:
         raise HTTPException(

@@ -94,6 +94,7 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
                 "triage": {
                     "category": {
                         "printer": "hardware",
+                        "paper_jam": "hardware",
                         "network": "network",
                     }.get(policy["incident_topic"], "general"),
                     "priority": "medium",
@@ -143,8 +144,11 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
         result["revision"] = context["revision"]
 
         handoff = policy.get("handoff")
-        if isinstance(handoff, dict) and "description" in handoff:
-            result["handoff_question"] = handoff["description"]
+        if isinstance(handoff, dict):
+            clean_title = handoff.get("title")
+            if clean_title:
+                result["handoff_title"] = clean_title
+                result["handoff_question"] = clean_title
 
         if kb_fallback_needed:
             fallback_query = context.get("initial_question") or question

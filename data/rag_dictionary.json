@@ -234,7 +234,13 @@
     "chia se file": "access",
     "o dia mang": "access",
     "in an": "printer",
-    "ket giay": "printer",
+    "ket giay": "paperjam",
+    "ket giay in": "paperjam",
+    "giay bi ket": "paperjam",
+    "giay in bi ket": "paperjam",
+    "giay ket": "paperjam",
+    "paper jam": "paperjam",
+    "tac giay": "paperjam",
     "het muc": "printer",
     "offline printer": "printer",
     "phan mem ke toan": "erp",
@@ -330,7 +336,9 @@
     "loi xac thuc",
     "chung thu het han",
     "man hinh xanh",
-    "khoa tai khoan"
+    "khoa tai khoan",
+    "khong ket noi",
+    "khong in duoc"
   ],
   "out_of_scope_patterns": [
     "bai tho",

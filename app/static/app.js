@@ -1667,11 +1667,12 @@ async function askKnowledge(event, options = {}) {
       }
     }
     renderDiagnosticControls(result, data);
-    addTicketHandoff(result, data.handoff_question || question, data.grounded, data.triage, {
+    addTicketHandoff(result, data.handoff?.title || data.handoff_title || question, data.grounded, data.triage, {
       turnSequence,
       policyState: data.state,
       pendingTopic: data.pending_topic,
       handoff: data.handoff,
+      facts: data.facts,
       ticketId: options.ticketId,
       matches: data.matches,
     });
@@ -1714,15 +1715,35 @@ async function askKnowledge(event, options = {}) {
 }
 
 function renderDiagnosticControls(container, data) {
+  const translateText = (value) => (
+    typeof window !== "undefined" && window.helpdeskI18n?.translate
+      ? window.helpdeskI18n.translate(value)
+      : value
+  );
   const turnSequence = state.diagnosticTurn;
   const session = state.chatSessionId;
   const isCurrent = () => turnSequence === state.diagnosticTurn && session === state.chatSessionId;
   const stepFields = {};
-  const sendAction = (label, action) => {
+  const stepResultLabels = {
+    not_attempted: "Chưa thực hiện",
+    attempted_success: "Đã thử, đúng dấu hiệu mong đợi",
+    attempted_failure: "Đã thử, chưa đạt",
+  };
+  const sendAction = (label, action, target = container) => {
     const button = node("button", "button button-soft", label);
     button.type = "button";
-    button.addEventListener("click", () => { if (isCurrent()) askKnowledge(null, { question: label, action, stepResults: Object.fromEntries(Object.entries(stepFields).map(([key, field]) => [key, field.value])) }); });
-    container.append(button);
+    button.addEventListener("click", () => {
+      if (!isCurrent()) return;
+      const stepEntries = Object.entries(stepFields);
+      const stepResults = Object.fromEntries(stepEntries.map(([key, field]) => [key, field.value]));
+      const stepLines = stepEntries.map(([id, field]) => {
+        const answerLabel = stepResultLabels[field.value] || field.value;
+        return `- ${translateText(`Kết quả bước ${id}`)}: ${translateText(answerLabel)}`;
+      });
+      const submittedText = stepLines.length ? `${translateText(label)}\n${stepLines.join("\n")}` : label;
+      askKnowledge(null, { question: submittedText, action, stepResults });
+    });
+    target.append(button);
   };
   if (data.pending_topic) {
     sendAction("Xác nhận bắt đầu sự cố mới", "confirm_switch");
@@ -1732,12 +1753,24 @@ function renderDiagnosticControls(container, data) {
   if (data.questions?.length) {
     const form = node("form", "diagnostic-questions");
     const fields = {};
-    const labels = { unknown: "Không biết / Không kiểm tra được", single: "Chỉ máy tôi", multiple: "Nhiều máy / nhiều người",
-      disconnected: "Mất liên kết", connected: "Đã kết nối", works: "Truy cập được", fails: "Không truy cập được",
-      usb: "USB", network: "Qua mạng", error: "Có lỗi trên bảng điều khiển", no_error: "Không có lỗi" };
+    const labels = {
+      unknown: "Không biết / Không kiểm tra được",
+      single: "Chỉ máy tôi",
+      multiple: "Nhiều máy / nhiều người",
+      disconnected: "Mất liên kết",
+      connected: "Đã kết nối",
+      works: "Truy cập được",
+      fails: "Không truy cập được",
+      usb: "USB",
+      network: "Qua mạng",
+      error: "Có lỗi trên bảng điều khiển",
+      no_error: "Không có lỗi",
+    };
     data.questions.forEach((question) => {
-      const label = node("label", "", question.text);
-      const field = node("select", "");
+      const fieldWrap = node("label", "diagnostic-question-field");
+      fieldWrap.append(node("span", "diagnostic-question-label", question.text));
+      const field = node("select", "diagnostic-select");
+      field.dataset.questionKey = question.key;
       field.required = true;
       const empty = node("option", "", "Chọn kết quả quan sát");
       empty.value = "";
@@ -1748,10 +1781,10 @@ function renderDiagnosticControls(container, data) {
         field.append(option);
       });
       fields[question.key] = field;
-      label.append(field);
-      form.append(label);
+      fieldWrap.append(field);
+      form.append(fieldWrap);
     });
-    const submit = node("button", "button", "Gửi dữ kiện kiểm tra");
+    const submit = node("button", "button button-primary diagnostic-submit", "Gửi dữ kiện kiểm tra");
     submit.type = "submit";
     form.append(submit);
     form.addEventListener("submit", (event) => {
@@ -1759,24 +1792,37 @@ function renderDiagnosticControls(container, data) {
       if (!isCurrent()) return;
       const factAnswers = Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.value]));
       if (Object.values(factAnswers).some((value) => !value)) return;
-      askKnowledge(null, { question: "Dữ kiện kiểm tra", factAnswers });
+      const summaryLines = data.questions.map((question) => {
+        const value = fields[question.key].value;
+        const answerLabel = labels[value] || value;
+        return `- ${translateText(question.text)}: ${translateText(answerLabel)}`;
+      });
+      const submittedText = `${translateText("Dữ kiện kiểm tra:")}\n${summaryLines.join("\n")}`;
+      askKnowledge(null, { question: submittedText, factAnswers });
     });
     container.append(form);
   }
   if (data.state === "CHECK_RESULT") {
+    const controls = node("div", "diagnostic-step-controls");
     (data.steps || []).forEach((step) => {
-      const label = node("label", "", `Kết quả bước ${step.id}`);
-      const field = node("select", "");
-      [["not_attempted", "Chưa thực hiện"], ["attempted_success", "Đã thử, đúng dấu hiệu mong đợi"],
-        ["attempted_failure", "Đã thử, chưa đạt"]].forEach(([value, text]) => {
-        const option = node("option", "", text); option.value = value; field.append(option);
+      const label = node("label", "diagnostic-question-field");
+      label.append(node("span", "diagnostic-question-label", `Kết quả bước ${step.id}`));
+      const field = node("select", "diagnostic-select");
+      Object.entries(stepResultLabels).forEach(([value, text]) => {
+        const option = node("option", "", text);
+        option.value = value;
+        field.append(option);
       });
       field.value = (data.attempted_steps || []).find((saved) => saved.id === step.id)?.result || "not_attempted";
       stepFields[step.id] = field;
-      label.append(field); container.append(label);
+      label.append(field);
+      controls.append(label);
     });
-    sendAction("Xác nhận chức năng hiện đã hoạt động", "confirm_resolved");
-    sendAction("Vẫn lỗi / Không thực hiện được", "still_failing");
+    const actions = node("div", "diagnostic-step-actions");
+    sendAction("Xác nhận chức năng hiện đã hoạt động", "confirm_resolved", actions);
+    sendAction("Vẫn lỗi / Không thực hiện được", "still_failing", actions);
+    controls.append(actions);
+    container.append(controls);
   }
   (data.policy_sources || []).forEach((source) => container.append(node("p", "muted",
     `Nguồn: ${source.source} · phiên bản nguồn ${source.source_version} · runbook ${source.version} · mục ${source.section}`)));
@@ -1824,14 +1870,20 @@ async function createAssistantTicket(actionContainer, submitButton, question, cl
   options.requestKey ||= crypto.randomUUID();
   if (!submitButton.dataset.confirmed) {
     const preview = node("div", "assistant-ticket-preview");
+    const titleField = node("label", "diagnostic-question-field");
+    titleField.append(node("span", "diagnostic-question-label", "Tiêu đề ticket"));
     const titleInput = node("input", "");
     titleInput.setAttribute("aria-label", "Tiêu đề bàn giao IT");
     titleInput.maxLength = 160;
     titleInput.value = options.handoff?.title || cleanTitle;
+    titleField.append(titleInput);
+    const descriptionField = node("label", "diagnostic-question-field");
+    descriptionField.append(node("span", "diagnostic-question-label", "Mô tả & dữ kiện bàn giao"));
     const description = node("textarea", "");
     description.setAttribute("aria-label", "Thông tin bàn giao IT");
     description.value = options.description || options.handoff?.description || buildHandoffDescription(question, options.matches);
-    const confirm = node("button", "button", "Xác nhận gửi ticket");
+    descriptionField.append(description);
+    const confirm = node("button", "button button-primary", "Xác nhận gửi ticket");
     confirm.type = "button";
     confirm.addEventListener("click", () => {
       if (titleInput.value.trim().length < 5 || description.value.trim().length < 10) {
@@ -1843,9 +1895,9 @@ async function createAssistantTicket(actionContainer, submitButton, question, cl
         { ...options, description: description.value }, priorityLabel);
     });
     preview.append(node("strong", "", "Xem lại thông tin trước khi gửi"),
-      node("p", "muted", "Danh mục và ưu tiên đề xuất: " + (categoryLabels[triage.category] || triage.category) + " · " + priorityLabel),
+      node("p", "muted", "Danh mục và ưu tiên đề xuất: " + (triage.navi_category || categoryLabels[triage.category] || triage.category) + " · " + priorityLabel),
       node("p", "muted", "Không gửi mật khẩu, OTP hoặc dữ liệu riêng tư. Kiểm tra và che thông tin nhạy cảm trước khi xác nhận."),
-      titleInput, description, confirm);
+      titleField, descriptionField, confirm);
     actionContainer.replaceChildren(preview);
     return;
   }
@@ -1912,8 +1964,14 @@ function addTicketHandoff(container, question, grounded, triage, options = {}) {
   const isEscalate = triage.resolution_scope === "ESCALATE_IT";
   const naviCategory = triage.navi_category || categoryLabels[triage.category] || triage.category;
   const priorityLabel = triage.priority_label || priorityLabels[triage.priority] || triage.priority;
-  const title = question.replace(/\s+/g, " ").trim().slice(0, 160);
-  const cleanTitle = title.length >= 5 ? title : `Hỗ trợ: ${title}`;
+  const rawTitleSource = String(options.handoff?.title || question || "");
+  const firstNonEmptyLine = rawTitleSource
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean) || "";
+  const normalizedTitle = firstNonEmptyLine.replace(/\s+/g, " ").trim();
+  const prefixedTitle = normalizedTitle.length >= 5 ? normalizedTitle : `Hỗ trợ: ${normalizedTitle}`;
+  const cleanTitle = prefixedTitle.slice(0, 160);
 
   // Thẻ phân loại tự động (Auto-Triage Card - Navi IT Helpdesk)
   const triageCard = node("div", `triage-card triage-navi-card ${isEscalate ? "triage-card-escalate" : "triage-card-selfservice"}`);
@@ -2019,17 +2077,60 @@ function addTicketHandoff(container, question, grounded, triage, options = {}) {
 
     // Tóm tắt thông tin phân loại tự động điền sẵn
     const summary = node("div", "triage-prefilled-summary");
-    const line1 = node("div");
+    const line1 = node("div", "triage-preview-title");
     line1.append(node("strong", "", "Tiêu đề: "), document.createTextNode(cleanTitle));
-    const line2 = node("div");
+    const line2 = node("div", "triage-preview-meta");
     line2.append(
       node("strong", "", "Danh mục: "),
-      document.createTextNode(naviCategory),
+      document.createTextNode(window.helpdeskI18n.translate(naviCategory)),
       document.createTextNode(" · "),
       node("strong", "", "Mức ưu tiên: "),
-      document.createTextNode(priorityLabel)
+      document.createTextNode(window.helpdeskI18n.translate(priorityLabel))
     );
     summary.append(line1, line2);
+
+    const factKeyLabels = {
+      connection: "Kết nối",
+      scope: "Phạm vi",
+      panel: "Bảng điều khiển",
+      link: "Liên kết",
+      internal: "Nội bộ",
+    };
+    const factValueLabels = {
+      unknown: "Không biết / Không kiểm tra được",
+      single: "Chỉ máy tôi",
+      multiple: "Nhiều máy / nhiều người",
+      disconnected: "Mất liên kết",
+      connected: "Đã kết nối",
+      works: "Truy cập được",
+      fails: "Không truy cập được",
+      usb: "USB",
+      network: "Qua mạng",
+      error: "Có lỗi trên bảng điều khiển",
+      no_error: "Không có lỗi",
+    };
+    const factEntries = Object.entries(options.facts || {}).filter(([, fact]) => {
+      const value = typeof fact === "object" && fact !== null ? fact.value : fact;
+      return value !== undefined && value !== null && value !== "";
+    });
+    const unknowns = Array.isArray(options.handoff?.unknowns) ? options.handoff.unknowns.filter(Boolean) : [];
+    if (factEntries.length || unknowns.length) {
+      const diagMeta = node("div", "triage-diagnostic-meta");
+      if (factEntries.length) {
+        diagMeta.append(node("strong", "triage-meta-label", "Dữ kiện đã chọn:"));
+        factEntries.forEach(([key, fact]) => {
+          const value = typeof fact === "object" && fact !== null ? fact.value : fact;
+          const keyLabel = factKeyLabels[key] || key;
+          const valueLabel = factValueLabels[value] || String(value);
+          diagMeta.append(node("span", "triage-meta-item", `${keyLabel}: ${valueLabel}`));
+        });
+      }
+      if (unknowns.length) {
+        const unknownLabels = unknowns.map((key) => factKeyLabels[key] || key).join(", ");
+        diagMeta.append(node("span", "triage-meta-item triage-meta-unknown", `Chưa xác minh: ${unknownLabels}`));
+      }
+      summary.append(diagMeta);
+    }
 
     const btnGroup = node("div", "triage-action-buttons");
     // Nút nổi bật: [Gửi thẳng yêu cầu cho IT ngay] (1-click handoff tạo ticket)
@@ -2237,9 +2338,9 @@ async function loadRagSessions() {
           if (conversation.diagnostic) {
             const diagnostic = conversation.diagnostic;
             renderDiagnosticControls(result, diagnostic);
-            addTicketHandoff(result, diagnostic.handoff.description, false, diagnostic.triage,
+            addTicketHandoff(result, diagnostic.handoff?.title || "", false, diagnostic.triage,
               { policyState: diagnostic.state, pendingTopic: diagnostic.pending_topic,
-                handoff: diagnostic.handoff, matches: [], turnSequence: state.diagnosticTurn });
+                handoff: diagnostic.handoff, facts: diagnostic.facts, matches: [], turnSequence: state.diagnosticTurn });
           }
           byId("assistantPanel").scrollIntoView({ behavior: "smooth", block: "start" });
         } catch (error) {

@@ -48,11 +48,24 @@ def test_bug1_normal_it_questions_are_not_rejected_as_oos(question):
 
 
 def test_bug1_photocopier_paper_jam_retrieves_printer_runbook():
+    # Paper jam stays in-scope (never OOS via "o to" substring) and avoids false offline runbook matches (R1).
     res = client.post('/rag/ask', headers=_auth(), json={'question': 'Máy pho to bị kẹt giấy'})
     assert res.status_code == 200
     body = res.json()
-    assert body['has_sources'] is True
-    source_slugs = [s['source'] for s in body['sources']]
+    assert body['out_of_scope'] is False
+    assert body['state'] == 'IN_SCOPE_NO_SOURCE'
+    assert body['incident_topic'] == 'paper_jam'
+    assert body['has_sources'] is False
+    assert body['triage']['category'] == 'hardware'
+    assert body['triage']['navi_category'] == 'Máy in & Photo'
+
+    # Non-jam photocopier query still retrieves a printer_* runbook cleanly.
+    driver_res = client.post('/rag/ask', headers=_auth(), json={'question': 'Cài driver máy pho to'})
+    assert driver_res.status_code == 200
+    driver_body = driver_res.json()
+    assert driver_body['out_of_scope'] is False
+    assert driver_body['has_sources'] is True
+    source_slugs = [s['source'] for s in driver_body['sources']]
     assert any(slug.startswith('printer_') for slug in source_slugs)
     assert source_slugs[0].startswith('printer_')
 

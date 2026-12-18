@@ -74,3 +74,37 @@ def test_triage_backward_compatibility() -> None:
     assert "navi_category" in triage
     assert "priority_label" in triage
     assert "resolution_scope" in triage
+
+
+def test_triage_paper_jam_does_not_match_offline_runbook() -> None:
+    """Paper-jam queries must not match printer_offline_status.md and must triage as printer/IT escalation."""
+    for query in ("Kẹt giấy in", "Giấy in bị kẹt", "Máy in bị kẹt giấy"):
+        result = generate_answer(query)
+        assert result["grounded"] is False
+        assert result["sources"] == []
+        assert "printer_offline_status.md" not in str(result)
+        triage = result["triage"]
+        assert triage["category"] == "hardware"
+        assert triage["navi_category"] == "Máy in & Photo"
+        assert triage["resolution_scope"] == "ESCALATE_IT"
+
+
+def test_triage_printer_connectivity_incident_priority_and_category() -> None:
+    """Printer connectivity incident with diagnostic facts classifies as Máy in & Photo and P2 · Cao."""
+    from app.assistant_policy import diagnose, incident_triage
+
+    first = diagnose("Không kết nối máy in được")
+    assert first is not None and first["state"] == "CLARIFY"
+    handoff_turn = diagnose(
+        "Dữ kiện kiểm tra",
+        context=first["context"],
+        answers={"connection": "network", "scope": "single", "panel": "unknown"},
+    )
+    assert handoff_turn is not None and handoff_turn["state"] == "HANDOFF_PREVIEW"
+    triage = incident_triage(handoff_turn["context"])
+    assert triage["category"] == "hardware"
+    assert triage["navi_category"] == "Máy in & Photo"
+    assert triage["priority"] == "high"
+    assert triage["priority_label"] == "P2 · Cao"
+    assert triage["resolution_scope"] == "ESCALATE_IT"
+

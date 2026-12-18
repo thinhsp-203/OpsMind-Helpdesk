@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import unicodedata
 
+from app import rag as rag_module
+
 CATALOGUE = Path(__file__).resolve().parents[1] / 'data' / 'assistant_runbooks.json'
 QUESTIONS = {
     'network': {
@@ -31,6 +33,8 @@ def topic(text):
         return 'hazard'
     if any(x in text for x in ('ma doc', 'ransomware', 'virus', 'lo mat khau', 'tan cong')):
         return 'security'
+    if any(x in text for x in ('ket giay', 'giay bi ket', 'giay in bi ket', 'giay ket', 'paper jam', 'tac giay')):
+        return 'paper_jam'
     if any(x in text for x in ('may photo', 'may in', 'may photocopy', 'photocopier', 'printer', 'print-')):
         return 'printer'
     if any(x in text for x in ('mang lan', 'rj45', 'mang day', 'day mang', 'cap mang', 'cap lan', 'cable', 'internet', 'ethernet', 'net-')):
@@ -70,6 +74,15 @@ def approved_steps(incident, facts, role):
     return [], []
 
 
+def _clean_handoff_title(initial_question):
+    lines = re.split(r'\r?\n', str(initial_question or ''))
+    first_line = next((line.strip() for line in lines if line.strip()), '')
+    collapsed = re.sub(r'\s+', ' ', first_line).strip()
+    if len(collapsed) < 5:
+        collapsed = f'Hỗ trợ: {collapsed}'
+    return collapsed[:160]
+
+
 def handoff(context):
     facts = context['facts']
     lines = [context['initial_question'], 'Tác động/độ khẩn cấp: chưa xác minh.']
@@ -91,7 +104,7 @@ def handoff(context):
             marker = '[Rút gọn; xem đầy đủ trong hội thoại.]\n'
             notes = marker[:budget] if budget <= len(marker) else marker + notes[-(budget - len(marker)):]
         lines.append(heading + notes)
-    return {'title': context['initial_question'].replace('\n', ' ')[:160], 'description': '\n'.join(lines)[:5000], 'unknowns': unknowns}
+    return {'title': _clean_handoff_title(context['initial_question']), 'description': '\n'.join(lines)[:5000], 'unknowns': unknowns}
 
 
 def diagnose(question, context=None, *, action=None, answers=None, step_results=None, role='user'):
@@ -103,6 +116,12 @@ def diagnose(question, context=None, *, action=None, answers=None, step_results=
         question = context['pending']['question']
         current = context['pending']['topic']
         context = None
+    elif context and (
+        answers
+        or step_results
+        or action in ('confirm_resolved', 'still_failing', 'continue_incident')
+    ):
+        current = None
     if not context and (not current or (current == "other_it" and action != "confirm_switch")):
         return None
     if context is None:
@@ -150,6 +169,12 @@ def diagnose(question, context=None, *, action=None, answers=None, step_results=
                        'Sự cố đã được xác nhận hoạt động trở lại. Hãy mở phiên mới nếu cần xử lý sự cố khác.')
     if incident == 'other_it':
         return _result(context, 'IN_SCOPE_NO_SOURCE', 'Sự cố CNTT này chưa có quy trình chẩn đoán trong phạm vi hiện tại. Có thể đề nghị IT hỗ trợ.')
+    if incident == 'paper_jam':
+        return _result(
+            context,
+            'IN_SCOPE_NO_SOURCE',
+            'Mình chưa tìm thấy hướng dẫn xử lý kẹt giấy phù hợp với dòng máy in trong Knowledge Base. Không tự ý kéo mạnh giấy rách hoặc chạm vào bộ phận sấy nóng bên trong máy; bạn có thể tạo ticket để IT kiểm tra trực tiếp.',
+        )
     if re.fullmatch(r'(toi )?(khong biet|khong kiem tra duoc)( loai ket noi)?[.! ]*', fold(question)):
         return _result(context, 'HANDOFF_PREVIEW', 'Bạn chưa thể cung cấp dữ kiện cần thiết. Có thể gửi IT với phần chưa biết được đánh dấu rõ.')
     if context['state'] == 'CHECK_RESULT' and not answers:
@@ -194,11 +219,72 @@ def snapshot(context):
     return result
 
 
+INCIDENT_PRIORITY_LABELS = {
+    'urgent': 'P1 · Khẩn cấp',
+    'high': 'P2 · Cao',
+    'medium': 'P3 · Thông thường',
+    'low': 'P4 · Thấp',
+}
+
+INCIDENT_NAVI_CATEGORY = {
+    'printer': 'Máy in & Photo',
+    'paper_jam': 'Máy in & Photo',
+    'network': 'Mạng (LAN/Wi-Fi Nội bộ/Khách)',
+    'security': 'Tài khoản & bảo mật',
+    'hazard': 'Tài khoản & bảo mật',
+}
+
+INCIDENT_CATEGORY = {
+    'printer': 'hardware',
+    'paper_jam': 'hardware',
+    'network': 'network',
+    'security': 'security',
+    'hazard': 'security',
+}
+
+
 def incident_triage(context):
-    return {
-        'category': {'printer': 'hardware', 'network': 'network'}.get(context['topic'], 'general'),
+    topic_name = context.get('topic', 'other_it')
+    facts = context.get('facts', {})
+    combined_text = fold(' '.join([
+        context.get('initial_question', ''),
+        *(n.get('text', '') for n in context.get('notes', [])),
+    ]))
+    scope_val = facts.get('scope', {}).get('value')
+    panel_val = facts.get('panel', {}).get('value')
+    conn_val = facts.get('connection', {}).get('value')
+
+    if (
+        topic_name in ('security', 'hazard')
+        or any(marker in combined_text for marker in rag_module.URGENT_MARKERS)
+        or (scope_val == 'multiple' and panel_val == 'error')
+    ):
+        priority = 'urgent'
+        priority_reason = 'Có dấu hiệu khẩn cấp, rủi ro an toàn/bảo mật hoặc ảnh hưởng nhiều người; cần IT ưu tiên xử lý ngay.'
+    elif (
+        scope_val == 'multiple'
+        or panel_val == 'error'
+        or any(marker in combined_text for marker in rag_module.HIGH_PRIORITY_MARKERS)
+        or (
+            topic_name == 'printer'
+            and conn_val == 'network'
+            and any(k in combined_text for k in ('khong ket noi', 'khong in duoc', 'mat ket noi', 'offline'))
+        )
+    ):
+        priority = 'high'
+        priority_reason = 'Sự cố gián đoạn kết nối/in ấn hoặc ảnh hưởng thiết bị dùng chung; cần IT xác nhận ưu tiên cao.'
+    else:
+        priority = 'medium'
+        priority_reason = 'Mức tạm thời; cần xác nhận tác động và độ khẩn cấp.'
+
+    triage = {
+        'category': INCIDENT_CATEGORY.get(topic_name, 'general'),
         'category_reason': 'Danh mục tạm thời theo phạm vi sự cố; cần IT xác minh.',
-        'priority': 'medium',
-        'priority_reason': 'Mức tạm thời; cần xác nhận tác động và độ khẩn cấp.',
+        'priority': priority,
+        'priority_label': INCIDENT_PRIORITY_LABELS[priority],
+        'priority_reason': priority_reason,
         'resolution_scope': 'ESCALATE_IT' if context['state'] in ('HANDOFF_PREVIEW', 'IN_SCOPE_NO_SOURCE') else context['state'],
     }
+    if topic_name in INCIDENT_NAVI_CATEGORY:
+        triage['navi_category'] = INCIDENT_NAVI_CATEGORY[topic_name]
+    return triage

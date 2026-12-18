@@ -73,6 +73,13 @@ DEFAULT_SYNONYMS = {
 }
 DEFAULT_COMPOUNDS = {
     ("may", "in"): "printer",
+    ("ket", "giay"): "paperjam",
+    ("ket", "giay", "in"): "paperjam",
+    ("giay", "bi", "ket"): "paperjam",
+    ("giay", "in", "bi", "ket"): "paperjam",
+    ("giay", "ket"): "paperjam",
+    ("paper", "jam"): "paperjam",
+    ("tac", "giay"): "paperjam",
     ("chung", "thu", "so"): "certificate",
     ("chung", "thu"): "certificate",
     ("chu", "ky", "so"): "certificate",
@@ -154,6 +161,8 @@ DEFAULT_HIGH_PRIORITY_MARKERS = (
     "mat ket noi",
     "loi xac thuc",
     "chung thu het han",
+    "khong ket noi",
+    "khong in duoc",
 )
 DEFAULT_OUT_OF_SCOPE_PATTERNS = (
     "thoi tiet",
@@ -272,6 +281,7 @@ def load_rag_dictionary(dict_file: Path | None = None) -> tuple[
 ) = load_rag_dictionary()
 
 MIN_RELEVANCE = 0.12
+SYMPTOM_SPECIFIC_TOKENS = {"paperjam"}
 
 
 def reload_rag_dictionary(dict_file: Path | None = None) -> None:
@@ -294,7 +304,7 @@ IT_DOMAIN_WORDS: set[str] = {
     "erp", "misa", "sap", "fast", "bravo", "chrome", "edge", "firefox",
     "vpn", "forticlient", "openvpn", "wifi", "wireless", "internet", "ip", "dhcp", "dns",
     "proxy", "pac", "ping", "router", "switch", "gateway", "server", "pc", "laptop",
-    "printer", "scanner", "scan", "usb", "ram", "cpu", "ssd", "bios", "driver",
+    "printer", "paperjam", "scanner", "scan", "usb", "ram", "cpu", "ssd", "bios", "driver",
     "mfa", "otp", "authenticator", "bitlocker", "smb", "rdp", "login", "password", "auth",
     "account", "apps", "app", "approval", "certificate", "signature", "quota", "share",
     "bsod", "spooler", "helpdesk", "ticket",
@@ -311,7 +321,7 @@ IT_DOMAIN_PHRASES: tuple[str, ...] = (
     "tai khoan", "mat khau", "dang nhap", "khoa tai khoan", "mo khoa tai khoan", "doi mat khau", "quen mat khau", "reset mat khau",
     "chung thu", "chu ky", "ky so", "quyen truy cap", "truy cap", "thu muc", "chia se file",
     "login approval", "approval request",
-    "man hinh xanh", "treo may", "do may", "ket lenh", "lenh in", "ket giay", "het muc", "in an",
+    "man hinh xanh", "treo may", "do may", "ket lenh", "lenh in", "ket giay", "ket giay in", "giay in", "giay bi ket", "giay ket", "paper jam", "tac giay", "het muc", "in an",
     "khong nhan usb", "khong in duoc", "khong gui duoc mail", "khong nhan duoc mail",
     "khong vao duoc mang", "khong vao duoc vpn", "khong ket noi duoc vpn",
 )
@@ -507,6 +517,8 @@ def _cached_retrieval_index(
 ) -> list[dict[str, Any]]:
     passages: list[dict[str, Any]] = []
     for title, source, category, tags, content in snapshot:
+        header_block = re.split(r"(?m)^##\s+", content, maxsplit=1)[0]
+        doc_header_tokens = frozenset(_tokens(f"{title} {tags} {header_block}"))
         for chunk in chunk_markdown(content):
             words = _tokens(f"{title} {chunk}")
             passages.append(
@@ -517,6 +529,7 @@ def _cached_retrieval_index(
                     "tags": tags,
                     "content": chunk,
                     "tokens": words,
+                    "doc_header_tokens": doc_header_tokens,
                 }
             )
     return passages
@@ -558,9 +571,14 @@ def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]
         document_frequency.update(set(passage["tokens"]))
     average_length = sum(len(passage["tokens"]) for passage in passages) / len(passages) or 1
     total = len(passages)
+    required_symptoms = query_terms & SYMPTOM_SPECIFIC_TOKENS
     ranked: list[dict[str, Any]] = []
 
     for passage in passages:
+        if required_symptoms and not (
+            required_symptoms <= passage.get("doc_header_tokens", frozenset())
+        ):
+            continue
         frequencies = Counter(passage["tokens"])
         title_terms = set(_tokens(passage["title"]))
         length = len(passage["tokens"])
@@ -662,6 +680,7 @@ def suggest_ticket_triage(
     matches: list[dict[str, Any]],
 ) -> dict[str, Any]:
     normalized = _fold_text(question)
+    query_tokens = set(_tokens(question))
     source = matches[0]["source"] if matches else ""
     category = "general"
     if matches and matches[0].get("category"):
@@ -699,7 +718,24 @@ def suggest_ticket_triage(
             navi_category = "Office (2016/19/21/365)"
         elif any(w in normalized for w in ["teams", "mfa", "authenticator", "otp", "xac thuc", "tai khoan", "khoa tai khoan", "ky so", "token", "chung thu"]):
             navi_category = "Teams"
-        elif any(w in normalized for w in ["may in", "printer", "photo", "photocopy", "scan", "spooler", "ket lenh"]):
+        elif "paperjam" in query_tokens or any(
+            w in normalized
+            for w in [
+                "may in",
+                "printer",
+                "photo",
+                "photocopy",
+                "scan",
+                "spooler",
+                "ket lenh",
+                "ket giay",
+                "giay bi ket",
+                "giay in bi ket",
+                "giay ket",
+                "paper jam",
+                "tac giay",
+            ]
+        ):
             navi_category = "Máy in & Photo"
         elif any(w in normalized for w in ["wifi", "wi-fi", "mang day", "lan", "ethernet", "mat mang", "dns", "dhcp", "ip", "ping", "cham mang", "rdp", "remote desktop"]):
             navi_category = "Mạng (LAN/Wi-Fi Nội bộ/Khách)"
@@ -707,6 +743,9 @@ def suggest_ticket_triage(
             navi_category = "VPN & NAS"
         else:
             navi_category = "Khác"
+
+    if not matches and navi_category == "Máy in & Photo":
+        category = "hardware"
 
     priority_label = PRIORITY_VI_LABELS.get(priority, "Trung bình")
 
@@ -845,11 +884,19 @@ def generate_answer(question: str) -> dict[str, Any]:
     matches = retrieve_relevant_context(question)
     triage = suggest_ticket_triage(question, matches)
     if not matches:
-        return {
-            "answer": (
+        if "paperjam" in set(_tokens(question)):
+            missing_answer = (
+                "Mình chưa tìm thấy hướng dẫn xử lý kẹt giấy phù hợp với dòng máy in trong Knowledge Base. "
+                "Không tự ý kéo mạnh giấy rách hoặc chạm vào bộ phận sấy nóng bên trong máy; "
+                "bạn có thể tạo ticket để IT kiểm tra trực tiếp."
+            )
+        else:
+            missing_answer = (
                 "Mình chưa tìm thấy hướng dẫn đủ liên quan trong Knowledge Base. "
                 "Bạn có thể tạo ticket để IT kiểm tra trực tiếp."
-            ),
+            )
+        return {
+            "answer": missing_answer,
             "sources": [],
             "matches": [],
             "grounded": False,

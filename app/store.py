@@ -1956,6 +1956,7 @@ def save_chat_exchange(
     sources: list[dict[str, str]],
     incident_context: dict | None = None,
     expected_revision: int | None = None,
+    clear_incident_context: bool = False,
 ) -> str:
     import json
     import uuid
@@ -1987,6 +1988,8 @@ def save_chat_exchange(
                     raise ValueError("Incident revision conflict")
             else:
                 connection.execute("INSERT INTO assistant_incidents (session_id, context) VALUES (?, ?)", (chat_id, serialized))
+        elif clear_incident_context:
+            connection.execute("DELETE FROM assistant_incidents WHERE session_id = ?", (chat_id,))
         connection.executemany(
             "INSERT INTO chat_messages (session_id, role, content, sources, created_at) VALUES (?, ?, ?, ?, ?)",
             [
@@ -2417,15 +2420,38 @@ def update_knowledge_document(
         elif new_status in ("draft", "pending_review") and doc["status"] == "published":
             approved_at = None
 
+        existing_pending = _parse_pending_revision(doc["pending_revision"])
+        if new_status == "archived":
+            next_pending_json = None
+        elif new_status == "published":
+            content_explicitly_changed = (
+                updates.get("content") is not None and new_content != doc["content"]
+            )
+            if content_explicitly_changed:
+                next_pending_json = None
+            elif existing_pending is not None:
+                synced = dict(existing_pending)
+                if synced.get("title") == doc["title"]:
+                    synced["title"] = new_title
+                if synced.get("category") == doc["category"]:
+                    synced["category"] = new_category
+                if synced.get("tags") == doc["tags"]:
+                    synced["tags"] = new_tags
+                next_pending_json = json.dumps(synced, ensure_ascii=False)
+            else:
+                next_pending_json = None
+        else:
+            next_pending_json = doc["pending_revision"]
+
         connection.execute(
             """
             UPDATE knowledge_documents
             SET title = ?, category = ?, tags = ?, content = ?, status = ?,
                 reviewer = ?, approved_at = ?, updated_at = ?,
-                pending_revision = CASE WHEN ? = 'published' THEN NULL ELSE pending_revision END
+                pending_revision = ?
             WHERE id = ?
             """,
-            (new_title, new_category, new_tags, new_content, new_status, reviewer, approved_at, now, new_status, doc["id"]),
+            (new_title, new_category, new_tags, new_content, new_status, reviewer, approved_at, now, next_pending_json, doc["id"]),
         )
 
         if content_changed:
@@ -2493,6 +2519,10 @@ def review_knowledge_document(
             return None
         now = _now()
         pending = _parse_pending_revision(doc["pending_revision"])
+        if doc["status"] == "published" and pending is None:
+            raise ValueError("Tài liệu đang xuất bản không có bản chỉnh sửa chờ duyệt.")
+        if doc["status"] == "archived":
+            raise ValueError("Không thể duyệt tài liệu đã lưu trữ (archived).")
         if doc["status"] == "published" and pending is not None:
             if action == "approve":
                 new_title = str(pending.get("title") or doc["title"]).strip()

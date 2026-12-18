@@ -157,12 +157,24 @@ def _clear_failed_login(key: str) -> None:
     _failed_logins.pop(key, None)
 
 
-def _check_forgot_password_rate_limit(key: str) -> None:
+def _check_forgot_password_rate_limit(key: str, limit: int = FORGOT_PASSWORD_LIMIT) -> None:
     _forgot_password_attempts.check(
         key,
-        FORGOT_PASSWORD_LIMIT,
+        limit,
         "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.",
     )
+
+
+def _consume_forgot_password_rate_limit(key: str, limit: int = FORGOT_PASSWORD_LIMIT) -> int:
+    return _forgot_password_attempts.consume(
+        key,
+        limit,
+        "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau 15 phút.",
+    )
+
+
+def _release_forgot_password_rate_limit(key: str, slot_id: int) -> None:
+    _forgot_password_attempts.release(key, slot_id)
 
 
 def _record_forgot_password_attempt(key: str) -> None:

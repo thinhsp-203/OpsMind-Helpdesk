@@ -263,8 +263,10 @@ def test_postgres_kb_changes_reach_independent_warm_reader(change: str, knowledg
             store.update_knowledge_document(doc["id"], {"content": revised}, "admin")
         elif change == "archive":
             store.update_knowledge_document(doc["id"], {"status": "archived"}, "admin")
-        elif change in {"reject", "publish"}:
-            store.review_knowledge_document(doc["id"], "approve" if change == "publish" else "reject", "admin")
+        elif change == "reject":
+            store.update_knowledge_document(doc["id"], {"status": "draft"}, "admin")
+        elif change == "publish":
+            store.review_knowledge_document(doc["id"], "approve", "admin")
         elif change == "restore":
             store.restore_knowledge_version(doc["id"], 1, "admin")
         else:

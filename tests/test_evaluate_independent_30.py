@@ -22,7 +22,7 @@ def test_audit_dataset_frozen_independent_30() -> None:
     assert audit["lf_bytes"] == 24994
     assert audit["lf_sha256"] == EXPECTED_LF_SHA256
     assert audit["distinct_runbooks_covered"] == 18
-    assert audit["total_kb_runbooks"] == 30
+    assert audit["total_kb_runbooks"] == 31
 
     eval01_warnings = [w for w in audit["warnings"] if w.get("case_id") == "EVAL-01"]
     assert eval01_warnings == []
@@ -40,7 +40,7 @@ def test_summarize_results_frozen_and_draft_limitations() -> None:
     assert "policy_intercepted" in summary["retrieval_metrics"]
     assert summary["retrieval_metrics"]["policy_intercepted"] == 0
     assert "1.0.0-frozen" in limitations_text
-    assert "18/30 KB runbooks" in limitations_text
+    assert "18/31 KB runbooks" in limitations_text
     assert "1.0.0-draft" not in limitations_text
     assert "17/30" not in limitations_text
 

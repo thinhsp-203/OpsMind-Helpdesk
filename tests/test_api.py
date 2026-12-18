@@ -795,13 +795,18 @@ def test_knowledge_changes_reach_an_independent_warm_reader(change: str, knowled
     with knowledge_reader_process() as ask:
         warm = ask(question)
         assert warm["grounded"] is (change != "publish")
-        if change in {"edit", "archive"}:
-            payload = {"content": revised} if change == "edit" else {"status": "archived"}
+        if change in {"edit", "archive", "reject"}:
+            if change == "edit":
+                payload = {"content": revised}
+            elif change == "archive":
+                payload = {"status": "archived"}
+            else:
+                payload = {"status": "draft"}
             updated = client.put(f"/knowledge/{slug}", headers=admin_headers, json=payload)
-        elif change in {"reject", "publish"}:
+        elif change == "publish":
             updated = client.post(
                 f"/knowledge/{slug}/review", headers=admin_headers,
-                json={"action": "approve" if change == "publish" else "reject"},
+                json={"action": "approve"},
             )
         elif change == "restore":
             updated = client.post(f"/knowledge/{slug}/restore/1", headers=admin_headers)

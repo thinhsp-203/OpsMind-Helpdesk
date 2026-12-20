@@ -1,5 +1,7 @@
 # Kế hoạch kiểm thử và thực nghiệm
 
+> **Lưu ý phân tách tài liệu (19/12/2026):** Tài liệu này tập trung vào **Kế hoạch & Kết quả Kiểm thử phần mềm / đánh giá RAG (TC2.5)**. Phần **Báo cáo Thực nghiệm Người dùng (TC2.7)** đã được tách thành tài liệu độc lập tại [`BAO_CAO_THUC_NGHIEM_NGUOI_DUNG.md`](BAO_CAO_THUC_NGHIEM_NGUOI_DUNG.md).
+
 ## 1. Trạng thái minh chứng (Cập nhật 05/12/2026)
 
 | Minh chứng | Trạng thái |
@@ -122,3 +124,9 @@ Log đối chiếu nền `04/12/2026`: [`docs/verification/2026-12-04/pytest-cov
 - **Nợ kỹ thuật mới đóng (`05/12/2026`):** `TD-03` (E2E trình duyệt thật cục bộ 14/14 bước — [`verification/2026-12-05/`](verification/2026-12-05/README.md)) và `TD-04` (`account_audit_logs` + `GET /admin/account-audit-logs` + UX `401`).
 - **Defect Critical / Blocker còn tồn:** **`0`**.
 - **Hạng mục mở theo dõi:** **Issue #17** (đã sửa N+1 cục bộ `05/12/2026`; chờ phê duyệt push `main`, Render deploy và đo lại trên Render Live), **`TD-02`** (SUS người dùng thật), **`TD-05`** (khóa & chấm bộ 30 ca độc lập + review chuyên gia 27/30 runbooks), **`TD-06`** (lịch làm việc/ngày lễ SLA), **`TD-09`** (tải 50 RPS mạng thật), **`TD-11` / `AUD-09`** (quét malware tệp đính kèm & persistent disk Render trả phí).
+
+### 6.4. Cập nhật hồi quy cục bộ trước bảo vệ (19/12/2026)
+
+- **Kiểm thử Python toàn phần (`python -X utf8 -m pytest -q`):** **`520 passed, 102 skipped, 0 failed`** (`102` ca bỏ qua do máy cục bộ chưa cấu hình `DATABASE_URL` PostgreSQL; các ca PostgreSQL chạy trong GitHub Actions CI).
+- **Kiểm thử giao diện JavaScript (`node`):** `tests/test_i18n.js`, `tests/test_queue.js` (bao gồm banner SLA và nút lọc) và `tests/test_frontend_boot.js` đều đạt.
+- **Kiểm tra tĩnh (`python -m ruff check app tests`):** `0` lỗi trong toàn bộ mã nguồn ứng dụng và kiểm thử.

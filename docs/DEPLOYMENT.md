@@ -368,3 +368,17 @@ giữ bảng/history, không drop để che mất pending jobs hoặc delivery u
 | `04/12/2026` | `63b90dd` | `[skip render]` (chỉ tài liệu/script) | CI Run #116 **success** |
 
 - **Quản lý bí mật & Rollback:** Secret lưu trên Render Environment Variables (`0` secret thật trong repo); mỗi deploy gắn commit SHA cho phép Rollback trực tiếp trên Render Dashboard. Health check qua `GET/HEAD /health` (`SELECT 1` DB) và cảnh báo nghiệp vụ qua Telegram Outbox (chưa tích hợp Prometheus/Sentry bên ngoài).
+
+### 4. Minh chứng Pipeline CI/CD trực tiếp, trạng thái LLM & các mốc kiểm chứng sau 04/12/2026
+
+- **Tệp định nghĩa pipeline tự động:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
+- **Lịch sử chạy GitHub Actions công khai:** `https://github.com/thinhsp-203/OpsMind-Helpdesk/actions`
+- **Trạng thái bước tổng hợp LLM (làm rõ phạm vi RAG):** Hệ thống hỗ trợ đầy đủ cả tầng truy xuất (`BM25` + chuẩn hóa tiếng Việt + `data/rag_dictionary.json` + kiểm soát `assistant_policy.py`) và tầng tổng hợp bằng LLM tương thích OpenAI khi cấu hình biến môi trường. Khi không cấu hình API key LLM hoặc dịch vụ ngoài gián đoạn, hệ thống chủ động **fallback an toàn** về chế độ trả trích đoạn/runbook có nguồn (tránh bịa bước thao tác kỹ thuật).
+
+| Ngày | Commit | Môi trường / Deploy ID | Nội dung kiểm chứng |
+|---|---|---|---|
+| `07/12/2026` | `e9a7a85` | Render (`dep-dcb2sq49v7es738ecaq0`) | Benchmark `158` request đọc ticket có xác thực (`p50` danh sách 10 ticket giảm `58,9%` xuống `2.493,53 ms`) & khóa bộ eval `1.0.0-frozen` |
+| `15/12/2026` | `022d407` / `0144452` | Render (`dep-dcgj94rtqb8s73au2t20`) | Đo `36` ca trên Render (`docs/verification/2026-12-15/week10-render-36cases-live/`) |
+| `16/12/2026` | `640566a` | Render live (`opsmind-helpdesk-a7ke.onrender.com`) | Đợt đo follow-up sau đồng bộ kho tri thức: `Hit@3 = 28/30 (93,33%)`, từ chối ngoài phạm vi `6/6 (100%)` (`docs/verification/2026-12-16/week10-render-followup/`) |
+| `16/12/2026` | `f432f46` | `main` | Hoàn thiện cảnh báo SLA định kỳ, vá phân quyền Admin (`401/403`) cho `/admin/notifications/sla-scan` và sửa lint `ruff F401` |
+| `19/12/2026` | `main` (kiểm chứng trước bảo vệ) | Local Windows (`pytest` + `node`) | Toàn bộ test suite đạt **`520 passed, 102 skipped (PostgreSQL), 0 failed`**; `test_i18n.js`, `test_queue.js`, `test_frontend_boot.js` đạt; `ruff check app tests` sạch |

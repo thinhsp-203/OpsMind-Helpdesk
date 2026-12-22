@@ -87,7 +87,9 @@ def evaluate_dataset(dataset_path: Path) -> dict[str, float | list[str]]:
                 reciprocal_ranks.append(0.0)
                 misses.append(f"{row['id']} (expected {expected}, got {matched_sources})")
 
-            combined_context = [m.get("content", "") for m in matches]
+            # Score the retrieved chunk (matched_excerpt), not the expanded display
+            # document, so lexical coverage stays comparable with historical runs.
+            combined_context = [m.get("matched_excerpt") or m.get("content", "") for m in matches]
             req_ev = row.get("required_evidence", "")
             cov_score, cov_items, miss_items = score_evidence_rubric(req_ev, combined_context)
             evidence_scores.append(cov_score)

@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi.testclient import TestClient
 import pytest
 
-from app import config, notification_outbox as outbox, store
+from app import config, notification_outbox as outbox, rag, store
 from app.main import app
 from app.rag import is_out_of_scope, matches_oos_pattern
 
@@ -360,3 +360,83 @@ def test_bug4_forgot_password_shared_ip_does_not_block_other_users_and_blocks_sp
         for i in range(40)
     ]
     assert 429 in spray_statuses
+
+
+def test_rag_returns_full_actionable_steps_not_only_opening_symptom_chunk():
+    headers = _auth('user', 'user')
+    # 1. Direct KB_GROUNDED flow via /rag/ask (exact case where Chunk 0 had no steps)
+    resp = client.post(
+        '/rag/ask',
+        headers=headers,
+        json={'question': 'Mất mạng, biểu tượng quả cầu gạch chéo trên taskbar'},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body['has_sources'] is True, body
+    top_match = body['matches'][0]
+    assert top_match['source'] == 'ethernet_cable_disconnect.md'
+    assert 'Các bước tự khắc phục nhanh' in top_match['content']
+    assert 'ncpa.cpl' in top_match['content']
+    assert 'Khi nào cần chuyển thẳng cho IT' in top_match['content']
+    assert 'Phê duyệt chuyên môn' not in top_match['content']
+    assert top_match.get('matched_excerpt')
+
+    # 2. Diagnostic CLARIFY -> KB fallback flow for LAN cable unplugged
+    turn1 = client.post(
+        '/rag/ask',
+        headers=headers,
+        json={'question': 'Máy tính mất kết nối mạng dây LAN, báo Cable Unplugged ở cổng RJ45'},
+    )
+    assert turn1.status_code == 200, turn1.text
+    t1 = turn1.json()
+    assert t1.get('state') == 'CLARIFY'
+    turn2 = client.post(
+        '/rag/ask',
+        headers=headers,
+        json={
+            'question': 'Dữ kiện kiểm tra',
+            'session_id': t1['session_id'],
+            'expected_revision': t1['revision'],
+            'fact_answers': {
+                'link': 'disconnected',
+                'scope': 'single',
+                'internal': 'fails',
+            },
+        },
+    )
+    assert turn2.status_code == 200, turn2.text
+    t2 = turn2.json()
+    assert t2['has_sources'] is True, t2
+    assert t2['matches'][0]['source'] == 'ethernet_cable_disconnect.md'
+    assert 'Các bước tự khắc phục nhanh' in t2['matches'][0]['content']
+    assert 'ncpa.cpl' in t2['matches'][0]['content']
+
+    # 3. Direct retrieval for other runbooks whose opening chunk had no steps.
+    for query, expected_source, expected_step_token in [
+        ('Tài khoản Active Directory bị khóa đăng nhập sai nhiều lần', 'ad_account_lockout.md', 'Các bước'),
+        ('VPN FortiClient báo lỗi không kết nối được', 'vpn_forticlient.md', 'Các bước'),
+        ('File OST của Outlook bị lỗi corruption không mở được', 'outlook_ost_corruption.md', 'Các bước'),
+    ]:
+        matches = rag.retrieve_relevant_context(query, top_k=3)
+        assert matches and matches[0]['source'] == expected_source, (query, matches)
+        assert expected_step_token in matches[0]['content'], (expected_source, matches[0]['content'])
+        assert 'Phê duyệt chuyên môn' not in matches[0]['content']
+
+
+def test_rag_extract_guidance_bounds_large_custom_documents():
+    long_doc = (
+        "# Hướng dẫn dài\n\n"
+        + ("Đoạn mô tả nền rất dài. " * 260)
+        + "\n\n## Các bước xử lý\n1. Khởi động lại dịch vụ Print Spooler.\n"
+    )
+    excerpt = "## Các bước xử lý\n1. Khởi động lại dịch vụ Print Spooler."
+    result = rag._extract_guidance_content(long_doc, excerpt, max_chars=1200)
+    assert len(result) <= 1220
+    assert "Print Spooler" in result
+
+
+def test_frontend_primary_rag_source_card_opens_by_default():
+    from pathlib import Path
+
+    app_js = (Path(__file__).resolve().parent.parent / 'app' / 'static' / 'app.js').read_text(encoding='utf-8')
+    assert 'if (index === 0) card.open = true;' in app_js

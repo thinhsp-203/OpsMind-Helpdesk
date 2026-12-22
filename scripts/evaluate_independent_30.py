@@ -246,7 +246,8 @@ def evaluate_local(payload: dict[str, Any]) -> list[dict[str, Any]]:
             hit3 = False
             rr = 0.0
 
-        combined_context = "\n".join(m.get("content", "") for m in matches)
+        # Retrieved chunk only; expanded display content would inflate keyword hits.
+        combined_context = "\n".join(m.get("matched_excerpt") or m.get("content", "") for m in matches)
         kw_hits = [kw for kw in keywords if _keyword_in_text(kw, combined_context)]
         kw_misses = [kw for kw in keywords if kw not in kw_hits]
         kw_cov = round(len(kw_hits) / len(keywords), 4) if keywords else 0.0
@@ -714,7 +715,7 @@ def evaluate_remote(
             combined_text = "\n".join(
                 [str(data.get("answer", ""))]
                 + [str(s.get("snippet", "") or s.get("content", "")) for s in sources if isinstance(s, dict)]
-                + [str(m.get("content", "")) for m in matches if isinstance(m, dict)]
+                + [str(m.get("matched_excerpt") or m.get("content", "")) for m in matches if isinstance(m, dict)]
             )
             kw_hits = [kw for kw in keywords if _keyword_in_text(kw, combined_text)]
             kw_misses = [kw for kw in keywords if kw not in kw_hits]

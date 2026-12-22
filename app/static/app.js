@@ -1651,6 +1651,7 @@ async function askKnowledge(event, options = {}) {
     if (data.sources.length) {
       const sourceCard = (match, source, index) => {
         const card = node("details", "rag-source");
+        if (index === 0) card.open = true;
         const heading = node("summary", "", `${index + 1}. ${source.title} · ${source.source}`);
         card.append(heading, renderRunbook(match.content));
         return card;

@@ -631,6 +631,39 @@ def chunk_markdown(text: str, chunk_size: int = 650) -> list[str]:
     return chunks or ([normalized] if normalized else [])
 
 
+MAX_GUIDANCE_CHARS = 6000
+_APPROVAL_SECTION_RE = re.compile(r"(?m)^##\s+Phê duyệt chuyên môn\b")
+
+
+def _extract_guidance_content(
+    full_content: str,
+    fallback_chunk: str,
+    max_chars: int = MAX_GUIDANCE_CHARS,
+) -> str:
+    """Return the actionable runbook body for a matched source.
+
+    Retrieval scores small Markdown chunks for BM25 precision, then expands the
+    winning source back to its full troubleshooting guidance (excluding internal
+    approval metadata) so users always see self-service steps rather than only
+    the opening keywords/symptoms chunk.
+    """
+    normalized = re.sub(r"\n{3,}", "\n\n", full_content).strip()
+    guidance = _APPROVAL_SECTION_RE.split(normalized, maxsplit=1)[0].strip()
+    if not guidance:
+        guidance = normalized
+    if len(guidance) <= max_chars:
+        return guidance
+    excerpt = fallback_chunk.strip()
+    if excerpt and excerpt in guidance[:max_chars]:
+        return guidance[:max_chars].rstrip() + "\n..."
+    if excerpt:
+        budget = max(max_chars - len(excerpt) - 16, 0)
+        if budget > 200:
+            return f"{excerpt}\n\n...\n\n{guidance[:budget].rstrip()}..."
+        return excerpt[:max_chars]
+    return guidance[:max_chars].rstrip() + "\n..."
+
+
 @lru_cache(maxsize=1)
 def _cached_retrieval_index(
     snapshot: tuple[tuple[str, str, str, str, str], ...],
@@ -648,6 +681,7 @@ def _cached_retrieval_index(
                     "category": category,
                     "tags": tags,
                     "content": chunk,
+                    "document_content": _extract_guidance_content(content, chunk),
                     "tokens": words,
                     "doc_header_tokens": doc_header_tokens,
                 }
@@ -730,7 +764,8 @@ def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]
                 "source": passage["source"],
                 "category": passage.get("category", "general"),
                 "tags": passage.get("tags", ""),
-                "content": passage["content"],
+                "content": passage.get("document_content") or passage["content"],
+                "matched_excerpt": passage["content"],
                 "score": score,
             }
         )

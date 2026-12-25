@@ -8,7 +8,7 @@
 - Lỗi xuất hiện sau khi người dùng vừa đổi mật khẩu tài khoản máy tính hoặc sau khi Windows cập nhật bản vá bảo mật.
 
 ## Các bước tự khắc phục nhanh (Self-service)
-1. **Kiểm tra thông tin tài khoản đăng nhập máy photocopy:** Khi đổi mật khẩu đăng nhập Windows của tài khoản cá nhân, mật khẩu lưu trên máy photocopy để truy cập thư mục scan cũng phải được cập nhật lại tương ứng. Nhờ đồng nghiệp kiểm tra hoặc nhập lại mật khẩu mới trên danh bạ (Address Book) của máy photocopy.
+1. **Kiểm tra thông tin tài khoản đăng nhập máy photocopy (Nguyên tắc an toàn thông tin):** Khi vừa đổi mật khẩu đăng nhập Windows, thông tin xác thực lưu trên danh bạ (Address Book) của máy photocopy sẽ không còn khớp. **Tuyệt đối không chia sẻ mật khẩu cá nhân cho đồng nghiệp**; chỉ tự cập nhật nếu công ty cho phép người dùng tự thao tác trực tiếp, hoặc tạo ticket để IT cấu hình lại bằng tài khoản scan chuyên dụng (Service Account) trên máy photocopy.
 2. **Kiểm tra quyền chia sẻ của thư mục Scan trên máy tính:**
    - Nhấp chuột phải vào thư mục `Scan` trên máy tính -> chọn *Properties*.
    - Chuyển sang thẻ *Sharing* -> kiểm tra thư mục đã được *Shared* hay chưa. Bấm *Advanced Sharing -> Permissions*, đảm bảo tài khoản người dùng có đầy đủ quyền *Read* và *Change*.

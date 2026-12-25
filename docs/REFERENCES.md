@@ -64,16 +64,6 @@
 
 ---
 
-## E. Phiếu theo dõi Kiểm tra Trùng lặp Luận văn (TC4)
+## E. Ghi chú về Kiểm tra Trùng lặp Luận văn (TC4)
 
-- **Ngưỡng Rubric CNPM v2 (TC4):** Mức 5 `≤ 20%` | Mức 4 `≤ 25%` | Mức 3 `≤ 30%` *(không tính trích dẫn hợp lệ & danh mục TLTK)*.
-- **Trạng thái hiện tại:** **CHỜ CHẠY CÔNG CỤ CHÍNH THỨC CỦA TRƯỜNG (Turnitin / iThenticate / DoIT) TRÊN BẢN THẢO LUẬN VĂN HOÀN CHỈNH.** *(Tuyệt đối không điền tỉ lệ % giả theo quy tắc V4.)*
-
-| Trường thông tin | Giá trị xác thực (Chờ điền từ báo cáo chính thức) |
-|---|---|
-| Tên bản thảo luận văn kiểm tra | `[Trống — chờ nộp bản thảo hoàn chỉnh]` |
-| Công cụ & Mã bài nộp (Submission ID) | `[Trống]` |
-| Ngày giờ kiểm tra | `[YYYY-MM-DD HH:MM +07:00]` |
-| Tỉ lệ trùng lặp (Similarity Index) | `[Trống %]` *(mục tiêu ≤ 20%)* |
-| Đường dẫn tệp PDF báo cáo gốc & SHA-256 | `[docs/verification/plagiarism/<ten_file>.pdf]` / `[Trống]` |
-| Xác nhận của GVHD | `[Trống]` |
+- **Cập nhật theo xác nhận của GVHD TS. Huỳnh Xuân Phụng (`21/12/2026`):** Phần báo cáo kiểm tra trùng lặp **không cần viết trong báo cáo**, và hạng mục nộp trên cổng `projects-fit.hcmute.edu.vn` (`25/12/2026`) **chỉ cần nộp Danh mục Tài liệu Tham khảo có đánh dấu tài liệu ngoại ngữ** (14 tài liệu ở Mục A–D ở trên, gồm **12 tài liệu `[Ngoại ngữ]`**).

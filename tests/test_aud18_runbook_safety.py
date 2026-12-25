@@ -63,6 +63,11 @@ def test_runbook_security_guardrails_and_role_separation() -> None:
     assert "webmail" in ost_text.lower()
     assert "user@company.com.ost.old" in ost_text
 
+    # 5. scanner_smb_folder: must never tell users to share passwords with coworkers
+    scanner_text = (KNOWLEDGE_DIR / "scanner_smb_folder.md").read_text(encoding="utf-8")
+    assert "nhờ đồng nghiệp" not in scanner_text.lower()
+    assert "không chia sẻ mật khẩu cá nhân" in scanner_text.lower()
+
 
 def test_builtin_knowledge_is_not_overwritten_on_startup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """AUD-18: Packaged safety updates require explicit versioned review, not startup overwrite."""

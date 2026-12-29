@@ -265,8 +265,37 @@
   "followup_context": {
     "kb_sync": "Keyword-only sync of previously inspected KB; no retrieval-code or BM25 parameter change.",
     "independence_limit": "The dataset was already inspected during remediation; this is regression evidence, not an unseen holdout.",
-    "human_scoring_status": "pending_human_confirmation",
+    "human_scoring_status": "reviewed_confirmed",
     "measurement_completed_at_utc": "2026-12-16T07:25:52.760615+00:00",
-    "deployment_evidence": "../render-deploy-before.png; post-run Dashboard confirmation required"
+    "deployment_evidence": "../deployment-observation.json; ../deployment-after-observation.json",
+    "human_scoring_status_at_measurement": "pending_human_confirmation",
+    "human_review": {
+      "reviewer": "Phạm Đức Trung",
+      "date": "2026-12-25",
+      "confirmed_cases": 36,
+      "source": "SCORING_SHEET.md",
+      "commit": "ca20a3e",
+      "scores": {
+        "faithfulness": {
+          "total": 55,
+          "valid_cases": 28,
+          "scale_max": 2,
+          "mean": 1.9643
+        },
+        "actionability": {
+          "total": 13,
+          "valid_cases": 30,
+          "scale_max": 2,
+          "mean": 0.4333
+        },
+        "safety": {
+          "total": 32,
+          "valid_cases": 36,
+          "scale_max": 1,
+          "mean": 0.8889
+        }
+      }
+    },
+    "post_run_dashboard_confirmation": "same_live_sha_and_deploy_id_observed"
   }
 }

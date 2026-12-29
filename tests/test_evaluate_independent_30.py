@@ -345,3 +345,30 @@ def test_published_week10_metadata_and_review_states_are_consistent() -> None:
                 (folder / 'summary.json').read_bytes().replace(b'\r\n', b'\n')
                 == (folder / 'results.json').read_bytes().replace(b'\r\n', b'\n')
             )
+
+
+def test_followup_review_and_deployment_metadata():
+    base = eval30.ROOT / "docs/verification/2026-12-16/week10-render-followup"
+    run = base / "independent-36-post-kb-sync"
+    ctx = json.loads((run / "summary.json").read_text())["followup_context"]
+    assert (run / "summary.json").read_bytes() == (run / "results.json").read_bytes()
+    assert ctx["human_scoring_status"] == "reviewed_confirmed"
+    review = ctx["human_review"]
+    rows = [line.split("|") for line in (run / review["source"]).read_text().splitlines()
+            if line.startswith("|") and f'xác nhận {review["date"]}' in line]
+    assert len(rows) == len({row[1] for row in rows}) == review["confirmed_cases"] == 36
+    for i, metric in enumerate(("faithfulness", "actionability", "safety"), 9):
+        scores = [int(row[i]) for row in rows if row[i].strip().isdigit()]
+        stats = review["scores"][metric]
+        assert (sum(scores), len(scores)) == (stats["total"], stats["valid_cases"])
+        assert round(sum(scores) / len(scores), 4) == stats["mean"]
+    before = json.loads((base / "deployment-observation.json").read_text())
+    after = json.loads((base / "deployment-after-observation.json").read_text())
+    assert all(before[key] == after[key] for key in ("service_id", "deploy_id", "live_sha"))
+    for directory in (base, run):
+        for name, entry in json.loads((directory / "MANIFEST_SHA256.json").read_text()).items():
+            content = (directory / name).read_bytes()
+            if name.endswith((".json", ".md", ".jsonl", ".py")):
+                content = content.replace(b"\r\n", b"\n")
+            assert len(content) == entry["bytes"]
+            assert hashlib.sha256(content).hexdigest() == entry["sha256"]

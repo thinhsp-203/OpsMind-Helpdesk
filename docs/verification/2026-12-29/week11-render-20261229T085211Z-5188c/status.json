@@ -1,0 +1,12 @@
+{
+  "started_at": "2026-12-29T08:52:11.301518+00:00",
+  "ended_at": "2026-12-29T08:55:05.048821+00:00",
+  "status": "completed",
+  "cases": 36,
+  "same_deployment": true,
+  "live_sha": "8bde87ba9950b18e3daa0aba2bd0ea5cf365315f",
+  "deploy_id": "dep-dcpn7mp5efls738hca60",
+  "http_200": 36,
+  "p50_ms": 4792.03,
+  "p95_ms": 5100.66
+}

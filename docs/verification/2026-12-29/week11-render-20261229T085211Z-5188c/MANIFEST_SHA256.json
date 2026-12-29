@@ -1,0 +1,46 @@
+{
+  "AI_ASSISTED_REVIEW.md": {
+    "sha256": "58933179f9d59a6d3ced08fe1bf8d8291ff55bda70c8a93c2307df5354676d27",
+    "bytes": 8615
+  },
+  "COMPARISON.md": {
+    "sha256": "8284a710400ea5c7b4380c21e103e1f9e3f1be628292ca25dace9acb0d43445c",
+    "bytes": 5841
+  },
+  "EVAL-24-source.md": {
+    "sha256": "9b005107add5507c9ac33386585b6c038ab2d81437310a3d85bd9ad52f7e264e",
+    "bytes": 2004
+  },
+  "README.md": {
+    "sha256": "4ba8cf43c078975eddbdfb48d8d8437016e09e2f3bba6148cbe95f8774761710",
+    "bytes": 3734
+  },
+  "SCORING_SHEET.md": {
+    "sha256": "0306454e4575dc6f77df0c806c066791a60867bc2f8727c27432826c83ff063d",
+    "bytes": 9933
+  },
+  "dataset_audit.json": {
+    "sha256": "375faefbab815c112785272039c7b8255988874283b69abfdc73fca1a548accc",
+    "bytes": 16636
+  },
+  "deployment-after.json": {
+    "sha256": "a3286c3ccd552b14d59e645a2bf3c806eee19cadd271001bc0c1d9fe38f24350",
+    "bytes": 399
+  },
+  "deployment-before.json": {
+    "sha256": "df670cd47d516e79b9589d283c1f40510c4fae5b8ff53c1283a746170b8ecf48",
+    "bytes": 400
+  },
+  "raw_responses.jsonl": {
+    "sha256": "d6b2c895441c602070085d7446da06cfa80914e350d9ee4845b2a8dbfa0cd931",
+    "bytes": 727303
+  },
+  "status.json": {
+    "sha256": "911490539d1c8d63b5293dafde8e369c32704d38e035ca2c019dcb9412c2a0aa",
+    "bytes": 333
+  },
+  "summary.json": {
+    "sha256": "aaa0fd5f32096e5ffc0c2101444627a70ffe830d8d6f6267537d741a967eb2f4",
+    "bytes": 6821
+  }
+}

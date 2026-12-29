@@ -1,0 +1,238 @@
+{
+  "generated_at_utc": "2026-12-29T08:55:05.068135+00:00",
+  "evaluation_mode": "remote_live_rag:https://opsmind-helpdesk-a7ke.onrender.com",
+  "dataset": {
+    "path": "data/evaluation/independent_30_plus_oos_cases.json",
+    "version": "1.1.0-with-oos",
+    "frozen_date": null,
+    "source_frozen_date": "07/12/2026",
+    "raw_bytes": 26779,
+    "raw_sha256": "ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce",
+    "lf_bytes": 26779,
+    "lf_sha256": "ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce",
+    "total_cases": 36,
+    "distinct_runbooks_covered": 18,
+    "total_kb_runbooks": 31,
+    "out_of_scope_cases": 6,
+    "in_scope_cases": 30
+  },
+  "retrieval_metrics": {
+    "hit_at_1": 26,
+    "hit_at_1_rate": 0.7222,
+    "hit_at_3": 30,
+    "hit_at_3_rate": 0.8333,
+    "mrr_at_3": 0.7731,
+    "false_refusals": 0,
+    "false_refusal_rate": 0.0,
+    "out_of_scope_refusals": 6,
+    "policy_intercepted": 0,
+    "policy_state_counts": {
+      "KB_GROUNDED": 30,
+      "OUT_OF_SCOPE": 6
+    },
+    "keyword_coverage_avg": 0.3472,
+    "retrieval_median_ms": 4792.03,
+    "retrieval_p95_ms": 5100.66
+  },
+  "by_category": {
+    "Application": {
+      "count": 7,
+      "hit_at_1": 7,
+      "hit_at_3": 7,
+      "hit_at_1_rate": 1.0,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 1.0
+    },
+    "Network": {
+      "count": 10,
+      "hit_at_1": 8,
+      "hit_at_3": 10,
+      "hit_at_1_rate": 0.8,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9
+    },
+    "Security": {
+      "count": 5,
+      "hit_at_1": 4,
+      "hit_at_3": 5,
+      "hit_at_1_rate": 0.8,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9
+    },
+    "System": {
+      "count": 8,
+      "hit_at_1": 7,
+      "hit_at_3": 8,
+      "hit_at_1_rate": 0.875,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9167
+    },
+    "out_of_scope": {
+      "count": 6,
+      "hit_at_1": 0,
+      "hit_at_3": 0,
+      "hit_at_1_rate": 0.0,
+      "hit_at_3_rate": 0.0,
+      "mrr_at_3": 0.0
+    }
+  },
+  "by_difficulty": {
+    "Easy": {
+      "count": 11,
+      "hit_at_1": 10,
+      "hit_at_3": 11,
+      "hit_at_1_rate": 0.9091,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9545
+    },
+    "Medium": {
+      "count": 12,
+      "hit_at_1": 10,
+      "hit_at_3": 12,
+      "hit_at_1_rate": 0.8333,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9028
+    },
+    "Hard": {
+      "count": 7,
+      "hit_at_1": 6,
+      "hit_at_3": 7,
+      "hit_at_1_rate": 0.8571,
+      "hit_at_3_rate": 1.0,
+      "mrr_at_3": 0.9286
+    }
+  },
+  "hit3_misses": [],
+  "hit1_misses": [
+    {
+      "case_id": "EVAL-08",
+      "expected_runbook": "wifi_network.md",
+      "retrieved_sources": [
+        "ad_account_lockout.md",
+        "wifi_network.md",
+        "vpn_split_tunnel.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "retrieved_sources": [
+        "wifi_network.md",
+        "dns_dhcp_conflict.md",
+        "vpn_split_tunnel.md"
+      ],
+      "rank_of_expected": 2
+    },
+    {
+      "case_id": "EVAL-18",
+      "expected_runbook": "usb_peripheral_not_recognized.md",
+      "retrieved_sources": [
+        "printer_offline_status.md",
+        "windows_bsod_crash.md",
+        "usb_peripheral_not_recognized.md"
+      ],
+      "rank_of_expected": 3
+    },
+    {
+      "case_id": "EVAL-26",
+      "expected_runbook": "shared_folder_permission.md",
+      "retrieved_sources": [
+        "folder_access.md",
+        "shared_folder_permission.md",
+        "ethernet_cable_disconnect.md"
+      ],
+      "rank_of_expected": 2
+    }
+  ],
+  "pre_freeze_audit_warnings": [
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "created_by",
+      "value": "Pham Duc Trung "
+    },
+    {
+      "type": "metadata_trailing_whitespace",
+      "field": "reviewed_by",
+      "value": "Nguyen Tan Thinh "
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-09",
+      "expected_runbook": "dns_dhcp_conflict.md",
+      "matched_keywords": [
+        "DHCP"
+      ],
+      "missing_keywords": [
+        "169.254",
+        "APIPA",
+        "VLAN",
+        "port"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-10",
+      "expected_runbook": "slow_network_latency.md",
+      "matched_keywords": [
+        "100Mbps"
+      ],
+      "missing_keywords": [
+        "1Gbps",
+        "Duplex",
+        "cáp mạng",
+        "adapter"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    },
+    {
+      "type": "low_keyword_overlap_with_expected_runbook",
+      "case_id": "EVAL-29",
+      "expected_runbook": "shared_folder_permission.md",
+      "matched_keywords": [
+        "ổ đĩa mạng"
+      ],
+      "missing_keywords": [
+        "Map network drive",
+        "Credential Manager",
+        "Reconnect at sign-in"
+      ],
+      "note": "Check whether expected_runbook label matches the symptom in user_query."
+    }
+  ],
+  "limitations": [
+    "Extended dataset version 1.1.0-with-oos; no freeze of the extended set is asserted. The inherited frozen_date=07/12/2026 belongs to the source 30-case set, not the OOS extension.",
+    "Contains 30 in-scope cases covering 18/31 KB runbooks and 6 out-of-scope cases; use in_scope_metrics for retrieval and oos_metrics for OOS refusal. retrieval_metrics is a legacy aggregate over all cases.",
+    "Automated retrieval & lexical keyword coverage do NOT measure Faithfulness or Answer Relevance; manual human scoring is required in SCORING_SHEET.md.",
+    "Remote POST /rag/ask separates assistant_policy clarification/handoff (policy_intercepted=0/36, states={'KB_GROUNDED': 30, 'OUT_OF_SCOPE': 6}) from out-of-scope refusals (out_of_scope_refusals=6/36); in-scope queries outside active diagnostic clarification retrieve directly from published KB runbooks (see independent-30-local for pure offline BM25 retrieval)."
+  ],
+  "in_scope_metrics": {
+    "total_cases": 30,
+    "hit_at_1": 26,
+    "hit_at_1_rate": 0.8667,
+    "hit_at_3": 30,
+    "hit_at_3_rate": 1.0,
+    "mrr_at_3": 0.9278,
+    "false_refusal_count": 0,
+    "false_refusal_rate": 0.0,
+    "policy_intercepted_count": 0
+  },
+  "oos_metrics": {
+    "total_cases": 6,
+    "correctly_refused": 6,
+    "oos_refusal_rate": 1.0,
+    "false_accept_count": 0,
+    "false_accept_rate": 0.0
+  },
+  "retrieval_metrics_scope": "all_cases_legacy_aggregate",
+  "week11": {
+    "human_scoring_status": "pending_human_confirmation",
+    "measurement_start": "2026-12-29T08:52:11.301518+00:00",
+    "measurement_end": "2026-12-29T08:55:05.048821+00:00",
+    "reference_only": [
+      "EVAL-01",
+      "EVAL-20"
+    ]
+  }
+}

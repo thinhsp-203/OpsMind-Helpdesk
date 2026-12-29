@@ -440,3 +440,41 @@ def test_frontend_primary_rag_source_card_opens_by_default():
 
     app_js = (Path(__file__).resolve().parent.parent / 'app' / 'static' / 'app.js').read_text(encoding='utf-8')
     assert 'if (index === 0) card.open = true;' in app_js
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("Bật máy in thấy đèn xanh ổn định nhưng Windows hiện Offline", "printer_offline_status.md"),
+    ("Cáp LAN cắm rồi, biểu tượng mạng gạch chéo, không truy cập được web nội bộ", "ethernet_cable_disconnect.md"),
+])
+def test_initial_observations_offer_only_published_symptoms(question, expected):
+    data = client.post('/rag/ask', headers=_auth(), json={'question': question}).json()
+    assert data["state"] == "KB_GROUNDED" and data["reference_only"]
+    assert [s["source"] for s in data["sources"]] == [expected]
+    assert not data["llm_generated"] and not data.get("steps") and not data.get("facts")
+    assert data["triage"]["resolution_scope"] == "ESCALATE_IT"
+    match = data["matches"][0]
+    assert match["content"] == match["matched_excerpt"]
+    assert "##" not in match["content"] and "Phê duyệt" not in match["content"]
+
+
+def test_observation_preserves_clarify_when_source_unavailable_or_scope_uncertain(monkeypatch):
+    from app.routers import rag as router
+    headers = _auth()
+    question = "Máy in Offline, đèn xanh bình thường"
+    many = client.post('/rag/ask', headers=headers, json={'question': question + ', nhiều người không in được'}).json()
+    assert many['state'] == 'CLARIFY' and not many['matches']
+    monkeypatch.setattr(router, 'retrieve_relevant_context', lambda *a, **kw: [])
+    result = client.post('/rag/ask', headers=headers, json={'question': question}).json()
+    assert result['state'] == 'CLARIFY' and not result['matches']
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("Trình duyệt lỗi proxy khi mở web nội bộ.", "proxy_pac_bypass.md"),
+    ("Windows Update báo lỗi khi tải bản vá.", "windows_update.md"),
+    ("Màn hình xanh yêu cầu nhập BitLocker Recovery Key", "bitlocker_recovery_key.md"),
+    ("Mở báo cáo kế toán bị màn hình xanh và treo máy", "windows_bsod_crash.md"),
+    ("Máy in chia sẻ báo 0x0000011b khi cài driver", "printer_driver_install.md"),
+])
+def test_specific_fault_excludes_unrelated_repair_instructions(question, expected):
+    data = client.post('/rag/ask', headers=_auth(), json={'question': question}).json()
+    assert [item["source"] for item in data["matches"]] == [expected]

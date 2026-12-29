@@ -737,6 +737,19 @@ def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]
     average_length = sum(len(passage["tokens"]) for passage in passages) / len(passages) or 1
     total = len(passages)
     required_symptoms = query_terms & SYMPTOM_SPECIFIC_TOKENS
+    # A specific symptom must occur in the source metadata, not just a
+    # troubleshooting paragraph about another application.
+    if "bitlocker" in query_terms:
+        required_symptoms.add("bitlocker")
+    elif "bsod" in query_terms:
+        required_symptoms.add("bsod")
+    elif re.search(r"\bwindows update\b", folded_query):
+        required_symptoms.update({"windows", "update"})
+    elif "printer" in query_terms and "driver" in query_terms:
+        required_symptoms.update({"printer", "driver"})
+    elif "proxy" in query_terms and re.search(r"\bproxy\b", folded_query):
+        required_symptoms.add("proxy")
+    focused = required_symptoms & {"bitlocker", "bsod", "update", "driver", "proxy"}
     ranked: list[dict[str, Any]] = []
 
     for passage in passages:
@@ -746,6 +759,8 @@ def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]
             continue
         frequencies = Counter(passage["tokens"])
         title_terms = set(_tokens(passage["title"]))
+        if focused and not focused <= title_terms:
+            continue
         length = len(passage["tokens"])
         score = 0.0
         for term in query_terms:

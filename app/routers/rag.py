@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import logging
+import re
 
 from fastapi import APIRouter, HTTPException, Request
 
 from app import store
-from app.assistant_policy import diagnose, incident_triage, snapshot
+from app.assistant_policy import diagnose, incident_triage, observation_reference, snapshot
 from app.dependencies import current_user
 from app.rag import (
     KnowledgeBaseUnavailableError,
@@ -13,12 +14,43 @@ from app.rag import (
     generate_answer,
     is_out_of_scope,
     matches_oos_pattern,
+    retrieve_relevant_context,
 )
 from app.schemas import RAGFeedback, RAGQuestion
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/rag", tags=["rag"])
+
+
+def _symptom_reference(question, incident):
+    source = observation_reference(question, incident)
+    if not source:
+        return None
+    matches = retrieve_relevant_context(question, top_k=1)
+    if not matches or matches[0]["source"] != source:
+        return None
+    match = matches[0]
+    # Publish only the symptom section. Do not expose repair instructions or
+    # imply that connection type, scope or physical link have been verified.
+    section = re.search(r"(?ms)^## Triệu chứng[^\n]*\n(.+?)(?=^## |\Z)", match["content"])
+    if not section or not section[1].strip():
+        return None
+    excerpt = section[1].strip()
+    hint = (
+        "Ghi lại loại kết nối và số máy bị ảnh hưởng để gửi IT. Đèn xanh chưa xác định được kiểu kết nối."
+        if incident == "printer" else
+        "Ghi lại trạng thái đèn cổng LAN và phạm vi ảnh hưởng để gửi IT. Biểu tượng mạng chưa xác định được lỗi cáp."
+    )
+    return {
+        "answer": "Tài liệu dưới đây mô tả dấu hiệu tương tự. " + hint,
+        "matches": [dict(match, content=excerpt, matched_excerpt=excerpt)],
+        "sources": [{key: match[key] for key in ("source", "title", "score")}],
+        "grounded": True, "has_sources": True, "answer_verification": "not_verified",
+        "llm_generated": False, "context_used": False, "state": "KB_GROUNDED",
+        "reference_only": True, "incident_topic": incident,
+        "triage": incident_triage({"topic": incident, "state": "HANDOFF_PREVIEW", "facts": {}, "initial_question": question}),
+    }
 
 
 @router.post("/ask")
@@ -96,7 +128,15 @@ def ask_rag(request: Request, payload: RAGQuestion) -> dict:
     is_explicit_oos = matches_oos_pattern(question) and is_out_of_scope(question)
 
     try:
-        if policy and policy.get("incident_topic") != "other_it" and not is_explicit_oos:
+        reference = None
+        if (not messages and context is None and not is_explicit_oos and policy
+                and policy.get("state") == "CLARIFY" and not policy.get("safety_stop")
+                and not policy.get("pending_topic")):
+            reference = _symptom_reference(question, policy["incident_topic"])
+        if reference:
+            result = reference
+            policy = None
+        elif policy and policy.get("incident_topic") != "other_it" and not is_explicit_oos:
             result = {
                 "answer": "",
                 "sources": [],

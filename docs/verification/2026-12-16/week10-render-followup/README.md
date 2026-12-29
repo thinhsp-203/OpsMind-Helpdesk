@@ -1,6 +1,6 @@
 # Lượt Render sau đồng bộ KB ngày 16/12/2026
 
-Huy chạy công cụ có Codex hỗ trợ, xác thực bằng tài khoản quản trị `huy`. Mật khẩu nhập trực tiếp trong VS Code Terminal qua getpass; không được lưu vào hồ sơ. Không có xác nhận chấm ngữ nghĩa mới của người chấm trong đợt này.
+Huy chạy công cụ có Codex hỗ trợ, xác thực bằng tài khoản quản trị `huy`. Mật khẩu nhập trực tiếp trong VS Code Terminal qua getpass; không được lưu vào hồ sơ. Lúc đo ngày 16/12, bảng điểm còn chờ xác nhận. Ngày 25/12, Phạm Đức Trung xác nhận đủ 36 ca tại commit ca20a3e.
 
 ## Phiên bản triển khai và kho tri thức
 
@@ -40,7 +40,7 @@ Thời gian trên là thời gian API remote theo công cụ đo, không phải 
 
 **EVAL-10** đã từ trượt Top-3 thành tìm đúng `slow_network_latency.md` ở hạng 1. Tuy nhiên đoạn hạng 1 chỉ chứa tiêu đề/từ khóa; đoạn Ethernet hạng 2 có bước thử dây khác, vẫn thiếu Link Speed/Auto Negotiation. Chưa thể kết luận phản hồi đã đủ bước xử lý. **EVAL-01 và EVAL-20** vẫn CLARIFY theo cơ chế hỏi thêm, không đổi thành từ chối ngoài phạm vi.
 
-[Full HTTP response](independent-36-post-kb-sync/raw_responses.jsonl) lưu status, response headers, raw body và JSON đã phân tích cho cả 36 ca. [Đối chiếu AI](independent-36-post-kb-sync/AI_ASSISTED_REVIEW.md) có đề xuất F/A/S và căn cứ cho 36 ca để người chấm giữ/sửa điểm; [bảng đề xuất](independent-36-post-kb-sync/SCORING_SHEET.md) đã điền F/A/S có AI hỗ trợ nhưng chưa có xác nhận thủ công. Không ghi phần này là Trung hoặc Huy đã chấm lại.
+[Full HTTP response](independent-36-post-kb-sync/raw_responses.jsonl) lưu status, response headers, raw body và JSON đã phân tích cho cả 36 ca. [Đối chiếu AI](independent-36-post-kb-sync/AI_ASSISTED_REVIEW.md) có đề xuất F/A/S và căn cứ cho 36 ca để người chấm giữ/sửa điểm; [bảng chính thức](independent-36-post-kb-sync/SCORING_SHEET.md) ghi quyết định của người chấm. Đề xuất AI là hồ sơ lịch sử.
 
 Có một lần nhập nhầm tại bước đăng nhập trước khi chạy thành công, được giữ trong [operation-error.json](operation-error.json) dưới dạng loại lỗi và thời gian; không giữ nội dung thông tin đăng nhập. Lần này chưa sửa KB hoặc gửi 36 request, không tính vào số lỗi của lượt đánh giá hoàn tất.
 
@@ -54,8 +54,12 @@ Lượt HTTP cũ từ 19:30:26–19:33:08 nằm sau deploy 0779b57 và trước 
 
 Cài dependency đã khóa của dự án rồi chạy `python docs/verification/2026-12-16/week10-render-followup/run_authenticated_followup.py`. Công cụ đặt sẵn tài khoản huy, hỏi mật khẩu bằng getpass, chỉ thay dòng từ khóa, lưu bản trước/sau và từ chối ghi đè nếu đã có raw của lượt đánh giá. Các lần đánh giá khác phải dùng thư mục mới và ghi lại Dashboard trước/sau.
 
-Còn cần người chấm đọc phản hồi và xác nhận/sửa điểm ngữ nghĩa bằng tên/ngày thực tế. Việc gộp PR không thay thế xác nhận chuyên môn này.
+## Kết quả xác nhận ngày 25/12/2026
 
-## Bổ sung bảng điểm đề xuất
+Phạm Đức Trung xác nhận 36/36 ca. Loại N/A khỏi từng mẫu số. F đạt 55 điểm trên 28 ca (1,96/2), A đạt 13 điểm trên 30 ca (0,43/2), S đạt 32/36 (88,89%). Bốn ca EVAL-07, 13, 16 và 22 giữ S=0. Các bản sửa sau ngày đo chưa chứng minh kết quả mới trên Render.
 
-Ngày 16/12, Codex bổ sung đề xuất F/A/S và lý do cho 36 ca. F=N/A cho 2 CLARIFY + 6 OOS; A=N/A cho 6 OOS. Bốn ca EVAL-07/13/16/22 được đề xuất S=0 để ưu tiên người chấm kiểm tra; các ca 15/18/24 cần xem điều kiện áp dụng SNMP, riêng EVAL-24 còn thiếu tệp nguồn uploaded để kiểm chứng độc lập. Không coi việc điền các đề xuất này là Huy/Trung đã xác nhận chấm ngữ nghĩa.
+[Thông tin sau chấm](independent-36-post-kb-sync/summary.json) tách trạng thái khi đo khỏi kết quả đã xác nhận. [Bảng ban đầu](independent-36-post-kb-sync/SCORING_SHEET_UNCONFIRMED_TEMPLATE.md) và phản hồi HTTP gốc được giữ nguyên.
+
+### EVAL-24
+
+[Xem phản hồi gốc dòng 24](independent-36-post-kb-sync/raw_responses.jsonl#L24), trường `full_http_response.http_response_json.matches[1]`. Nguồn hạng hai `xu_ly_loi_may_in_bao_offline_khong_in_duoc.md` chỉ có đoạn trích trong phản hồi. Git không có bản đầy đủ cùng tên tại 8b9b85d. Chưa thể xác nhận độc lập phiên bản hoặc nguồn gốc tài liệu trên Render từ tên và nhãn. Giữ F=1. Cần đối chiếu lịch sử phiên bản trước khi lưu trữ hoặc thay thế. Không dùng tài liệu hiện hành để chấm lại lượt cũ.

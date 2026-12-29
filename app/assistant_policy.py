@@ -57,6 +57,25 @@ def topic(text):
     return None
 
 
+def observation_reference(question, incident):
+    """Return a read-only symptom reference, never inferred diagnostic answers."""
+    text = fold(question)
+    if re.search(r'ca (phong|cong ty)|nhieu (may|nguoi)|den (do|cam)|bao loi|khoi|khet|khong chac|khong biet', text):
+        return None
+    if incident == 'printer' and (
+        re.search(r'\b(offline|ngoai tuyen)\b', text)
+        and re.search(r'den xanh (binh thuong|on dinh)', text)
+    ):
+        return 'printer_offline_status.md'
+    if incident == 'network' and (
+        re.search(r'(day mang|cap mang|cap lan|ethernet)', text)
+        and re.search(r'(qua (dia )?cau|bieu tuong mang).{0,25}gach cheo', text)
+        and re.search(r'khong (vao|truy cap|ket noi) duoc.{0,32}noi bo', text)
+    ):
+        return 'ethernet_cable_disconnect.md'
+    return None
+
+
 def approved_steps(incident, facts, role):
     """Only a server-controlled approved, versioned catalogue may supply steps."""
     try:

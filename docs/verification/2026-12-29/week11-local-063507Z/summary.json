@@ -1,0 +1,19 @@
+{
+  "mode": "FastAPI TestClient, isolated SQLite, LLM off. Local regression only. No Render deployment.",
+  "app_sha": "ad2e2405950a7af99d0e65ee0fed824d4729f609",
+  "started_at": "2026-12-29T06:35:07.972336+00:00",
+  "dataset_sha256": "ea70ee7d83cb0025f9307f7944deadd164ef5d916f8e7d50ea614d8ab656cfce",
+  "raw_sha256": "462ab4c8d2ceb93e2814144ebd4042ba5139272e1a2d69b3120a0d09540056e0",
+  "http_200": 36,
+  "hit1": 25,
+  "hit3": 30,
+  "mrr3": 0.9111,
+  "clarify": [],
+  "reference_only": [
+    "EVAL-01",
+    "EVAL-20"
+  ],
+  "correct_oos": 6,
+  "false_refusals": 0,
+  "human_review": "not_scored"
+}

@@ -478,3 +478,41 @@ def test_observation_preserves_clarify_when_source_unavailable_or_scope_uncertai
 def test_specific_fault_excludes_unrelated_repair_instructions(question, expected):
     data = client.post('/rag/ask', headers=_auth(), json={'question': question}).json()
     assert [item["source"] for item in data["matches"]] == [expected]
+
+
+def test_printer_reference_with_competing_published_article():
+    # A second, valid article can outrank the structured symptom reference.
+    from app.routers.rag import _symptom_reference
+    title = "Xử lý lỗi máy in báo Offline không in được"
+    doc = store.create_knowledge_document(
+        title=title, category="hardware", status="published", author="admin",
+        content=f"# {title}\n\n## Dấu hiệu\nMáy in dùng chung vẫn bật nguồn sáng đèn xanh "
+                "bình thường nhưng máy tính hiện trạng thái Offline không in được.\n"
+                "## Cách xử lý\nThay đổi cấu hình máy in.",
+    )
+    rag.load_knowledge_base.cache_clear()
+    question = "Máy in dùng chung vẫn bật nguồn sáng đèn xanh bình thường nhưng máy tính hiện trạng thái Offline không in được."
+    ranked = rag.retrieve_relevant_context(question)
+    assert ranked[0]["source"] == doc["slug"]
+    assert ranked[1]["source"] == "printer_offline_status.md"
+    data = client.post("/rag/ask", headers=_auth(), json={"question": question}).json()
+    assert data["state"] == "KB_GROUNDED" and data["reference_only"]
+    assert data["triage"]["resolution_scope"] == "ESCALATE_IT"
+    assert [item["source"] for item in data["matches"]] == ["printer_offline_status.md"]
+    assert data["matches"][0]["retrieval_rank"] == 2
+    assert "Offline" in data["matches"][0]["content"]
+    assert "SNMP" not in str(data) and "Thay đổi cấu hình" not in str(data)
+    assert _symptom_reference(question + ", nhiều người không in được", "printer") is None
+
+
+@pytest.mark.parametrize("content", [None, "# Máy in Offline\n## Các bước xử lý\nĐổi cổng IP."])
+def test_printer_reference_fails_closed_without_usable_symptoms(monkeypatch, content):
+    from app.routers import rag as router
+    matches = [{"source": "alternative.md", "content": "Hướng dẫn khác"}]
+    if content:
+        matches.append({"source": "printer_offline_status.md", "content": content})
+    monkeypatch.setattr(router, "retrieve_relevant_context", lambda *a, **kw: matches)
+    result = client.post("/rag/ask", headers=_auth(), json={
+        "question": "Máy in hiện Offline, đèn xanh ổn định",
+    }).json()
+    assert result["state"] == "CLARIFY" and not result["matches"]

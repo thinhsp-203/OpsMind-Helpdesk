@@ -27,10 +27,14 @@ def _symptom_reference(question, incident):
     source = observation_reference(question, incident)
     if not source:
         return None
-    matches = retrieve_relevant_context(question, top_k=1)
-    if not matches or matches[0]["source"] != source:
+    # A second published printer guide can outrank the structured runbook.
+    # Keep the original BM25 rank distinct from the displayed card position.
+    matches = retrieve_relevant_context(question, top_k=3 if incident == "printer" else 1)
+    for rank, match in enumerate(matches, start=1):
+        if match["source"] == source:
+            break
+    else:
         return None
-    match = matches[0]
     # Publish only the symptom section. Do not expose repair instructions or
     # imply that connection type, scope or physical link have been verified.
     section = re.search(r"(?ms)^## Triệu chứng[^\n]*\n(.+?)(?=^## |\Z)", match["content"])
@@ -38,13 +42,13 @@ def _symptom_reference(question, incident):
         return None
     excerpt = section[1].strip()
     hint = (
-        "Ghi lại loại kết nối và số máy bị ảnh hưởng để gửi IT. Đèn xanh chưa xác định được kiểu kết nối."
+        "Đèn xanh chưa cho biết máy in nối USB hay qua mạng. Khi gửi IT, ghi lại loại kết nối, số máy bị ảnh hưởng và mã lỗi trên bảng điều khiển nếu có."
         if incident == "printer" else
         "Ghi lại trạng thái đèn cổng LAN và phạm vi ảnh hưởng để gửi IT. Biểu tượng mạng chưa xác định được lỗi cáp."
     )
     return {
         "answer": "Tài liệu dưới đây mô tả dấu hiệu tương tự. " + hint,
-        "matches": [dict(match, content=excerpt, matched_excerpt=excerpt)],
+        "matches": [dict(match, content=excerpt, matched_excerpt=excerpt, retrieval_rank=rank)],
         "sources": [{key: match[key] for key in ("source", "title", "score")}],
         "grounded": True, "has_sources": True, "answer_verification": "not_verified",
         "llm_generated": False, "context_used": False, "state": "KB_GROUNDED",

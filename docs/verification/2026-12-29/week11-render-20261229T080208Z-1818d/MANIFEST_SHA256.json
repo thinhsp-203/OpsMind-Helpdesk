@@ -1,0 +1,42 @@
+{
+  "COMPARISON.md": {
+    "sha256": "9246685353eb7637c7014aa675a3a62467be212fb75c43c8553b6a4e491dfc65",
+    "bytes": 5638
+  },
+  "EVAL-24-source.md": {
+    "sha256": "5d22035e65e4b102d31840b7aa0e226f04f4e8a552cf232bcaec3a3b2a8b27db",
+    "bytes": 2003
+  },
+  "README.md": {
+    "sha256": "7c3b2d8e264e3bfc755f0a7e4efeeef226c9719a81676bd8ca9daee5d67dbe47",
+    "bytes": 4148
+  },
+  "SCORING_SHEET.md": {
+    "sha256": "daaa94ea16fc32937ce71db34186b9d65ffb412df4e5cdbcfedffff0ba069f6b",
+    "bytes": 9924
+  },
+  "dataset_audit.json": {
+    "sha256": "375faefbab815c112785272039c7b8255988874283b69abfdc73fca1a548accc",
+    "bytes": 16636
+  },
+  "deployment-after.json": {
+    "sha256": "1d928de2780ada433c81991ee6f8a918bc996d1f7bda83e11cf2c6293610ffec",
+    "bytes": 414
+  },
+  "deployment-before.json": {
+    "sha256": "5d658d39c58e15ee3660046909ffe6db0e6d1e1ac14fea664729f110e91f55f8",
+    "bytes": 400
+  },
+  "raw_responses.jsonl": {
+    "sha256": "06c37e9846391a95abd86172f8700d73d788606776696963863ce1b77eaa883b",
+    "bytes": 731056
+  },
+  "status.json": {
+    "sha256": "decf7ce41fc751ba2bb1e88af30b0438c05be7094a7a4f8198d8b7b5ed858088",
+    "bytes": 333
+  },
+  "summary.json": {
+    "sha256": "9be35c40b978f1675d6f73b33633a4dbdf0015899aa7ae7b2298f73a90d7bd9c",
+    "bytes": 7168
+  }
+}

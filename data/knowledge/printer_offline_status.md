@@ -15,16 +15,13 @@
    - Mở *Open print queue* của máy in bị lỗi.
    - Nhấp vào menu *Printer* ở góc trên cửa sổ.
    - Nếu mục *Use Printer Offline* đang có dấu tích chọn, hãy nhấp vào đó để bỏ tích.
-3. **Thử tắt tính năng SNMP Status Enabled:**
-   - Vào *Control Panel -> Devices and Printers*, nhấp chuột phải vào máy in chọn *Printer properties*.
-   - Chuyển sang thẻ *Ports*, chọn cổng IP của máy in rồi bấm *Configure Port*.
-   - Nếu có mục *SNMP Status Enabled*, thử bỏ dấu tích ở ô này rồi bấm OK để khắc phục trường hợp giao thức SNMP bị chặn bởi tường lửa.
-4. **Khởi động lại máy in và máy tính:** Tắt bật lại máy in và khởi động lại máy tính để làm mới nhận diện thiết bị.
+3. **Khởi động lại máy in và máy tính:** Tắt bật lại máy in và khởi động lại máy tính để làm mới nhận diện thiết bị.
 
 ## Khi nào cần chuyển thẳng cho IT (Escalation)
 - Địa chỉ IP của máy in hoặc máy photocopy bị thay đổi do máy chủ DHCP cấp lại địa chỉ mới khác với cổng in đã cấu hình trên máy tính.
 - Card mạng trên máy photocopy bị lỗi phần cứng không nhận tín hiệu mạng nội bộ.
 - Cần IT cấu hình lại địa chỉ IP tĩnh (Static IP) chuẩn cho máy in và chia sẻ lại trên mạng nội bộ.
+- **Thao tác quản trị IT — Tắt kiểm tra trạng thái SNMP trên cổng TCP/IP (chỉ áp dụng khi máy in mạng báo Offline):** Nếu máy in kết nối mạng nội bộ vẫn hoạt động bình thường nhưng hiển thị trạng thái Offline do giao thức SNMP bị tường lửa chặn hoặc không phản hồi, quản trị viên có quyền **IT Administrator** (không tự thực hiện bởi người dùng phổ thông) sẽ vào *Control Panel -> Devices and Printers -> Printer properties -> Ports*, chọn cổng Standard TCP/IP của máy in, bấm *Configure Port* và bỏ dấu tích *SNMP Status Enabled* rồi bấm OK. Lưu ý giới hạn phạm vi: thao tác `Configure Port` / tắt `SNMP Status Enabled` này **chỉ áp dụng riêng cho máy in mạng đang báo Offline**, tuyệt đối không áp dụng cho sự cố thiết bị ngoại vi USB, lỗi quét tài liệu `Scan to Folder` (SMB), hoặc lỗi hàng đợi Print Spooler / kẹt khi xuất PDF.
 
 ## Phê duyệt chuyên môn
 - **Người duyệt (`technical_reviewer`):** Phạm Đức Trung

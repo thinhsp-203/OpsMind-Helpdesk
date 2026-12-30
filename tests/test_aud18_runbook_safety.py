@@ -92,3 +92,41 @@ def test_builtin_knowledge_is_not_overwritten_on_startup(tmp_path: Path, monkeyp
 
     updated_doc = store.get_knowledge_document("dns_dhcp_conflict.md")
     assert updated_doc["content"] == "OLD VERSION"
+
+
+def _extract_markdown_section(text: str, heading_prefix: str) -> str:
+    match = re.search(
+        rf"(?ms)^##\s+{re.escape(heading_prefix)}[^\n]*\n(.+?)(?=^## |\Z)",
+        text,
+    )
+    assert match is not None, f"Missing expected section heading: {heading_prefix}"
+    return match.group(1)
+
+
+def test_printer_offline_and_proxy_pac_role_separation() -> None:
+    """Week 11: SNMP port config and WinHTTP reset belong in IT Escalation with privilege/scope boundaries."""
+    printer_text = (KNOWLEDGE_DIR / "printer_offline_status.md").read_text(encoding="utf-8")
+    printer_symptoms = _extract_markdown_section(printer_text, "Triệu chứng / Dấu hiệu nhận biết")
+    printer_self_service = _extract_markdown_section(printer_text, "Các bước tự khắc phục nhanh (Self-service)")
+    printer_escalation = _extract_markdown_section(printer_text, "Khi nào cần chuyển thẳng cho IT (Escalation)")
+
+    assert "snmp" not in printer_symptoms.lower()
+    assert "configure port" not in printer_self_service.lower()
+    assert "snmp status enabled" not in printer_self_service.lower()
+    assert "Configure Port" in printer_escalation
+    assert "SNMP Status Enabled" in printer_escalation
+    assert "IT Administrator" in printer_escalation
+    assert "máy in mạng" in printer_escalation.lower()
+    assert "offline" in printer_escalation.lower()
+
+    proxy_text = (KNOWLEDGE_DIR / "proxy_pac_bypass.md").read_text(encoding="utf-8")
+    proxy_self_service = _extract_markdown_section(proxy_text, "Các bước tự khắc phục nhanh (Self-service)")
+    proxy_escalation = _extract_markdown_section(proxy_text, "Khi nào cần chuyển thẳng cho IT (Escalation)")
+
+    assert "netsh winhttp reset proxy" in proxy_text
+    assert "netsh winhttp reset proxy" not in proxy_self_service.lower()
+    assert "netsh winhttp reset proxy" in proxy_escalation
+    assert "IT Administrator" in proxy_escalation
+    assert "Command Prompt (Administrator)" in proxy_escalation
+    assert "winhttp" in proxy_escalation.lower()
+    assert "xung đột địa chỉ ip" in proxy_escalation.lower()

@@ -516,3 +516,58 @@ def test_printer_reference_fails_closed_without_usable_symptoms(monkeypatch, con
         "question": "Máy in hiện Offline, đèn xanh ổn định",
     }).json()
     assert result["state"] == "CLARIFY" and not result["matches"]
+
+
+@pytest.mark.parametrize(
+    "question, expected_source",
+    [
+        (
+            "Máy photocopy đa năng ở hành lang hôm nay bấm Scan to Folder gửi tài liệu về máy tính của tôi toàn báo lỗi kết nối thất bại.",
+            "scanner_smb_folder.md",
+        ),
+        (
+            "Tôi cắm đầu đọc mã vạch USB vào cổng máy tính nhưng máy không nhận thiết bị và báo lỗi USB Device Not Recognized.",
+            "usb_peripheral_not_recognized.md",
+        ),
+        (
+            "Laptop của tôi sau khi gập màn hình để chế độ Sleep mở lại thì bộ chuyển đổi USB-C không xuất được hình ra màn hình phụ nữa.",
+            "usb_peripheral_not_recognized.md",
+        ),
+    ],
+)
+def test_scanner_and_usb_queries_rank_expected_runbook_without_printer_offline(question, expected_source):
+    ranked = rag.retrieve_relevant_context(question, top_k=3)
+    ranked_sources = [m["source"] for m in ranked]
+    assert ranked_sources and ranked_sources[0] == expected_source
+    assert "printer_offline_status.md" not in ranked_sources
+
+    res = client.post("/rag/ask", headers=_auth(), json={"question": question})
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["has_sources"] is True
+    match_sources = [m["source"] for m in body["matches"]]
+    source_slugs = [s["source"] for s in body["sources"]]
+    assert match_sources and match_sources[0] == expected_source
+    assert source_slugs and source_slugs[0] == expected_source
+    assert "printer_offline_status.md" not in match_sources
+    assert "printer_offline_status.md" not in source_slugs
+
+
+def test_usb_filter_preserves_q18_certificate_token_and_printer_usb_queries():
+    q18_sources = [
+        m["source"]
+        for m in rag.retrieve_relevant_context(
+            "USB signing token is not recognized after connecting",
+            top_k=3,
+        )
+    ]
+    assert "certificate_signature.md" in q18_sources
+
+    printer_usb_sources = [
+        m["source"]
+        for m in rag.retrieve_relevant_context(
+            "Máy in để bàn cắm USB báo trạng thái Offline",
+            top_k=3,
+        )
+    ]
+    assert "printer_offline_status.md" in printer_usb_sources

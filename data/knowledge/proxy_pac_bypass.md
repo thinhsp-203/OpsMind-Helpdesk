@@ -14,18 +14,16 @@
    - Tại mục *Use setup script*: Nếu công ty có quy định dùng file PAC, kiểm tra đường dẫn script xem có chính xác hay không.
    - Tại mục *Manual proxy setup*: Nếu không có yêu cầu dùng Proxy thủ công, hãy tắt mục *Use a proxy server* sang **Off**.
 2. **Khởi động lại trình duyệt web:** Tắt hẳn trình duyệt Chrome/Edge rồi mở lại để áp dụng cài đặt mạng mới.
-3. **Đặt lại cấu hình Proxy WinHTTP bằng dòng lệnh:**
-   - Nhấn phím `Windows + R`, gõ `cmd` rồi nhấn Enter.
-   - Chạy lệnh sau để đặt lại cấu hình proxy cho các tiến trình hệ điều hành:
-     ```cmd
-     netsh winhttp reset proxy
-     ```
-4. **Khởi động lại máy tính:** Khởi động lại máy tính để hệ điều hành làm mới toàn bộ tiến trình mạng.
+3. **Khởi động lại máy tính:** Khởi động lại máy tính để hệ điều hành làm mới toàn bộ tiến trình mạng.
 
 ## Khi nào cần chuyển thẳng cho IT (Escalation)
 - Cài đặt Proxy bị khóa cứng bởi chính sách quản trị tập trung (Group Policy) và người dùng không thể tự thay đổi.
 - Cần quản trị viên IT cung cấp đường dẫn tệp PAC chuẩn hoặc danh sách các dải IP được miễn trừ qua Proxy (Bypass Proxy).
 - Máy chủ Proxy trung gian của công ty gặp sự cố ngắt quãng dịch vụ.
+- **Thao tác quản trị IT — Đặt lại cấu hình Proxy WinHTTP (chỉ thực hiện với quyền IT Administrator):** Chỉ khi đã xác minh sự cố xuất phát từ cấu hình WinHTTP proxy của hệ điều hành doanh nghiệp (không áp dụng cho lỗi xung đột địa chỉ IP, cấu hình hoặc kết nối VPN, hay các sự cố mạng ngoài phạm vi WinHTTP), quản trị viên **IT Administrator** (hoặc thực hiện theo hướng dẫn trực tiếp của IT) mở **Command Prompt (Administrator)** và chạy lệnh sau để tránh ghi đè ngoài ý muốn các thiết lập Proxy/GPO đang được quản lý tập trung:
+  ```cmd
+  netsh winhttp reset proxy
+  ```
 
 ## Phê duyệt chuyên môn
 - **Người duyệt (`technical_reviewer`):** Phạm Đức Trung

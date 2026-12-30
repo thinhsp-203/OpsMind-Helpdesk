@@ -749,7 +749,11 @@ def retrieve_relevant_context(query: str, top_k: int = 3) -> list[dict[str, Any]
         required_symptoms.update({"printer", "driver"})
     elif "proxy" in query_terms and re.search(r"\bproxy\b", folded_query):
         required_symptoms.add("proxy")
-    focused = required_symptoms & {"bitlocker", "bsod", "update", "driver", "proxy"}
+    elif "scanner" in query_terms:
+        required_symptoms.add("scanner")
+    elif "usb" in query_terms and "printer" not in query_terms:
+        required_symptoms.add("usb")
+    focused = required_symptoms & {"bitlocker", "bsod", "update", "driver", "proxy", "scanner"}
     ranked: list[dict[str, Any]] = []
 
     for passage in passages:
